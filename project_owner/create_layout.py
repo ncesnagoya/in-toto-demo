@@ -5,86 +5,88 @@ from in_toto.models.metadata import Envelope
 
 def main():
   # Load Alice's private key to later sign the layout
-  key_alice = interface.import_rsa_privatekey_from_file("alice")
-  signer_alice = SSlibSigner(key_alice)
+  key_owner = interface.import_rsa_privatekey_from_file("owner")
+  signer_owner = SSlibSigner(key_owner)
   # Fetch and load Bob's and Carl's public keys
   # to specify that they are authorized to perform certain step in the layout
-  key_bob = interface.import_rsa_publickey_from_file("../functionary_bob/bob.pub")
-  key_carl = interface.import_rsa_publickey_from_file("../functionary_carl/carl.pub")
+  key_funcA = interface.import_rsa_publickey_from_file("../functionaryA/funcA.pub")
+  key_funcB = interface.import_rsa_publickey_from_file("../functionaryB/funcB.pub")
+  key_funcC = interface.import_rsa_publickey_from_file("../functionaryC/funcC.pub")
+  key_funcZ = interface.import_rsa_publickey_from_file("../keys/funcZ.pub")
 
   layout = Layout.read({
       "_type": "layout",
       "keys": {
-          key_bob["keyid"]: key_bob,
-          key_carl["keyid"]: key_carl,
+          key_funcA["keyid"]: key_funcA,
+          key_funcB["keyid"]: key_funcB,
+          key_funcC["keyid"]: key_funcC,
+          key_funcZ["keyid"]: key_funcZ,
+
       },
       "steps": [{
-          "name": "clone",
-          "expected_materials": [],
-          "expected_products": [["CREATE", "demo-project/foo.py"], ["DISALLOW", "*"]],
-          "pubkeys": [key_bob["keyid"]],
+          "name": "modify_code",
+          "expected_materials": [["MATCH", "src/update.c", "WITH", "PRODUCTS",
+                                "FROM", "write_code"], ["DISALLOW", "*"]],
+          "expected_products": [["MODIFY", "src/update.c"], ["DISALLOW", "*"]],
+          "pubkeys": [key_funcA["keyid"], key_funcZ["keyid"]],
           "expected_command": [
-              "git",
-              "clone",
-              "https://github.com/in-toto/demo-project.git"
+              "bash"
           ],
           "threshold": 1,
         },{
-          "name": "update-version",
-          "expected_materials": [["MATCH", "demo-project/*", "WITH", "PRODUCTS",
-                                "FROM", "clone"], ["DISALLOW", "*"]],
-          "expected_products": [["MODIFY", "demo-project/foo.py"], ["DISALLOW", "*"]],
-          "pubkeys": [key_bob["keyid"]],
-          "expected_command": [],
+          "name": "build",
+          "expected_materials": [["MATCH", "src/update.c", "WITH", "PRODUCTS",
+                                "FROM", "modify_code"], ["DISALLOW", "*"]],
+          "expected_products": [["CREATE", "bin/update.out"], ["DISALLOW", "*"]],
+          "pubkeys": [key_funcB["keyid"]],
+          "expected_command": [
+            "make"
+          ],
           "threshold": 1,
         },{
           "name": "package",
-          "expected_materials": [
-            ["MATCH", "demo-project/*", "WITH", "PRODUCTS", "FROM",
-             "update-version"], ["DISALLOW", "*"],
-          ],
-          "expected_products": [
-              ["CREATE", "demo-project.tar.gz"], ["DISALLOW", "*"],
-          ],
-          "pubkeys": [key_carl["keyid"]],
+          "expected_materials": [["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM",
+                                "build"], ["DISALLOW", "*"]],
+          "expected_products": [["CREATE", "bin/update.tar.gz"], ["DISALLOW", "*"]],
+          "pubkeys": [key_funcC["keyid"]],
           "expected_command": [
               "tar",
-              "--exclude",
-              ".git",
               "-zcvf",
-              "demo-project.tar.gz",
-              "demo-project",
+              "update.tar.gz",
+              "update.out",
+              "../oss_lib/hello/libhello.so",
+              "update.out"
           ],
           "threshold": 1,
         }],
       "inspect": [{
           "name": "untar",
           "expected_materials": [
-              ["MATCH", "demo-project.tar.gz", "WITH", "PRODUCTS", "FROM", "package"],
+              ["MATCH", "bin/update.tar.gz", "WITH", "PRODUCTS", "FROM", "package"],
               # FIXME: If the routine running inspections would gather the
               # materials/products to record from the rules we wouldn't have to
               # ALLOW other files that we aren't interested in.
-              ["ALLOW", ".keep"],
-              ["ALLOW", "alice.pub"],
+              #["ALLOW", ".keep"],
+              ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
               ["ALLOW", "*.link"],
               ["DISALLOW", "*"]
           ],
           "expected_products": [
-              ["MATCH", "demo-project/foo.py", "WITH", "PRODUCTS", "FROM", "update-version"],
+              ["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM", "build"],
               # FIXME: See expected_materials above
-              ["ALLOW", "demo-project/.git/*"],
-              ["ALLOW", "demo-project.tar.gz"],
-              ["ALLOW", ".keep"],
-              ["ALLOW", "alice.pub"],
+              #["ALLOW", "demo-project/.git/*"],
+              ["ALLOW", "update.tar.gz"],
+              #["ALLOW", ".keep"],
+              ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
               ["ALLOW", "*.link"],
               ["DISALLOW", "*"]
           ],
           "run": [
               "tar",
-              "xzf",
-              "demo-project.tar.gz",
+              "-xvzf",
+              "update.tar.gz",
           ]
         }],
   })
@@ -92,7 +94,7 @@ def main():
   metadata = Envelope.from_signable(layout)
 
   # Sign and dump layout to "root.layout"
-  metadata.create_signature(signer_alice)
+  metadata.create_signature(signer_owner)
   metadata.dump("root.layout")
   print('Created demo in-toto layout as "root.layout".')
 

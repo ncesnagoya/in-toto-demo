@@ -51,11 +51,10 @@ def main():
           "pubkeys": [key_funcC["keyid"]],
           "expected_command": [
               "tar",
-              "-zcvf",
-              "update.tar.gz",
-              "update.out",
-              "../oss_lib/hello/libhello.so",
-              "update.out"
+              "cvzf",
+              "bin/update.tar.gz",
+              "bin/update.out",
+              "oss_lib/hello/libhello.so"
           ],
           "threshold": 1,
         }],
@@ -66,7 +65,7 @@ def main():
               # FIXME: If the routine running inspections would gather the
               # materials/products to record from the rules we wouldn't have to
               # ALLOW other files that we aren't interested in.
-              #["ALLOW", ".keep"],
+              ["ALLOW", ".keep"],
               ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
               ["ALLOW", "*.link"],
@@ -75,9 +74,9 @@ def main():
           "expected_products": [
               ["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM", "build"],
               # FIXME: See expected_materials above
-              #["ALLOW", "demo-project/.git/*"],
+              ["ALLOW", ".git/*"],
               ["ALLOW", "update.tar.gz"],
-              #["ALLOW", ".keep"],
+              ["ALLOW", ".keep"],
               ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
               ["ALLOW", "*.link"],

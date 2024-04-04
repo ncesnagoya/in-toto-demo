@@ -16,14 +16,14 @@ from in_toto.models.metadata import Metadata, Envelope
 # makefile = Metadata.load("develop/link_metadata/makefile.2f89b927.link")
 # print(makefile.payload)
 
-modify_code = Metadata.load("develop/link_metadata/modify_code.776a00e2.link")
+modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
 print(modify_code.payload)
 
-build = Metadata.load("develop/link_metadata/build.2f89b927.link")
-print(build.payload)
+# build = Metadata.load("develop/link_metadata/build.2f89b927.link")
+# print(build.payload)
 
-package = Metadata.load("develop/link_metadata/package.d2c05b6e.link")
-print(package.payload)
+# package = Metadata.load("develop/link_metadata/package.d2c05b6e.link")
+# print(package.payload)
 
 # untar = Metadata.load("develop/final_product/untar.link")
 # print(untar)

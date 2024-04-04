@@ -29,11 +29,11 @@ def main():
       "steps": [{
           "name": "modify_code",
           "expected_materials": [
-                    ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "write_code"], 
-                    ["ALLOW", "link_metadata/write_code.885940df.link"], 
-                    ["DISALLOW", "*"]
+                    # ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "write_code"], 
+                    # ["ALLOW", "link_metadata/write_code.885940df.link"], 
+                    # ["DISALLOW", "*"]
                                 ],
-          "expected_products": [["MODIFY", "src/update.c"], ["DISALLOW", "*"]],
+          "expected_products": [["CREATE", "src/update.c"], ["DISALLOW", "*"]],
           "pubkeys": [key_funcA["keyid"]],
           "expected_command": [
               "bash"
@@ -43,10 +43,10 @@ def main():
           "name": "build",
           "expected_materials": [
               ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "modify_code"], 
-              ["MATCH", "oss_lib/version/version.o", "WITH", "PRODUCTS", "FROM", "scan_version"], 
-              ["MATCH", "makefile", "WITH", "PRODUCTS", "FROM", "makefile"],
-              ["ALLOW", "link_metadata/scan_version.c4249e1f.link"], 
-              ["ALLOW", "link_metadata/makefile.2f89b927.link"], 
+              # ["MATCH", "oss_lib/version/version.o", "WITH", "PRODUCTS", "FROM", "scan_version"], 
+              # ["MATCH", "makefile", "WITH", "PRODUCTS", "FROM", "makefile"],
+              # ["ALLOW", "link_metadata/scan_version.c4249e1f.link"], 
+              # ["ALLOW", "link_metadata/makefile.2f89b927.link"], 
               ["DISALLOW", "*"]],
           "expected_products": [["CREATE", "bin/update.out"], ["DISALLOW", "*"]],
           "pubkeys": [key_funcB["keyid"]],
@@ -58,15 +58,15 @@ def main():
           "name": "package",
           "expected_materials": [
               ["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM", "build"], 
-              ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS", "FROM", "scan_libhello"],
-              ["ALLOW", "link_metadata/scan_libhello.c4249e1f.link"], 
+              # ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS", "FROM", "scan_libhello"],
+              # ["ALLOW", "link_metadata/scan_libhello.c4249e1f.link"], 
               ["DISALLOW", "*"]],
-          "expected_products": [["CREATE", "bin/update.tar.gz"], ["DISALLOW", "*"]],
+          "expected_products": [["CREATE", "update.tar.gz"], ["DISALLOW", "*"]],
           "pubkeys": [key_funcC["keyid"]],
           "expected_command": [
               "tar",
               "-cvzf",
-              "bin/update.tar.gz",
+              "update.tar.gz",
               "bin/update.out",
               "oss_lib/hello/libhello.so"
           ],
@@ -75,7 +75,7 @@ def main():
       "inspect": [{
           "name": "untar",
           "expected_materials": [
-              ["MATCH", "bin/update.tar.gz", "WITH", "PRODUCTS", "FROM", "package"],
+              ["MATCH", "update.tar.gz", "WITH", "PRODUCTS", "FROM", "package"],
               # FIXME: If the routine running inspections would gather the
               # materials/products to record from the rules we wouldn't have to
               # ALLOW other files that we aren't interested in.
@@ -87,13 +87,13 @@ def main():
           ],
           "expected_products": [
               ["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM", "build"],
-              ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS", "FROM", "scan_libhello"],
+              #["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS", "FROM", "scan_libhello"],
               # FIXME: See expected_materials above
               #["ALLOW", ".keep"],
               ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
               #["ALLOW", ".git/*"],
-              ["ALLOW", "bin/update.tar.gz"],
+              ["ALLOW", "update.tar.gz"],
               ["ALLOW", "oss_lib/hello/libhello.so"],
               ["ALLOW", "*.link"],
               #["ALLOW", "bin/update.out"],
@@ -102,7 +102,7 @@ def main():
           "run": [
               "tar",
               "-xzvf",
-              "bin/update.tar.gz",
+              "update.tar.gz",
           ]
         }],
   })

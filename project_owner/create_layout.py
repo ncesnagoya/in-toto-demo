@@ -12,7 +12,8 @@ def main():
   key_funcA = interface.import_rsa_publickey_from_file("../functionaryA/funcA.pub")
   key_funcB = interface.import_rsa_publickey_from_file("../functionaryB/funcB.pub")
   key_funcC = interface.import_rsa_publickey_from_file("../functionaryC/funcC.pub")
-  key_funcZ = interface.import_rsa_publickey_from_file("../keys/funcZ.pub")
+  # key_funcZ = interface.import_rsa_publickey_from_file("../keys/funcZ.pub")
+  # key_funcS = interface.import_rsa_publickey_from_file("../keys/funcS.pub")
 
   layout = Layout.read({
       "_type": "layout",
@@ -20,23 +21,33 @@ def main():
           key_funcA["keyid"]: key_funcA,
           key_funcB["keyid"]: key_funcB,
           key_funcC["keyid"]: key_funcC,
-          key_funcZ["keyid"]: key_funcZ,
+          # key_funcZ["keyid"]: key_funcZ,
+          # key_funcS["keyid"]: key_funcS,
+
 
       },
       "steps": [{
           "name": "modify_code",
-          "expected_materials": [["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                                "FROM", "write_code"], ["DISALLOW", "*"]],
+          "expected_materials": [
+                    ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "write_code"], 
+                    ["ALLOW", "link_metadata/write_code.885940df.link"], 
+                    ["DISALLOW", "*"]
+                                ],
           "expected_products": [["MODIFY", "src/update.c"], ["DISALLOW", "*"]],
-          "pubkeys": [key_funcA["keyid"], key_funcZ["keyid"]],
+          "pubkeys": [key_funcA["keyid"]],
           "expected_command": [
               "bash"
           ],
           "threshold": 1,
         },{
           "name": "build",
-          "expected_materials": [["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                                "FROM", "modify_code"], ["DISALLOW", "*"]],
+          "expected_materials": [
+              ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "modify_code"], 
+              ["MATCH", "oss_lib/version/version.o", "WITH", "PRODUCTS", "FROM", "scan_version"], 
+              ["MATCH", "makefile", "WITH", "PRODUCTS", "FROM", "makefile"],
+              ["ALLOW", "link_metadata/scan_version.c4249e1f.link"], 
+              ["ALLOW", "link_metadata/makefile.2f89b927.link"], 
+              ["DISALLOW", "*"]],
           "expected_products": [["CREATE", "bin/update.out"], ["DISALLOW", "*"]],
           "pubkeys": [key_funcB["keyid"]],
           "expected_command": [
@@ -45,13 +56,16 @@ def main():
           "threshold": 1,
         },{
           "name": "package",
-          "expected_materials": [["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM",
-                                "build"], ["DISALLOW", "*"]],
+          "expected_materials": [
+              ["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM", "build"], 
+              ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS", "FROM", "scan_libhello"],
+              ["ALLOW", "link_metadata/scan_libhello.c4249e1f.link"], 
+              ["DISALLOW", "*"]],
           "expected_products": [["CREATE", "bin/update.tar.gz"], ["DISALLOW", "*"]],
           "pubkeys": [key_funcC["keyid"]],
           "expected_command": [
               "tar",
-              "cvzf",
+              "-cvzf",
               "bin/update.tar.gz",
               "bin/update.out",
               "oss_lib/hello/libhello.so"
@@ -65,7 +79,7 @@ def main():
               # FIXME: If the routine running inspections would gather the
               # materials/products to record from the rules we wouldn't have to
               # ALLOW other files that we aren't interested in.
-              ["ALLOW", ".keep"],
+              #["ALLOW", ".keep"],
               ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
               ["ALLOW", "*.link"],
@@ -73,19 +87,22 @@ def main():
           ],
           "expected_products": [
               ["MATCH", "bin/update.out", "WITH", "PRODUCTS", "FROM", "build"],
+              ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS", "FROM", "scan_libhello"],
               # FIXME: See expected_materials above
-              ["ALLOW", ".git/*"],
-              ["ALLOW", "update.tar.gz"],
-              ["ALLOW", ".keep"],
+              #["ALLOW", ".keep"],
               ["ALLOW", "owner.pub"],
               ["ALLOW", "root.layout"],
+              #["ALLOW", ".git/*"],
+              ["ALLOW", "bin/update.tar.gz"],
+              ["ALLOW", "oss_lib/hello/libhello.so"],
               ["ALLOW", "*.link"],
+              #["ALLOW", "bin/update.out"],
               ["DISALLOW", "*"]
           ],
           "run": [
               "tar",
-              "-xvzf",
-              "update.tar.gz",
+              "-xzvf",
+              "bin/update.tar.gz",
           ]
         }],
   })

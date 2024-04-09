@@ -1,3 +1,5 @@
+# final_product/update.tar.gzの場合（検証OK）
+
 import os
 import sys
 import shlex
@@ -92,6 +94,10 @@ def supply_chain():
   #Create final product
   prompt_key("Create final product")
 #   os.chdir("..") develop/
+  os.makedirs("final_product/bin")
+  os.makedirs("final_product/oss_lib/hello")
+  os.makedirs("final_product/link_metadata")
+
   copyfile("../project_owner/root.layout", "final_product/root.layout")
   copyfile("link_metadata/modify_code.776a00e2.link", "final_product/link_metadata/modify_code.776a00e2.link")
   copyfile("link_metadata/build.2f89b927.link", "final_product/link_metadata/build.2f89b927.link")
@@ -194,6 +200,9 @@ def main():
       "develop/final_product/link_metadata/write_code.885940df.link",
       "develop/final_product/bin",
       "develop/final_product/oss_lib/hello",
+      "develop/final_product/oss_lib",
+      "develop/final_product/link_metadata",
+      "develop/final_product/untar.link",
     ]
 
     for path in files_to_delete:

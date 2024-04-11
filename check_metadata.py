@@ -4,8 +4,8 @@ from in_toto.models.metadata import Metadata, Envelope
 # layout = Metadata.load("develop/final_product/root.layout")
 # print(layout.payload)
 
-# write_code = Metadata.load("develop/link_metadata/write_code.885940df.link")
-# print(write_code.payload)
+write_code = Metadata.load("develop/link_metadata/write_code.885940df.link")
+print(write_code.payload)
 
 # version = Metadata.load("develop/link_metadata/scan_version.c4249e1f.link")
 # print(version.payload)
@@ -16,8 +16,8 @@ from in_toto.models.metadata import Metadata, Envelope
 # makefile = Metadata.load("develop/link_metadata/makefile.2f89b927.link")
 # print(makefile.payload)
 
-modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
-print(modify_code.payload)
+# modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
+# print(modify_code.payload)
 
 # build = Metadata.load("develop/link_metadata/build.2f89b927.link")
 # print(build.payload)

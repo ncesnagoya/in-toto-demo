@@ -87,7 +87,7 @@ def supply_chain():
                  " --key ../functionaryC/funcC"
                 #  " --record-streams"
                  " --metadata-directory link_metadata/"
-                 " -- tar -cvzf bin/update.tar.gz bin/update.out oss_lib/hello/libhello.so")
+                 " -- tar cvzf bin/update.tar.gz bin/update.out oss_lib/hello/libhello.so")
   print(package_cmd)
   subprocess.call(shlex.split(package_cmd))
 
@@ -106,7 +106,7 @@ def supply_chain():
   copyfile("link_metadata/scan_version.c4249e1f.link", "final_product/link_metadata/scan_version.c4249e1f.link")
   copyfile("link_metadata/scan_libhello.c4249e1f.link", "final_product/link_metadata/scan_libhello.c4249e1f.link")
   copyfile("link_metadata/makefile.2f89b927.link", "final_product/link_metadata/makefile.2f89b927.link")
-  copyfile("oss_lib/hello/libhello.so", "final_product/oss_lib/hello/libhello.so")
+  # copyfile("oss_lib/hello/libhello.so", "final_product/oss_lib/hello/libhello.so")
   copyfile("bin/update.tar.gz", "final_product/bin/update.tar.gz")
 
   #verify

@@ -83,7 +83,7 @@ def main():
               ["ALLOW", "owner.pub"],
               ["ALLOW", "test_root.layout"],
               ["ALLOW", "*.link"],
-              ["ALLOW", "oss_lib/hello/libhello.so"],
+              # ["ALLOW", "oss_lib/hello/libhello.so"],
               ["DISALLOW", "*"]
           ],
           "expected_products": [
@@ -94,7 +94,7 @@ def main():
               ["ALLOW", "owner.pub"],
               ["ALLOW", "test_root.layout"],
               #["ALLOW", ".git/*"],
-              ["ALLOW", "bin/update.tar.gz"],
+              ["ALLOW", "update.tar.gz"],
               ["ALLOW", "oss_lib/hello/libhello.so"],
               ["ALLOW", "*.link"],
               #["ALLOW", "bin/update.out"],
@@ -102,8 +102,8 @@ def main():
           ],
           "run": [
               "tar",
-              "-xzvf",
-              "bin/update.tar.gz",
+              "-xvzf",
+              "update.tar.gz",
           ]
         }],
   })

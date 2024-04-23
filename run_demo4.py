@@ -7,6 +7,8 @@ import subprocess
 import argparse
 import time
 from shutil import copyfile, copytree, rmtree
+from add import verify_layout #insert
+from in_toto import in_toto_verify #insert
 
 NO_PROMPT = False
 
@@ -35,6 +37,14 @@ def supply_chain():
   #Step Code
   prompt_key("Modify source code (functionaryA)")
   os.chdir("../develop")
+    # insert
+  # prompt_key("Verify layout signature")
+  #   #load layout file
+  # parser = in_toto_verify.create_parser()
+  # args = parser.parse_args()
+  # verify_layout.verify_layout(args.layout, )
+  #   #load project owner's public key
+
   modify_code_start_cmd = ("in-toto-record"
                     " start"
                     " --verbose"

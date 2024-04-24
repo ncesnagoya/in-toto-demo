@@ -1,26 +1,32 @@
 from in_toto.models.metadata import Metadata, Envelope
+from shutil import copyfile, copytree, rmtree
+import os
 
-layout = Metadata.load("project_owner/root.layout")
-# layout = Metadata.load("develop/final_product/test_root.layout")
-print(layout.payload)
+#ディレクトリコピー、削除テスト
+# copytree("develop/link_metadata", "develop/final_product/link_metadata")
+# copyfile("develop/bin/update.out", "develop/final_product/update.out")
+# dir_to_delete = "develop/final_product/link_metadata" 
+# rmtree(dir_to_delete)
+# os.remove("develop/final_product/update.out")
+
+
+# layout = Metadata.load("project_owner/root.layout")
+# # layout = Metadata.load("develop/final_product/test_root.layout")
+# print(layout.payload)
 
 # write_code = Metadata.load("develop/link_metadata/write_code.885940df.link")
 # print(write_code.payload)
 # print(write_code.signatures[0].keyid)
 
-# version = Metadata.load("develop/link_metadata/scan_version.c4249e1f.link")
+# version = Metadata.load("develop/link_metadata/scan.c4249e1f.link")
 # print(version.payload)
 # print(version.signatures[0].keyid)
 # print(len(version.signatures))
 # print(version.signatures[0].signature)
 
-
-
-# hello = Metadata.load("develop/link_metadata/scan_libhello.c4249e1f.link")
-# print(hello.payload)
-
-# makefile = Metadata.load("develop/link_metadata/makefile.2f89b927.link")
+# makefile = Metadata.load("develop/link_metadata/makefile.885940df.link")
 # print(makefile.payload)
+# print(makefile.signatures[0].keyid)
 
 modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
 print(modify_code.payload)

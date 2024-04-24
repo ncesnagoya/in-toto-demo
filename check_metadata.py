@@ -17,6 +17,10 @@ import os
 # write_code = Metadata.load("develop/link_metadata/write_code.885940df.link")
 # print(write_code.payload)
 # print(write_code.signatures[0].keyid)
+# codeZ = Metadata.load("develop/link_metadata/code.885940df.link")
+# print(codeZ.payload)
+codeA = Metadata.load("develop/link_metadata/code.776a00e2.link")
+print(codeA.payload)
 
 # version = Metadata.load("develop/link_metadata/scan.c4249e1f.link")
 # print(version.payload)
@@ -28,18 +32,20 @@ import os
 # print(makefile.payload)
 # print(makefile.signatures[0].keyid)
 
-modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
-print(modify_code.payload)
+# modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
+# print(modify_code.payload)
+# step_code = Metadata.load("develop/final_product/link_metadata/code.776a00e2.link")
+# print(step_code.payload)
 
-build = Metadata.load("develop/link_metadata/build.2f89b927.link")
-print(build.payload)
-# print(build.signatures)
+# build = Metadata.load("develop/link_metadata/build.2f89b927.link")
+# print(build.payload)
+# # print(build.signatures)
 
-package = Metadata.load("develop/final_product/link_metadata/package.d2c05b6e.link")
-print(package.payload)
+# package = Metadata.load("develop/final_product/link_metadata/package.d2c05b6e.link")
+# print(package.payload)
 
-untar = Metadata.load("develop/final_product/untar.link")
-print(untar)
+# untar = Metadata.load("develop/final_product/untar.link")
+# print(untar)
 
 #コマンド
 # in-toto-record start --step-name modify_code --use-dsse --key ../functionaryA/funcA --materials src/update.c

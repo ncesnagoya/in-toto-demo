@@ -62,7 +62,7 @@ def main():
         #   "expected_command": [],
         #   "threshold": 1,
         },{
-          "name": "modify_code",
+          "name": "code", #change
           "expected_materials": [
             ["REQUIRE", "src/update.c"], #change 変更前のファイルがあることがわかれば良い
             ],
@@ -78,7 +78,7 @@ def main():
         },{
           "name": "build",
           "expected_materials": [
-            ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "modify_code"], # buildで使用するファイルの正しさを記録
+            ["MATCH", "src/update.c", "WITH", "PRODUCTS", "FROM", "code"], #change modify_code → code # buildで使用するファイルの正しさを記録
             ["MATCH", "oss_lib/version/version.o", "WITH", "PRODUCTS", "FROM", "scan"], # buildで使用するファイルの正しさを記録
             # ["MATCH", "makefile", "WITH", "PRODUCTS", "FROM", "makefile"], #change final product検証では不要
             ["DISALLOW", "*"] #buildしたいファイル以外の不要なファイルがないかチェック

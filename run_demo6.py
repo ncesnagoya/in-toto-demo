@@ -30,7 +30,6 @@ def supply_chain():
   print(create_layout_cmd)
   subprocess.call(shlex.split(create_layout_cmd))
   copyfile("root.layout", "../develop/layout_file/root.layout")
-
   
   #Step Code
   prompt_key("Modify source code (functionaryA)")
@@ -39,7 +38,7 @@ def supply_chain():
                     " start"
                     " --verbose"
                     " --use-dsse"
-                    " --step-name modify_code"
+                    " --step-name code" #change modify_code → code
                     " --materials src/update.c" #insert
                     " --key ../functionaryA/funcA")
   print(modify_code_start_cmd)
@@ -53,7 +52,7 @@ def supply_chain():
                     " stop"
                     " --verbose"
                     " --use-dsse"
-                    " --step-name modify_code"
+                    " --step-name code" #change modify_code → code
                     " --key ../functionaryA/funcA"
                     " --products src/update.c"
                     " --metadata-directory link_metadata/")
@@ -195,6 +194,7 @@ def main():
       "develop/final_product/bin",
       "develop/final_product/oss_lib",
       "develop/final_product/untar.link",
+      "develop/link_metadata/code.776a00e2.link",
     ]
 
     for path in files_to_delete:
@@ -202,6 +202,21 @@ def main():
         os.remove(path)
       elif os.path.isdir(path):
         rmtree(path)
+
+    #事前code準備
+    prompt_key("prepare link code")
+    os.chdir("develop")
+    precode_cmd = ("in-toto-run"
+                   " --verbose"
+                   " --use-dsse"
+                   " --step-name code"
+                   " --key ../functionaryA/funcA"
+                   " --products src/update.c"
+                   " --metadata-directory link_metadata/"
+                   " --no-command"
+                  )
+    print(precode_cmd)
+    subprocess.call(shlex.split(precode_cmd))
 
     sys.exit(0)
   if args.no_prompt:

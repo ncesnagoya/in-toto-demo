@@ -1,4 +1,11 @@
-# final_product/update.tar.gzの場合（検証OK）
+"""
+Layout fileのStep
+1. scan
+2. code
+3. build
+4. package
+検証OK
+"""
 
 import os
 import sys

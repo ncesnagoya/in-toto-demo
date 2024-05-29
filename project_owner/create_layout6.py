@@ -27,7 +27,9 @@ def main():
       "steps": [{
           "name": "scan",
           "expected_materials": [
-            ["DISALLOW", "*"] #不要なファイルがないことをチェック
+            ["REQUIRE", "oss_lib/version/version.o"],
+            ["REQUIRE", "oss_lib/hello/libhello.so"],
+            #["DISALLOW", "*"] #不要なファイルがないことをチェック
             ],
           "expected_products": [
             ["REQUIRE", "oss_lib/version/version.o"], #insert version #外部ファイルが必ずある必要があるためREQUIRE

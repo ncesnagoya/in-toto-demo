@@ -61,32 +61,36 @@ def verify_layout(stepname, metadata):
       products_rules = step.expected_products
       command = step.expected_command
 
-      #materials/productsのルールの記載がなければStepを実行しない
-      if not step.expected_materials and not step.expected_products:
-        print("Existing Link metadata")
-        raise EndOfStep(
-          "過去に実行したStepであり、今回の開発対象外のStepのため終了"
-        )
-      
       materials_list = []
       products_list =[]   
-      for rule in materials_rules:
-        rule_data = in_toto.rulelib.unpack_rule(rule)
-        _type = rule_data["rule_type"]
-        pattern = rule_data["pattern"]
-        if _type == "disallow":
-          pass
-        else:
-          materials_list.append(pattern)
-      
-      for rule in products_rules:
-        rule_data = in_toto.rulelib.unpack_rule(rule)
-        _type = rule_data["rule_type"]
-        pattern = rule_data["pattern"]
-        if _type == "disallow":
-          pass
-        else:
-          products_list.append(pattern)
+      #materials/productsのルールの記載がなければStepを実行しない
+      if step.expected_materials or step.expected_products:
+        
+        #materias/productsのファイル名のListを返したい
+        for rule in materials_rules:
+          rule_data = in_toto.rulelib.unpack_rule(rule) #rule_dataは辞書型
+          _type = rule_data["rule_type"]
+          pattern = rule_data["pattern"]
+          #disallowで指定するファイルはListに入れない
+          if _type != "disallow":
+            materials_list.append(pattern)
+          else:
+            pass
+
+        for rule in products_rules:
+          rule_data = in_toto.rulelib.unpack_rule(rule)
+          _type = rule_data["rule_type"]
+          pattern = rule_data["pattern"]
+          if _type != "disallow":
+            products_list.append(pattern)
+          else:
+            pass
+      else:
+        #6/13 nohso エラーは削除　exit()追記
+        # raise EndOfStep(
+        #   "過去に実行したStepであり、今回の開発対象外のStepのため終了"
+        # )
+        exit("Stepの処理終了")
 
       return materials_list, products_list, command
 
@@ -112,116 +116,91 @@ def verify_step_materials(stepname, layout, link_dir_path):
   for step in layout.steps:
     up_to_steps.append(step.name)
     up_to_steps_dict[step.name] = step
-    # print("up_to_steps: ", type(up_to_steps), up_to_steps)
 
     if step.name == stepname:
-      verifylib.RULE_TRACE["trace"] =[]
-
-      #仮で作成したLink metadataを取得（in-toto-run, in-toto-recordで処理を分ける）  
+      """
+      6.12 nosho  仮で作成したLink metadataを取得
+      仮Link metadataの命名規則はUNFINISHED_FILENAME_FORMAT.format()
+      参考: verifylib.load_links_for_layout()
+      """
       keyid = str(step.pubkeys[0])
       unfinished_fn = UNFINISHED_FILENAME_FORMAT.format(
         step_name=step.name, keyid=keyid
       )
-      # print("unfinished_fn: ", unfinished_fn)
       unfinishedlink_dir_path : str = "./"
       unfinished_filepath = os.path.join(unfinishedlink_dir_path, unfinished_fn)
-      # print("unfinished_filepath; ", unfinished_filepath)
       try:
         unfinished_link = Metadata.load(unfinished_filepath)
       except IOError as e:
-        print("record", e)
+        #6.12 nosho exit()追記、return文削除
+        exit("仮のLink metadataが見つかりません")
 
-        unfinished_fn = FILENAME_FORMAT.format(
-          step_name=step.name, keyid=keyid
-        )
-        # print("unfinished_fn: ", unfinished_fn)
-        unfinishedlink_dir_path : str = link_dir_path
-        unfinished_filepath = os.path.join(unfinishedlink_dir_path, unfinished_fn)
-        # print("unfinished_filepath; ", unfinished_filepath)
-        try:
-          unfinished_link = Metadata.load(unfinished_filepath)
-        except IOError as e:
-          print("run", e) #★Errorは出るけど処理が止まらない
-          return 1
-
+      #取得した仮Link metadataをjson形式に変換
       unfinished_data = unfinished_link.get_payload()
-      # print("unfinished_data: ",type(unfinished_data) , unfinished_data.name) 
 
-      # Layout fileのStepがCodeStep以前に存在する
+      """
+      6.12 nosho
+      Layout fileのにおいて指定したStep以前のすべてのLink metadataをロードし、
+      署名検証を行う
+      後のアーティファクトルール検証で利用するために、
+      step名とそのStepのLink metadataの情報を辞書型にした値を設定する
+      """
       links_per_step = {}          
       steps_metadata = {}
       chain_link_dict = {}
 
       for up_to_step in up_to_steps:
-        print("up_to_step; ", up_to_step)
+        #6.13 nosho 指定したStepより以前のデータがない場合に処理を抜けれるように追記
+        if up_to_step != stepname : 
+          #Code step 以前のすべてのLink metadataをロード
+          artifact_step = up_to_steps_dict[up_to_step]
+          authorized_keyid = str(artifact_step.pubkeys[0])
+          filename = in_toto.models.link.FILENAME_FORMAT.format(
+            step_name=up_to_step, keyid=authorized_keyid
+          )
+          filepath = os.path.join(link_dir_path, filename)
 
-        #Code step 以前のすべてのLink metadataをロード
-        artifact_step = up_to_steps_dict[up_to_step]
-        # print("??", artifact_step)
-        authorized_keyid = str(artifact_step.pubkeys[0])
-        # print("authorized_keyid", authorized_keyid)
-        filename = in_toto.models.link.FILENAME_FORMAT.format(
-          step_name=up_to_step, keyid=authorized_keyid
-        )
-        filepath = os.path.join(link_dir_path, filename)
+          try:
+            linkmetadata = Metadata.load(filepath)
+            artifact_link = linkmetadata.get_payload()
 
-        try:
-          linkmetadata = Metadata.load(filepath)
-          artifact_link = linkmetadata.get_payload()
-          # print("artifact_link: ", type(artifact_link), artifact_link)
-          links_per_step[authorized_keyid] = artifact_link
-          steps_metadata[artifact_step.name] = links_per_step #{<step名> : {keyid : <linkオブジェクト>}}
-          chain_link_dict[up_to_step] = artifact_link #{<step名> : <linkオブジェクト>}
-          # print("chain_link_dict", chain_link_dict)
-          # reduced_chain_link_dict.update(chain_link_dict) 
-          # print("reduced_chain_link_dict1 ", reduced_chain_link_dict)
-          # print("steps_metadata: ", type(steps_metadata), steps_metadata)
+            links_per_step[authorized_keyid] = artifact_link
+            steps_metadata[artifact_step.name] = links_per_step #{<step名> : {keyid : <linkオブジェクト>}}
+            chain_link_dict[up_to_step] = artifact_link #{<step名> : <linkオブジェクト>}
 
-        except IOError:
-          print(up_to_step, "link metadata dose not exist.") #★表示は出るが、処理が終わらない
-          break
+          except IOError:
+            exit(up_to_step, "link metadata dose not exist.") 
 
-        if up_to_step == stepname :
-          print("chain_link_dict", chain_link_dict)
-          print("skip", up_to_step)
-          pass      
-
-        else:
           #Link metadataの署名検証
-          authorized_key = layout.keys.get(authorized_keyid)
-          # print("authorized_key: ", type(authorized_key), authorized_key)
-          
+          authorized_key = layout.keys.get(authorized_keyid)          
           try:
             linkmetadata.verify_signature(authorized_key)
             print(up_to_step, "Link metadataの署名検証OK")
-            # print("verified", up_to_step, "link metadata")
 
           except SignatureVerificationError:
-            print(
+            exit(
               "Skipping link. Broken link signature with keyid '%s'"
               " for step '%s'",
               authorized_keyid,
               artifact_step.name,
-            )
-            return 1
+            )# Link metadataのファイル名表示、そのどこにエラーがあるのかを表示させる
 
           except KeyExpirationError as e:
-            print("Skipping link. %s", e)
-            return 1
+            exit("Skipping link. %s", e) 
 
-          #もしそのLink metadataがLayout上でmaterials/productsの記載あればcommandとmaterials/products検証を行う
-          if not artifact_step.expected_materials and not artifact_step.expected_products:
-            print("既存のLink metadataのため検証skip")
-            pass
-          else:
+          """
+          6.12 nosho 
+          Layout file上でmaterials/productsの記載があるStepのLink metadataであれば
+          commandとmaterials/products検証を行う
+          """
+          if artifact_step.expected_materials or artifact_step.expected_products:
             #command検証
             expected_command = artifact_step.expected_command
             command = artifact_link.command
             try:  
               verify_command(command, expected_command)
             except ExecutingDiffCommandError as e:
-              print("commandの不一致")
-              return 1
+              exit("commandの不一致", e)
 
             #materials/productsの検証
             try:
@@ -233,21 +212,22 @@ def verify_step_materials(stepname, layout, link_dir_path):
                 artifact_step.name, "products", artifact_step.expected_products, chain_link_dict
               )
               print("pass2_products") 
+
             except FormatError as e:
               t = traceback._format_final_exc_line(type(e), e)
-              print(t, type(t))
-              return 1
+              exit(t, type(t))
+
             except RuleVerificationError as e:
               t = traceback._format_final_exc_line(type(e), e)
-              print(t, type(t))
-              return 1
-            except Exception as e:
-              t = traceback._format_final_exc_line(type(e), e)
-              print(t)
-              return 1
-            else:
-              print("step_verify.今回の開発で作成したLink metadata検証OK")          
-          # print("次のLink metadata検証")
+              exit(t, type(t))
+            
+            print("step_verify.今回の開発で作成したLink metadata検証OK")               
+        
+          else:
+            print("既存のLink metadataのため検証skip")
+        else:
+          print(up_to_step, "Step以前にLink metadataが存在しないためスキップ")
+
 
       #現在のStepのmaterials検証
       unfinishedlink_dict = {stepname : unfinished_data}
@@ -259,32 +239,30 @@ def verify_step_materials(stepname, layout, link_dir_path):
         )
       except FormatError as e:
         t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
+        exit(t)
+
       except RuleVerificationError as e:
         t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
-      except Exception as e:
-        t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
-      else:
-        print("step_verify.materials検証OK")
-        return 0
+        exit(t)
+        
+      print("step_verify.materials検証OK")
       
 
 def verify_step_products(stepname, layout, link_dir_path):
   """
+  6.12 nosho
   Stepで作成したLink metadataに対して、
   Layout file通りにproductsが作成されたかを確認する
 
   stepname: 実行したStep名
   layout: Layout file（Layout型）
+  link_dir_path: 
+
+  参考にした部分は参考元をコメントアウトでかく
   """
 
   for step in layout.steps:
-    if step.name == stepname:
+    if step.name == stepname: 
       keyid = str(step.pubkeys[0])
       filename = in_toto.models.link.FILENAME_FORMAT.format(
         step_name=step.name, keyid=keyid
@@ -295,8 +273,19 @@ def verify_step_products(stepname, layout, link_dir_path):
         metadata = Metadata.load(filepath)
         finished_link = metadata.get_payload()
       except IOError as e:
-        print("Error", e)
-        pass
+        exit("指定したLink metadataが存在しません", e)
+
+      #6.13 nosho 追記：Link metadataの署名検証
+      authorized_key = layout.keys.get(keyid)          
+      try:
+        metadata.verify_signature(authorized_key)
+        print(step.name, "Link metadataの署名検証OK")
+
+      except SignatureVerificationError as e:
+        exit("署名検証エラー", filepath, e)
+
+      except KeyExpirationError as e:
+        exit("Skipping link. %s", e) 
 
       #command検証
       expected_command = step.expected_command
@@ -305,34 +294,25 @@ def verify_step_products(stepname, layout, link_dir_path):
         verify_command(command, expected_command)
       except ExecutingDiffCommandError as e:
         t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
+        exit(t)
       
-      # verifylib.verify_command_alignment(command, expected_command)
-
       #アーティファクトルール検証
       finished_link_dict = {}
       finished_link_dict[step.name] = finished_link # { <step名> : <link dictオブジェクト> }の形
-      print("finished_link_dict", finished_link_dict)
       try:
         verifylib.verify_item_rules(
           step.name, "products", step.expected_products, finished_link_dict
         )
       except FormatError as e:
         t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
+        exit(t)
+
       except RuleVerificationError as e:
         t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
-      except Exception as e:
-        t = traceback._format_final_exc_line(type(e), e)
-        print(t)
-        return 1
-      else:
-        print("step_verify.products検証OK")
-        return 0
+        exit(t)
+
+      print("step_verify.products検証OK")
+
 
 def run_command(command_list):
   """
@@ -348,9 +328,7 @@ def run_command(command_list):
       subprocess.run(command_list, check=True, timeout=5)
       print(f"{command_list}が正常に実行されました。")
   except subprocess.CalledProcessError:
-      print(f"{command_list}の実行中にエラーが発生しました。")
-  # print("run_command", type(command_list), command_list)
-  # print("run command実行完了")
+      exit(f"{command_list}の実行中にエラーが発生しました。")
 
 
 def verify_command(command, expected_command):
@@ -368,7 +346,10 @@ def verify_command(command, expected_command):
     
   """
 
-  if command != expected_command:
+  if command == expected_command:
+    print("commandの一致")
+  
+  else:
     raise ExecutingDiffCommandError(
       "Run command '%s' differs from expected command '%s'".format(
         command, expected_command

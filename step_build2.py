@@ -14,82 +14,81 @@ import subprocess
 import in_toto.rulelib
 import in_toto.runlib
 import in_toto.models.link
-from in_toto.exceptions import SignatureVerificationError
-from in_toto.models.link import UNFINISHED_FILENAME_FORMAT, FILENAME_FORMAT
-from securesystemslib.gpg.exceptions import KeyExpirationError
 import step_verify
+
+#6.18 nosho global変数で定義
+CREATE_LAYOUT_CMD = "python3 create_layout9.py"
+STEPS_VERIFICATION = "build"
+ROOT_LAYOUT = "../project_owner/root.layout"
+LINK_DIR_PATH = "/home/vagrant/demo2/develop/link_metadata"
+SIGNING_KEY = "/home/vagrant/demo2/functionaryB/funcB"
+
 
 def create_layout():
   prompt_key("Define supply chain layout (Project owner)")
   os.chdir("../project_owner")
-  create_layout_cmd = "python3 create_layout9.py"
-  print(create_layout_cmd)
-  subprocess.call(shlex.split(create_layout_cmd))
+  # CREATE_LAYOUT_CMD = "python3 create_layout9.py"
+  print(CREATE_LAYOUT_CMD)
+  subprocess.call(shlex.split(CREATE_LAYOUT_CMD))
   copyfile("root.layout", "../develop/layout_file/root.layout")
   os.chdir("../develop")
 
 
 def step_build():
-  build = "build"
-
   #Layout fileを取得
-  metadata = Metadata.load("../project_owner/root.layout")
+  metadata = Metadata.load(ROOT_LAYOUT)
 
   #Layout fileの検証
-  link_dir_path = "/home/vagrant/demo2/develop/link_metadata"
-  materials_list, products_list, command_list = step_verify.verify_layout(build, metadata)
+  materials_list, products_list, command_list = step_verify.verify_layout(STEPS_VERIFICATION, metadata)
   
-  #Layout fileのbuild step情報を取得
-  signing_key = "/home/vagrant/demo2/functionaryB/funcB"
-  key = interface.import_privatekey_from_file(signing_key)
-  layout = metadata.get_payload()
-
   #Build stepのLink metadata作成開始
+  key = interface.import_privatekey_from_file(SIGNING_KEY)
   in_toto.runlib.in_toto_record_start(
-    step_name=build, 
+    step_name=STEPS_VERIFICATION, 
     material_list=materials_list, 
     signing_key=key,
     use_dsse=True
   )  
 
   #materials検証
-  if not materials_list:
-    print("Stepにmaterialsの記載がない")
-    pass
+  layout = metadata.get_payload()  
+  if materials_list:
+    step_verify.verify_step_materials(STEPS_VERIFICATION, layout, LINK_DIR_PATH)
+    
+    """6.12 nosho 不要とのこと
+    # if result == 0:
+    #   print("materials検証OK")
+    # else:
+    #   raise step_verify.MaterialsVerificationError(
+    #     result, "materials検証NG"
+    #   )
+    """
   else:
-    result = step_verify.verify_step_materials(build, layout, link_dir_path)
-    if result == 0:
-      print("materials検証OK")
-    else:
-      raise step_verify.MaterialsVerificationError(
-        result, "materials検証NG"
-      )
+    print("Stepにmaterialsの記載がない")    
 
   #Build stepのrun command実行
   print("run commands")
   step_verify.run_command(command_list)
-  # run = command_list
-  # print(run)
-  # subprocess.call(run, shell=True)
 
   #build stepのLink metadata生成完了
   in_toto.runlib.in_toto_record_stop(
-    step_name=build,
+    step_name=STEPS_VERIFICATION,
     product_list=products_list,
     signing_key=key,
-    metadata_directory=link_dir_path,
+    metadata_directory=LINK_DIR_PATH,
     command=command_list,
   )
 
   #productsの検証
-  result =step_verify.verify_step_products(build, layout, link_dir_path)
-  # print("result", result)
+  step_verify.verify_step_products(STEPS_VERIFICATION, layout, LINK_DIR_PATH)
+  """6.12 nosho 不要とのこと
   if result == 0:
     print("products検証OK")
   else:
     raise step_verify.ProductsVerificationError(
       result, "products検証NG"
     )
+  """
 
 
 def execute_build_start():

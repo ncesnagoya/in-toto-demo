@@ -54,6 +54,26 @@ def verify_layout(stepname, metadata):
   # print("layout.steps: ", type(layout.steps), layout.steps) 
   verifylib.verify_layout_expiration(layout)
 
+# 6.21 nosho　Layout file検証とStep情報取得の処理を分けて記述
+def get_info_Step(stepname, layout):
+  """
+  Layout file上の対象のStep情報について
+  artifacts情報（expected_materials, expected_products）,
+  command情報を取得する
+
+  <Arguments>  
+    stepname: Stepの検証を実行したいStep名
+    metadata: Layout file(Layout型)
+
+  return:
+    materials_list: expected_materialsのリスト
+    products_list: expected_productsのリスト
+    command_list: commandのリスト
+
+  <Exceptions>
+    FormatError: Layout file上でartifactsルールの記述フォーマットの不正
+     
+  """
   #Code Stepのexpected_materialsのルール情報を取得
   for step in layout.steps:
     if step.name == stepname:
@@ -185,7 +205,7 @@ def verify_step_materials(stepname, layout, link_dir_path):
               artifact_step.name,
             )# Link metadataのファイル名表示、そのどこにエラーがあるのかを表示させる
 
-          except KeyExpirationError as e:
+          except KeyExpirationError as e: #gpg用エラーいらん
             exit("Skipping link. %s", e) 
 
           """
@@ -284,7 +304,7 @@ def verify_step_products(stepname, layout, link_dir_path):
       except SignatureVerificationError as e:
         exit("署名検証エラー", filepath, e)
 
-      except KeyExpirationError as e:
+      except KeyExpirationError as e: #gpg用エラーいらん
         exit("Skipping link. %s", e) 
 
       #command検証

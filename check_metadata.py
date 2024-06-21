@@ -1,6 +1,13 @@
-from in_toto.models.metadata import Metadata, Envelope
+from in_toto.models.metadata import Metadata, Envelope, Metablock
 from shutil import copyfile, copytree, rmtree
+from in_toto.models.layout import Layout
 import os
+
+layout = Layout()
+layout.set_relative_expiration(days=10)
+metablock = Metablock(signed=layout)
+print("metablock", type(metablock), metablock)
+
 
 #ディレクトリコピー、削除テスト
 # copytree("develop/link_metadata", "develop/final_product/link_metadata")
@@ -11,38 +18,43 @@ import os
 
 
 # layout = Metadata.load("project_owner/root.layout")
-# # layout = Metadata.load("develop/final_product/test_root.layout")
-# print(layout.payload)
+# print("layout: ", layout.get_payload())
 
-# write_code = Metadata.load("develop/link_metadata/write_code.885940df.link")
-# print(write_code.payload)
-# print(write_code.signatures[0].keyid)
-# codeZ = Metadata.load("develop/link_metadata/code.885940df.link")
-# print(codeZ.payload)
-codeA = Metadata.load("develop/link_metadata/code.776a00e2.link")
-print(codeA.payload)
+# layout = layout.get_payload()
+# for step in layout.steps:
+#     print("name", step.name)
+#     if step.name == "code":
+#         code_step = step
+#         print("code_step", type(code_step))
+#         materials = code_step.expected_materials
+#         print("materials: ", materials, type(materials))
 
-# version = Metadata.load("develop/link_metadata/scan.c4249e1f.link")
-# print(version.payload)
-# print(version.signatures[0].keyid)
-# print(len(version.signatures))
-# print(version.signatures[0].signature)
+# importlink = Metadata.load("develop/link_metadata/import.c4249e1f.link")
+# print("import", importlink.payload)
+# # print(version.payload_type)
+# # print(version.signatures[0].keyid)
+# # print(len(version.signatures))
+# # print(version.signatures[0].signature)
 
-# makefile = Metadata.load("develop/link_metadata/makefile.885940df.link")
-# print(makefile.payload)
-# print(makefile.signatures[0].keyid)
+makefile = Metadata.load("/home/vagrant/demo2/develop/link_metadata/makefile.2f89b927.link")
+print("makefile", makefile.payload)
+# # print(makefile.signatures[0].keyid)
 
-# modify_code = Metadata.load("develop/final_product/link_metadata/modify_code.776a00e2.link")
-# print(modify_code.payload)
-# step_code = Metadata.load("develop/final_product/link_metadata/code.776a00e2.link")
-# print(step_code.payload)
+# ex_code = Metadata.load("develop/link_metadata/ex_code.776a00e2.link")
+# print("ex_code", ex_code.payload)
+
+code = Metadata.load("develop/link_metadata/code.776a00e2.link")
+print("code", code.payload)
+
+# unfinished_code = Metadata.load("/home/vagrant/demo2/develop/.code.776a00e2.link-unfinished")
+# print("unfinished_code: ", unfinished_code.payload)
 
 # build = Metadata.load("develop/link_metadata/build.2f89b927.link")
-# print(build.payload)
-# # print(build.signatures)
+# print("build", build.payload)
+# # # # print(build.signatures)
 
-# package = Metadata.load("develop/final_product/link_metadata/package.d2c05b6e.link")
-# print(package.payload)
+# package = Metadata.load("develop/link_metadata/package.d2c05b6e.link")
+# print("package", package.payload)
 
 # untar = Metadata.load("develop/final_product/untar.link")
 # print(untar)

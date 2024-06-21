@@ -7,6 +7,7 @@
 from shutil import copyfile, copytree, rmtree
 from in_toto.models.metadata import Metadata
 from securesystemslib import interface
+from in_toto import verifylib
 
 import os
 import shlex
@@ -19,7 +20,7 @@ import step_verify
 #6.18 nosho global変数で定義
 CREATE_LAYOUT_CMD = "python3 create_layout9.py"
 STEPS_VERIFICATION = "code"
-ROOT_LAYOUT = "../project_owner/root.layout"
+ROOT_LAYOUT = "/home/vagrant/demo2/project_owner/root.layout" #6.19 nosho 相対パスから絶対パスに変更
 LINK_DIR_PATH = "/home/vagrant/demo2/develop/link_metadata"
 SIGNING_KEY = "/home/vagrant/demo2/functionaryA/funcA"
 
@@ -35,14 +36,31 @@ def create_layout():
 
 
 def step_code():
-  #Layout fileを取得
+  #Layout fileを取得(シーケンス図2.1)
   metadata = Metadata.load(ROOT_LAYOUT)
 
-  #Layout fileの検証とStep情報を取得
-  materials_list, products_list, command_list = step_verify.verify_layout(STEPS_VERIFICATION, metadata)
-  print("products_list", products_list)
 
-  #Code stepのLink metadata作成開始
+  #Layout fileの検証(シーケンス図2.2)
+    #Layout fileの署名検証に必要な公開鍵を取得 
+    #6.21 nosho Layout file検証の関数を使わないように変更
+  layout_key_dict = {}
+  layout_key_dict.update(
+    interface.import_publickeys_from_file(
+      ["../project_owner/owner.pub"]             #鍵のfile pathはlist型
+    )
+  )
+    #Layout fileの検証(署名, 有効期限)  
+  verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+  layout = metadata.get_payload()
+  verifylib.verify_layout_expiration(layout)
+
+
+  #対象Stepのartifacts, command情報を取得する(シーケンス図2.3)
+  #6.21 nosho Step情報を取得する関数に変更
+  materials_list, products_list, command_list = step_verify.get_info_Step(STEPS_VERIFICATION, layout)
+
+
+  #Code stepのLink metadata作成開始(シーケンス図2.4)
   key = interface.import_privatekey_from_file(SIGNING_KEY)  
   in_toto.runlib.in_toto_record_start(
     step_name=STEPS_VERIFICATION, 

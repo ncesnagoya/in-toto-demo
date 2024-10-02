@@ -1,4 +1,12 @@
-# final_product/update.tar.gzの場合（検証OK）
+"""
+Layout fileのStep
+1. code
+2. build
+3. package
+
+外部ファイルなし
+検証OK
+"""
 
 import os
 import sys
@@ -106,16 +114,10 @@ def supply_chain():
 #   os.chdir("..") develop/
   os.makedirs("final_product/bin")
   os.makedirs("final_product/oss_lib/hello")
-  os.makedirs("final_product/link_metadata")
+  # os.makedirs("final_product/link_metadata")
 
   copyfile("../project_owner/root.layout", "final_product/root.layout")
-  copyfile("link_metadata/modify_code.776a00e2.link", "final_product/link_metadata/modify_code.776a00e2.link")
-  copyfile("link_metadata/build.2f89b927.link", "final_product/link_metadata/build.2f89b927.link")
-  copyfile("link_metadata/package.d2c05b6e.link", "final_product/link_metadata/package.d2c05b6e.link")
-  copyfile("link_metadata/write_code.885940df.link", "final_product/link_metadata/write_code.885940df.link")
-  copyfile("link_metadata/scan_version.c4249e1f.link", "final_product/link_metadata/scan_version.c4249e1f.link")
-  copyfile("link_metadata/scan_libhello.c4249e1f.link", "final_product/link_metadata/scan_libhello.c4249e1f.link")
-  copyfile("link_metadata/makefile.2f89b927.link", "final_product/link_metadata/makefile.2f89b927.link")
+  copytree("link_metadata", "final_product/link_metadata")
   copyfile("update.tar.gz", "final_product/update.tar.gz")
 
   #verify

@@ -33,7 +33,7 @@ def supply_chain(layout_path):
         )
     step.execute_step()
 
-    # 2024.10.01 nosho Step間を表現するための入力待ちを追記
+    # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
     input_prompt()
 
     # buildのStep実行
@@ -43,7 +43,7 @@ def supply_chain(layout_path):
     )
     step.execute_step()
 
-    # 2024.10.01 nosho Step間を表現するための入力待ちを追記
+    # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
     input_prompt()
 
     # packageのStep実行

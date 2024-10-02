@@ -19,7 +19,7 @@ import step_verify
 
 #6.18 nosho global変数で定義
 CREATE_LAYOUT_CMD = "python3 create_layout9.py"
-STEPS_VERIFICATION = "code"
+STEPS_VERIFICATION = "code" #CODE
 ROOT_LAYOUT = "/home/vagrant/demo2/project_owner/root.layout" #6.19 nosho 相対パスから絶対パスに変更
 LINK_DIR_PATH = "/home/vagrant/demo2/develop/link_metadata"
 SIGNING_KEY = "/home/vagrant/demo2/functionaryA/funcA"
@@ -34,10 +34,10 @@ def create_layout():
   copyfile("root.layout", "../develop/layout_file/root.layout")
   os.chdir("../develop")
 
-
+#classを作ってオーバーライドさせる、クラスの初期化時に
 def step_code():
   #Layout fileを取得(シーケンス図2.1)
-  metadata = Metadata.load(ROOT_LAYOUT)
+  metadata = Metadata.load(ROOT_LAYOUT) #METADATAをLAYOUT_MATADATAに？
 
 
   #Layout fileの検証(シーケンス図2.2)
@@ -70,7 +70,7 @@ def step_code():
   )
 
   #materials検証
-  layout = metadata.get_payload()  
+  #layout = metadata.get_payload()  なし
   if materials_list:
     step_verify.verify_step_materials(STEPS_VERIFICATION, layout, LINK_DIR_PATH)
     

@@ -1,17 +1,56 @@
+"""
+Layout file, Link metadataの内容を確認するためのスクリプト
+確認方法
+・No.が書かれたコメントアウトの下2行分をコメントアウトを外して
+  demo2/ ディレクトリ配下で実行
+  python3 check_metadata.py
+
+"""
+
 from in_toto.models.metadata import Metadata, Metablock
 from in_toto.models.layout import Layout
 
+# 1.Layout fileの内容を確認
+layout = Metadata.load("project_owner/root.layout")
+print("layout: ", layout.get_payload())
+
+# 2.ex_code.776a00e2.linkの内容を確認
+ex_code = Metadata.load("develop/link_metadata/ex_code.776a00e2.link")
+print("ex_code", ex_code.payload)
+
+# 3.code.776a00e2.linkの内容を確認
+code = Metadata.load("develop/link_metadata/code.776a00e2.link")
+print("code", code.payload)
+
+# 4.build.2f89b927.linkの内容を確認
+# build = Metadata.load("develop/link_metadata/build.2f89b927.link")
+# print("build", build.payload)
+# # # # print(build.signatures)
+
+# 5.package.d2c05b6e.linkの内容を確認
+# package = Metadata.load("develop/link_metadata/package.d2c05b6e.link")
+# print("package", package.payload)
+
+# 6.untar.linkの内容を確認
+# untar = Metadata.load("develop/final_product/untar.link")
+# print(untar)
+
+# 7.import.c4249e1f.linkの内容を確認
+# importlink = Metadata.load("develop/link_metadata/import.c4249e1f.link")
+# print("import", importlink.payload)
+
+# 8.devil_code.776a00e2.linkの内容を確認
 test = Metadata.load("develop/link_metadata/devil_code.776a00e2.link")
 print("test", test.payload)
 
-layout = Layout()
-layout.set_relative_expiration(days=10)
-metablock = Metablock(signed=layout)
-print("metablock", type(metablock), metablock)
+
+# layout = Layout()
+# layout.set_relative_expiration(days=10)
+# metablock = Metablock(signed=layout)
+# print("metablock", type(metablock), metablock)
 
 # layout.get_step_by_name("code")
 # print(layout)
-
 
 # ディレクトリコピー、削除テスト
 # copytree("develop/link_metadata", "develop/final_product/link_metadata")
@@ -19,10 +58,6 @@ print("metablock", type(metablock), metablock)
 # dir_to_delete = "develop/final_product/link_metadata"
 # rmtree(dir_to_delete)
 # os.remove("develop/final_product/update.out")
-
-
-layout = Metadata.load("project_owner/root.layout")
-print("layout: ", layout.get_payload())
 
 # layout = layout.get_payload()
 # print(layout.steps[0])
@@ -50,8 +85,7 @@ print("layout: ", layout.get_payload())
 #         materials = code_step.expected_materials
 #         print("materials: ", materials, type(materials))
 
-# importlink = Metadata.load("develop/link_metadata/import.c4249e1f.link")
-# print("import", importlink.payload)
+
 # # print(version.payload_type)
 # # print(version.signatures[0].keyid)
 # # print(len(version.signatures))
@@ -61,23 +95,3 @@ print("layout: ", layout.get_payload())
 #   "/home/vagrant/demo2/develop/link_metadata/makefile.2f89b927.link")
 # print("makefile", makefile.payload)
 # # print(makefile.signatures[0].keyid)
-
-ex_code = Metadata.load("develop/link_metadata/ex_code.776a00e2.link")
-print("ex_code", ex_code.payload)
-
-code = Metadata.load("develop/link_metadata/code.776a00e2.link")
-print("code", code.payload)
-
-# unfinished_code = Metadata.load(
-#   "/home/vagrant/demo2/develop/.code.776a00e2.link-unfinished")
-# print("unfinished_code: ", unfinished_code.payload)
-
-# build = Metadata.load("develop/link_metadata/build.2f89b927.link")
-# print("build", build.payload)
-# # # # print(build.signatures)
-
-# package = Metadata.load("develop/link_metadata/package.d2c05b6e.link")
-# print("package", package.payload)
-
-# untar = Metadata.load("develop/final_product/untar.link")
-# print(untar)

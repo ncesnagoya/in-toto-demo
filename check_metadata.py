@@ -1,13 +1,13 @@
 from in_toto.models.metadata import Metadata, Metablock
 from in_toto.models.layout import Layout
 
-test = Metadata.load("test.885940df.link")
+test = Metadata.load("develop/link_metadata/devil_code.776a00e2.link")
 print("test", test.payload)
 
 layout = Layout()
 layout.set_relative_expiration(days=10)
 metablock = Metablock(signed=layout)
-# print("metablock", type(metablock), metablock)
+print("metablock", type(metablock), metablock)
 
 # layout.get_step_by_name("code")
 # print(layout)
@@ -22,21 +22,21 @@ metablock = Metablock(signed=layout)
 
 
 layout = Metadata.load("project_owner/root.layout")
-# print("layout: ", layout.get_payload())
+print("layout: ", layout.get_payload())
 
-layout = layout.get_payload()
-print(layout.steps[0])
-# print(layout.keys.values())
-step_name = "code"
-name_list = list(step.name for step in layout.steps)
-print(name_list)
-# ['import', 'ex_code', 'makefile', 'code', 'build', 'package']
-layout_dict = {}
-for step in layout.steps:
-    layout_dict[step.name] = step
-print(layout_dict.get(step_name))
-index = name_list.index(step_name)
-step_data = layout.steps[index]
+# layout = layout.get_payload()
+# print(layout.steps[0])
+# # print(layout.keys.values())
+# step_name = "code"
+# name_list = list(step.name for step in layout.steps)
+# print(name_list)
+# # ['import', 'ex_code', 'makefile', 'code', 'build', 'package']
+# layout_dict = {}
+# for step in layout.steps:
+#     layout_dict[step.name] = step
+# print(layout_dict.get(step_name))
+# index = name_list.index(step_name)
+# step_data = layout.steps[index]
 # print(step_data.pubkeys)
 # print(list(layout.steps.index()))
 # list = list(step for step in layout.steps if step.name == "code")
@@ -62,11 +62,11 @@ step_data = layout.steps[index]
 # print("makefile", makefile.payload)
 # # print(makefile.signatures[0].keyid)
 
-# ex_code = Metadata.load("develop/link_metadata/ex_code.776a00e2.link")
-# print("ex_code", ex_code.payload)
+ex_code = Metadata.load("develop/link_metadata/ex_code.776a00e2.link")
+print("ex_code", ex_code.payload)
 
-# code = Metadata.load("develop/link_metadata/code.776a00e2.link")
-# print("code", code.payload)
+code = Metadata.load("develop/link_metadata/code.776a00e2.link")
+print("code", code.payload)
 
 # unfinished_code = Metadata.load(
 #   "/home/vagrant/demo2/develop/.code.776a00e2.link-unfinished")

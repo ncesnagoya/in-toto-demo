@@ -169,6 +169,7 @@ class Functionary():
             product_list=products_item_list,
             link_cmd_args=step_data.expected_command,
             signing_key=key,
+            use_dsse=True,  # 9/30追記
             metadata_directory=self._link_dir_path
         )
         """7.26 in-toto-recordからin-toto-runへ
@@ -186,7 +187,7 @@ class Functionary():
         filename = FILENAME_FORMAT.format(
             step_name=step_data.name, keyid=keyid
         )
-        print("filename", filename)
+        # print("filename", filename)
         finished_path = os.path.join(self._link_dir_path, filename)
 
         try:
@@ -197,7 +198,7 @@ class Functionary():
         # 7.30 nosho finised_linkをchain_link_dictに追加
         link = finished_link.get_payload()
         chain_link_dict[step_data.name] = link
-        print("chain_link_dict", chain_link_dict)
+        # print("chain_link_dict", chain_link_dict)
 
         # productsの検証
         # 7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
@@ -217,6 +218,7 @@ class Functionary():
             chain_link_dict
         )
 
+        # print("Step検証完了")
         """
         step_verify.verify_step_products(
             step_data,

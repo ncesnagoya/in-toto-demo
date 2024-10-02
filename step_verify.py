@@ -9,6 +9,7 @@ from securesystemslib import interface
 from in_toto import verifylib
 from securesystemslib.exceptions import FormatError, Error, BadHashError
 
+import sys
 import os
 import subprocess
 import traceback
@@ -86,7 +87,7 @@ def get_rule_list(step_data, itemname):
         rule_data = in_toto.rulelib.unpack_rule(item)
         rule_list.append(rule_data)
 
-    print("rule_list", rule_list)
+    # print("rule_list", rule_list)
     return rule_list
 
 
@@ -141,7 +142,9 @@ def get_step_data(step_data, itemname):
     elif itemname == "products":
         items = step_data.expected_products
     else:
-        exit("意図しないitem名のためStep処理終了")
+        # 2024.9.19 nosho exit()→sys.exit()に変更
+        # exit("意図しないitem名のためStep処理終了")
+        sys.exit("意図しないitem名のためStep処理終了")
 
     for item in items:
         # rule_dataは辞書型
@@ -187,7 +190,8 @@ def load_match_link(step_data, authorized_key, link_dir_path):
         linkmetadata = Metadata.load(filepath)
     except (IOError, FileNotFoundError) as e:
         print(e, ": ", step_data.name, "link metadata dose not exist.")
-        exit()
+        # 2024.9.19 nosho exit()削除
+        # exit()
 
     # Link metadataの署名検証
     # 7.30 引数でauthorized_keyを渡す為不要に
@@ -242,7 +246,7 @@ def get_chain_link_dict(rule_list, layout, link_dir_path):
             # 7.10 nosho Link metadataを辞書型で返す関数作成し、Step名をkeyにした辞書作成
             match_link_dict = load_match_link(step_data, layout, link_dir_path)
             chain_link_dict[match_name] = match_link_dict
-            print("chain_link_dict", chain_link_dict)
+            # print("chain_link_dict", chain_link_dict)
 
             # # 今回の開発Stepか過去の開発かどうかを判定
             # if step_data.expected_materials or step_data.expected_products:
@@ -255,8 +259,11 @@ def get_chain_link_dict(rule_list, layout, link_dir_path):
                 materials_list = match_link_dict.materials.keys()
 
                 if set(match_item_list) != set(materials_list):
-                    exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
-                print("pass1_materials")
+                    # 2024.9.19 nosho exit()→sys.exit()に変更
+                    # exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
+                    sys.exit(step_data.name +
+                             "LinkのmaterialsがLayout fileと一致しない")
+                # print("pass1_materials")
 
             if step_data.expected_command:
                 try:
@@ -272,11 +279,11 @@ def get_chain_link_dict(rule_list, layout, link_dir_path):
                 match_item_list = get_item_list(match_rule_list)
 
                 products_list = match_link_dict.products.keys()
-                print("products_list", products_list)
+                # print("products_list", products_list)
 
                 if set(match_item_list) != set(products_list):
                     exit(step_data.name + "LinkのproductsがLayout fileと一致しない")
-                print("pass1_products")
+                # print("pass1_products")
 
     return chain_link_dict
 
@@ -321,8 +328,10 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
         materials_list = match_link_dict.materials.keys()
 
         if set(match_item_list) != set(materials_list):
-            exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
-        print("pass1_materials")
+            # 2024.9.19 nosho exit()→sys.exit()に変更
+            # exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
+            sys.exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
+        # print("pass1_materials")
 
     if step_data.expected_command:
         try:
@@ -341,8 +350,11 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
         # print("products_list", products_list)
 
         if set(match_item_list) != set(products_list):
-            exit(step_data.name + "LinkのproductsがLayout fileと一致しない")
-        print("pass1_products")
+            # 2024.9.19 nosho exit()→sys.exit()に変更
+            # exit(step_data.name + "LinkのproductsがLayout fileと一致しない")
+            sys.exit(step_data.name +
+                     "LinkのproductsがLayout fileと一致しない")
+        # print("pass1_products")
 
     return match_link_dict
 
@@ -370,7 +382,7 @@ def verify_match_products(rule, chain_link_dict):
         paths = rule["source_prefix"] + rule["pattern"]
         lstrip_paths = [rule["source_prefix"]]
 
-    print("verify_match_products.paths", paths)
+    # print("verify_match_products.paths", paths)
 
     only_products, not_in_products, differ = in_toto_match_products(
         link,
@@ -528,7 +540,7 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
     chain_link_dict = {}
     consumed = set()
     items = set(item_list)
-    print("items", items)
+    # print("items", items)
     verifylib.RULE_TRACE["source_type"] = "materials"
 
     for rule in rule_list:
@@ -618,8 +630,8 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
             )
 
         items -= consumed
-        print("consumed", consumed)
-        print("items(item_list)", items)
+        # print("consumed", consumed)
+        # print("items(item_list)", items)
     print("step_verify.materials検証OK")
     return chain_link_dict
 

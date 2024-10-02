@@ -19,10 +19,12 @@ from shutil import rmtree, copyfile
 from functionary import Functionary
 
 NO_PROMPT = False
+layout_path = "create_layout10.py"
 
 
-def supply_chain():
-    create_layout("create_layout10.py")     # 7.26
+def supply_chain(layout_path):
+    print(layout_path)
+    create_layout(layout_path)     # 7.26
 
     # codeのStep実行
     step = Functionary(
@@ -31,6 +33,9 @@ def supply_chain():
         )
     step.execute_step()
 
+    # 2024.10.01 nosho Step間を表現するための入力待ちを追記
+    input_prompt()
+
     # buildのStep実行
     step.set_step(
         name="build",
@@ -38,12 +43,18 @@ def supply_chain():
     )
     step.execute_step()
 
+    # 2024.10.01 nosho Step間を表現するための入力待ちを追記
+    input_prompt()
+
     # packageのStep実行
     step.set_step(
         name="package",
         priv_key_path="../functionaryC/funcC",
     )
     step.execute_step()
+
+    # 2024.9.19 print文→sys.exit()に変更
+    return "Step検証完了"
 
 
 # 6.27 nosho classにする必要がないためクラス定義はしない
@@ -69,7 +80,22 @@ def prompt_key(prompt):
     inp = False
     while inp != "":
         try:
+            print("while/tryの中")
             inp = input("\n{} -- press any key to continue".format(prompt))
+        except Exception:
+            pass
+
+
+def input_prompt():
+    layout = False
+    while layout != "":
+        try:
+            layout = input("create_layout_fileのpathを入力: ")
+            print(layout)
+            if layout:
+                create_layout(layout)
+                print("root.layoutを書き換えました")
+                break
         except Exception:
             pass
 
@@ -81,7 +107,13 @@ def main():
     parser.add_argument("-c", "--clean",
                         help="Remove files created during demo.",
                         action="store_true")
+    parser.add_argument("-l", "--layout",
+                        help="create layout script")
     args = parser.parse_args()
+
+    if args.layout:
+        create_layout(args.layout)
+        sys.exit()
 
     if args.clean:
         # src/update.cの書き換え
@@ -117,7 +149,13 @@ def main():
                 rmtree(path)
 
         # 事前codeのLink metadata準備
+        """# 10.1 nosho
+            prompt_key()でプロンプト上でインプットを求めるように
+            要求されており、そこで引っかかってsubprocessのテスト
+            が通らなかった。print文へ変更
+        """
         prompt_key("prepare link code")
+        # print("prepare link code")
         os.chdir("develop")
         precode_cmd = (
                         "in-toto-run"
@@ -137,7 +175,7 @@ def main():
         global NO_PROMPT
         NO_PROMPT = True
 
-    supply_chain()
+    supply_chain(layout_path)
 
 
 if __name__ == '__main__':

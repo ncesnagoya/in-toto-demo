@@ -64,7 +64,7 @@ def main():
                 "expected_materials": [
                     ["MATCH", "src/update.c", "WITH", "PRODUCTS",
                      "FROM", "ex_code"],
-                    ["DELETE", "src/delete.txt"],
+                    # ["DELETE", "src/delete.txt"],
                     ["DISALLOW", "*"]
                     ],
                 "expected_products": [

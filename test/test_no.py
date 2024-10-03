@@ -40,8 +40,8 @@ val8 = "Layout fileと一致しない"
 # test of run_demo10.py
 
 
-@pytest.fixture(params=[("test_create_layout1.py", val1),
-                        ("test_create_layout1.py", val1)])
+@pytest.fixture(params=[("create_layout10.py", val1, "test_create_layout1.py", None),
+                        ("test_create_layout1.py", val1, val3)])
 def reset(request):
     # 前処理にif文○なら.shを書き換える関数呼ぶ、▲ならmakefileを書き換える関数呼ぶ等
     yield request.param
@@ -63,9 +63,9 @@ def test_run_demo10(reset):
     test method run_demo10.py/create_layout()
     """
     # create_layout()の実行
-    create_layout_path, expectval = reset
+    create_layout_path, expectval, layout, script = reset
     try:
-        result = run_demo10.supply_chain(create_layout_path)
+        result = run_demo10.supply_chain(create_layout_path, layout)
         assert expectval in result
 
     except SignatureVerificationError as e:

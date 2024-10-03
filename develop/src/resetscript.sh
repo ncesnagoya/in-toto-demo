@@ -18,10 +18,10 @@
 #test用テスト表no1
 # 9.27 結合テスト
 # （参考: 驚異の紐づけ_結合テスト0801.xlsx/テスト表(in-toto)）
-# テスト表No.1,
+# テスト表No.1,3
 # test_create_layout1.py, devil/update.c
-# current dir: /home/vagrant/demo2/develop
-cd devil/src
+# current dir: 
+cd /home/vagrant/demo2/develop/devil/src
 
 # 変更するファイルをバックアップする
 # cp update.c update.c.bak
@@ -33,7 +33,7 @@ sed -i 's/Japan/World/g' update.c
 sed -i 's/2/1/g' update.c
 
 # developへ移動
-cd ../..
+cd /home/vagrant/demo2/develop
 
 # バックアップファイルupdate.c.bakをsrc/update.cに復元
 cp src/update.c.bak src/update.c

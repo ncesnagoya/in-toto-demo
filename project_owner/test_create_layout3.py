@@ -80,7 +80,7 @@ def main():
                 "name": "build",
                 "expected_materials": [
                     ["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                     "FROM", "devil_code"],
+                     "FROM", "devil_code"],  # 変更箇所
                     ["MATCH", "oss_lib/version/version.o",
                      "WITH", "PRODUCTS", "FROM", "import"],
                     # ["MATCH", "makefile", "WITH", "PRODUCTS",

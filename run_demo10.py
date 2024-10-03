@@ -22,9 +22,21 @@ NO_PROMPT = False
 layout_path = "create_layout10.py"
 
 
+# 2024.10.02 nosho キーワード引数をもたせられるように変更
 def supply_chain(layout_path):
+    # def supply_chain(layout_path, **kwargs):
     print(layout_path)
     create_layout(layout_path)     # 7.26
+
+    # 2024.10.02 nosho **kwargs用の処理追記（Step code前の改ざん）
+    # print(kwargs)
+    # if "c_layout" in kwargs:
+    #     ch_layout = kwargs["c_layout"]
+    #     create_layout(ch_layout)
+
+    # elif "c_script" in kwargs:
+    #     ch_script = kwargs["c_script"]
+    #     subprocess.run(ch_script, timeout=1)
 
     # codeのStep実行
     step = Functionary(
@@ -34,6 +46,7 @@ def supply_chain(layout_path):
     step.execute_step()
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
+    print("Code Stepが終了、Build Step実行待ち")
     input_prompt()
 
     # buildのStep実行
@@ -44,6 +57,7 @@ def supply_chain(layout_path):
     step.execute_step()
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
+    print("Build Stepが終了、Package Step実行待ち")
     input_prompt()
 
     # packageのStep実行
@@ -154,8 +168,8 @@ def main():
             要求されており、そこで引っかかってsubprocessのテスト
             が通らなかった。print文へ変更
         """
-        prompt_key("prepare link code")
-        # print("prepare link code")
+        # prompt_key("prepare link code")
+        print("prepare link code")
         os.chdir("develop")
         precode_cmd = (
                         "in-toto-run"

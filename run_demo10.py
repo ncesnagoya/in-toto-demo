@@ -39,36 +39,77 @@ def supply_chain(layout_path):
     #     subprocess.run(ch_script, timeout=1)
 
     # codeのStep実行
+    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop/)
+    os.chdir("develop")
     step = Functionary(
         name="code",
         priv_key_path="../functionaryA/funcA",
         )
     step.execute_step()
+    # 2024.20.4 nosho 追記 最後にdemo2ディレクトリへ戻る
+    os.chdir("..")
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
     print("Code Stepが終了、Build Step実行待ち")
     input_prompt()
 
     # buildのStep実行
+    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop/)
+    os.chdir("develop")
     step.set_step(
         name="build",
         priv_key_path="../functionaryB/funcB",
     )
     step.execute_step()
+    # 2024.20.4 nosho 追記 最後にdemo2ディレクトリへ戻る
+    os.chdir("..")
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
     print("Build Stepが終了、Package Step実行待ち")
     input_prompt()
 
     # packageのStep実行
+    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop/)
+    os.chdir("develop")
     step.set_step(
         name="package",
         priv_key_path="../functionaryC/funcC",
     )
     step.execute_step()
+    # 2024.20.4 nosho 追記 最後にdemo2ディレクトリへ戻る
+    os.chdir("..")
 
     # 2024.9.19 print文→sys.exit()に変更
-    return "Step検証完了"
+    # return "Step検証完了"
+    print("Step検証完了")
+
+    # ★以下final_product作成とinspect検証
+    # print("final products作成")
+    # copyfile("develop/update.tar.gz", "final_product/update.tar.gz")
+    # copyfile("develop/layout_file/root.layout", "final_product/root.layout")
+    # copyfile("develop/link_metadata/package.d2c05b6e.link",
+    #          "final_product/package.d2c05b6e.link")
+    # copyfile("project_owner/owner.pub", "final_product/owner.pub")
+    # print("final_products作成完了")
+
+    # print(os.getcwd())
+
+    # print("Final_products検証")
+    # step.set_step(
+    #     name="untar",
+    #     priv_key_path=None,
+    #     inspect=True
+    # )
+    # step.set_layout(
+    #     layoutfile_path="final_product/root.layout",
+    #     pro_pubkey_path="final_product/owner.pub",
+    # )
+    # step.set_linkdir(
+    #     link_dir_path="final_product"
+    # )
+    # step.execute_step()
+
+    # print("Inspect検証完了")
 
 
 # 6.27 nosho classにする必要がないためクラス定義はしない

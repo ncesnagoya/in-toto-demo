@@ -621,6 +621,8 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
             filtered_artifacts = fnmatch.filter(items, rule["pattern"])
 
             if filtered_artifacts:
+                print("consumed", consumed)
+                print("items(item_list)", items)
                 raise RuleVerificationError(
                     "materialsのファイルリストに意図しないファイルが存在する"
                 )

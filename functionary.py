@@ -42,14 +42,20 @@ class Functionary():
     _link_dir_path = "link_metadata"                # demo2/developからのpath
     _func_privkey_path = ""                         # demo2/developからのpath
     _pro_pubkey_path = "../project_owner/owner.pub"  # demo2/developからのpath
+    # 10.04 nosho inspect検証でも使えるように追記
+    _inspect = False
 
-    def __init__(self, name, priv_key_path):
+    # 10.04 nohso inspect追記
+    def __init__(self, name, priv_key_path, inspect=False):
         self._step_name = name
         self._func_privkey_path = priv_key_path
+        self._inspect = inspect
 
-    def set_step(self, name, priv_key_path):
+    # 10.04 nohso inspect追記
+    def set_step(self, name, priv_key_path, inspect=False):
         self._step_name = name
         self._func_privkey_path = priv_key_path
+        self._inspect = inspect
 
     def set_layout(self, layoutfile_path, pro_pubkey_path):
         self._layoutfile_path = layoutfile_path
@@ -59,8 +65,9 @@ class Functionary():
         self._link_dir_path = link_dir_path
 
     def execute_step(self):
+        # 2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動
         # Stepを実行するディレクトリへ移動（demo2/develop/)
-        os.chdir("develop")
+        # os.chdir("develop")
 
         # Layout fileを取得(シーケンス図2.1)
         metadata = Metadata.load(self._layoutfile_path)
@@ -80,9 +87,15 @@ class Functionary():
         verifylib.verify_layout_expiration(layout)
 
         # 7.4 nosho　Stepの取得(シーケンス図2.3)
-        name_list = list(step.name for step in layout.steps)
-        index = name_list.index(self._step_name)
-        step_data = layout.steps[index]
+        # 10.4 nosho Inspectも取得できるように分岐を追記
+        if not self._inspect:
+            name_list = list(step.name for step in layout.steps)
+            index = name_list.index(self._step_name)
+            step_data = layout.steps[index]
+        else:
+            name_list = list(inspec.name for inspec in layout.inspect)
+            index = name_list.index(self._step_name)
+            step_data = layout.inspect[index]
 
         # Stepの処理(シーケンス図2.4)
         # 7.4 nosho 追記 仮のLink metadataを取得するためにitem_listを取得
@@ -158,65 +171,69 @@ class Functionary():
         # products_list = step_verify.get_step_data(step_data, "products")
         # 7.9 nosho 追記 Link metadataを作成するためにitem_listを取得
         # 7.30 nosho in_toto_runの引数を準備
-        products_rule_list = step_verify.get_rule_list(step_data, "products")
-        products_item_list = step_verify.get_item_list(products_rule_list)
+        # 2024.10.4 nosho 条件追記 inspect検証の場合にLinkは作成しないため
+        if not self._inspect:
+            products_rule_list = step_verify.get_rule_list(
+                step_data, "products")
+            products_item_list = step_verify.get_item_list(products_rule_list)
 
-        key = interface.import_privatekey_from_file(self._func_privkey_path)
+            key = interface.import_privatekey_from_file(
+                self._func_privkey_path)
 
-        runlib.in_toto_run(
-            name=self._step_name,
-            material_list=materials_item_list,
+            runlib.in_toto_run(
+                name=self._step_name,
+                material_list=materials_item_list,
+                product_list=products_item_list,
+                link_cmd_args=step_data.expected_command,
+                signing_key=key,
+                use_dsse=True,  # 9/30追記
+                metadata_directory=self._link_dir_path
+            )
+            """7.26 in-toto-recordからin-toto-runへ
+            runlib.in_toto_record_stop(
+            step_name=self._step_name,
             product_list=products_item_list,
-            link_cmd_args=step_data.expected_command,
             signing_key=key,
-            use_dsse=True,  # 9/30追記
-            metadata_directory=self._link_dir_path
-        )
-        """7.26 in-toto-recordからin-toto-runへ
-        runlib.in_toto_record_stop(
-          step_name=self._step_name,
-          product_list=products_item_list,
-          signing_key=key,
-          metadata_directory=self._link_dir_path,
-          command=step_data.expected_command,
-        )
-        """
+            metadata_directory=self._link_dir_path,
+            command=step_data.expected_command,
+            )
+            """
 
-        # 7.9 nosho 作成したLink metadataを検証のためにロード
-        keyid = str(step_data.pubkeys[0])
-        filename = FILENAME_FORMAT.format(
-            step_name=step_data.name, keyid=keyid
-        )
-        # print("filename", filename)
-        finished_path = os.path.join(self._link_dir_path, filename)
+            # 7.9 nosho 作成したLink metadataを検証のためにロード
+            keyid = str(step_data.pubkeys[0])
+            filename = FILENAME_FORMAT.format(
+                step_name=step_data.name, keyid=keyid
+            )
+            # print("filename", filename)
+            finished_path = os.path.join(self._link_dir_path, filename)
 
-        try:
-            finished_link = Metadata.load(finished_path)
-        except IOError as e:
-            exit("指定したLink metadataが存在しません", e)
+            try:
+                finished_link = Metadata.load(finished_path)
+            except IOError as e:
+                exit("指定したLink metadataが存在しません", e)
 
-        # 7.30 nosho finised_linkをchain_link_dictに追加
-        link = finished_link.get_payload()
-        chain_link_dict[step_data.name] = link
-        # print("chain_link_dict", chain_link_dict)
+            # 7.30 nosho finised_linkをchain_link_dictに追加
+            link = finished_link.get_payload()
+            chain_link_dict[step_data.name] = link
+            # print("chain_link_dict", chain_link_dict)
 
-        # productsの検証
-        # 7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
-        # データ取得とともにLink metadataの検証も行う
-        # 7.30 アーティファクトルール検証を最後に実施
-        verifylib.verify_item_rules(
-            step_data.name,
-            "materials",
-            step_data.expected_materials,
-            chain_link_dict
-        )
+            # productsの検証
+            # 7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
+            # データ取得とともにLink metadataの検証も行う
+            # 7.30 アーティファクトルール検証を最後に実施
+            verifylib.verify_item_rules(
+                step_data.name,
+                "materials",
+                step_data.expected_materials,
+                chain_link_dict
+            )
 
-        verifylib.verify_item_rules(
-            step_data.name,
-            "products",
-            step_data.expected_products,
-            chain_link_dict
-        )
+            verifylib.verify_item_rules(
+                step_data.name,
+                "products",
+                step_data.expected_products,
+                chain_link_dict
+            )
 
         # print("Step検証完了")
         """
@@ -228,7 +245,8 @@ class Functionary():
             self._link_dir_path
         )
         """
-        os.chdir("..")  # 最後にdemo2ディレクトリへ戻る
+        # 2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動
+        # os.chdir("..")  # 最後にdemo2ディレクトリへ戻る
 
 # 6.27 nosho classにする必要がなかったため、layout fileの作成関数はrun_demoXX.pyへ記述
 # class ProjectOwner():

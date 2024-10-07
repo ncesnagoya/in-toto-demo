@@ -20,7 +20,7 @@ class test_step_verify(unittest.TestCase):
         test method chain_link_dict()
         """
         # link_dir_pathの引数作成
-        link_dir_path = "develop/link_metadata"
+        link_dir_path = "develop_repository/link_metadata"
 
         # rule_listの引数作成
         rule_list = [{
@@ -44,13 +44,13 @@ class test_step_verify(unittest.TestCase):
         """
 
         # Layoutの引数作成
-        key_funcA = import_rsa_publickey_from_file(
-            "functionaryA/funcA.pub")
-        key_funcB = import_rsa_publickey_from_file(
-            "functionaryB/funcB.pub")
-        key_funcC = import_rsa_publickey_from_file(
-            "functionaryC/funcC.pub")
-        key_funcS = import_rsa_publickey_from_file("keys/funcS.pub")
+        key_code = import_rsa_publickey_from_file(
+            "functionary_code/code.pub")
+        key_build = import_rsa_publickey_from_file(
+            "functionary_build/build.pub")
+        key_package = import_rsa_publickey_from_file(
+            "functionary_package/package.pub")
+        key_import = import_rsa_publickey_from_file("functionary_import/import.pub")
 
         step_name = "makefileB"
         expected_materials = []
@@ -69,15 +69,15 @@ class test_step_verify(unittest.TestCase):
 
         layout = Layout(
             keys={
-                key_funcA["keyid"]: key_funcA,
-                key_funcB["keyid"]: key_funcB,
-                key_funcC["keyid"]: key_funcC,
-                key_funcS["keyid"]: key_funcS,
+                key_code["keyid"]: key_code,
+                key_build["keyid"]: key_build,
+                key_package["keyid"]: key_package,
+                key_import["keyid"]: key_import,
                 },
             steps=[
                 Step(
                     name=step_name,
-                    pubkeys=[key_funcB["keyid"]],
+                    pubkeys=[key_build["keyid"]],
                     expected_materials=expected_materials,
                     expected_command=expected_command,
                     expected_products=expected_products

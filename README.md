@@ -1,7 +1,7 @@
 # in-toto demo [![CI](https://github.com/in-toto/demo/actions/workflows/ci.yml/badge.svg)](https://github.com/in-toto/demo/actions/workflows/ci.yml)
 
 In this demo, we will use in-toto to secure a software supply chain with a very
-simple workflow.  Bob is a developer for a project, Carl packages the software, and
+simple workflow.  Bob is a develop_repositoryer for a project, Carl packages the software, and
 Alice oversees the project.  So, using in-toto's names for the parties, 
 Alice is the project owner - she creates and signs the software supply chain
 layout with her private key - and Bob and Carl are project functionaries -

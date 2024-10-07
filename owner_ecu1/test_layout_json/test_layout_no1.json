@@ -1,0 +1,25 @@
+{
+    "_type": "layout",
+    "keys": {
+        "key": {
+            "id": "key_code",
+            "value": ""
+        },
+        "": [
+            "key_code[\\keyid]: key_code",
+            "key_build[\\keyid]: key_build",
+            "key_package[\\keyid]: key_package",
+            "key_import[\\keyid]: key_import"
+        ]
+    },
+    "steps": [
+        {
+            "name": "import",
+            "expected_materials": [],
+            "expected_products": [],
+            "pubkeys": ["key_import[\\keyid]"],
+            "expected_command": [],
+            "threshold": 1
+        }
+    ]
+}

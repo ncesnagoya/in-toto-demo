@@ -1,10 +1,10 @@
 {
-    "funcA": {
-        "name": "key_funcA",
+    "code": {
+        "name": "key_code",
         "value": "test_key1"
     },
-    "funcB": {
-        "name": "key_funcB",
+    "build": {
+        "name": "key_build",
         "value": "test_key2"
     }
 }

@@ -36,12 +36,12 @@ class Functionary():
 
 
     """
-    # 6.26 nosho クラス変数定義 基本的にはdemo2からのpath
-    _step_name = ""
-    _layoutfile_path = "../project_owner/root.layout"    # demo2/developからのpath
-    _link_dir_path = "link_metadata"                # demo2/developからのpath
-    _func_privkey_path = ""                         # demo2/developからのpath
-    _pro_pubkey_path = "../project_owner/owner.pub"  # demo2/developからのpath
+    # 6.26 nosho クラス変数定義 基本的には# demo2/develop_repositoryからのpath
+    _step_name = ""  # demo2からのpath
+    _layoutfile_path = "../owner_ecu1/root.layout"
+    _link_dir_path = "link_metadata"
+    _func_privkey_path = ""
+    _pro_pubkey_path = "../owner_ecu1/ecu1.pub"
     # 10.04 nosho inspect検証でも使えるように追記
     _inspect = False
 
@@ -66,8 +66,8 @@ class Functionary():
 
     def execute_step(self):
         # 2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動
-        # Stepを実行するディレクトリへ移動（demo2/develop/)
-        # os.chdir("develop")
+        # Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+        # os.chdir("develop_repository")
 
         # Layout fileを取得(シーケンス図2.1)
         metadata = Metadata.load(self._layoutfile_path)
@@ -271,11 +271,12 @@ class Functionary():
 #         print("Define supply chain layout (Project owner)")
 #         # self.prompt_key("Define supply chain layout (Project owner)")
 #         # pronpt_key()を使う必要がないか？
-#         os.chdir("project_owner")
+#         os.chdir("owner_ecu1")
 #         # create_layout_cmd = "python3 create_layout9.py"
 #         print(self.create_layout_cmd)
 #         subprocess.call(shlex.split(self.create_layout_cmd))
-#         copyfile("root.layout", "../develop/layout_file/root.layout")
+#         copyfile("root.layout",
+        # "../develop_repository/layout_file/root.layout")
 #         os.chdir("..")  # もとのディレクトリに戻る
 
 #     def prompt_key(self, prompt):

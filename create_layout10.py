@@ -18,10 +18,10 @@ alice = CryptoSigner.generate_ed25519()
 # Carl will generate when carrying out their respective tasks.
 # Bob and Carl will each require their private key when creating link metadata
 # for a step.
-funcA = CryptoSigner.generate_rsa()
-funcB = CryptoSigner.generate_rsa()
-funcC = CryptoSigner.generate_rsa()
-funcS = interface.import_rsa_publickey_from_file("../keys/funcS.pub")
+code = CryptoSigner.generate_rsa()
+build = CryptoSigner.generate_rsa()
+package = CryptoSigner.generate_rsa()
+import = interface.import_rsa_publickey_from_file("../functionary_import/import.pub")
 
 # Create an empty layout
 layout = Layout()
@@ -30,7 +30,7 @@ layout = Layout()
 # Since the functionaries public keys are embedded in the layout, they don't
 # need to be added separately for final product verification, as a consequence
 # the layout serves as functionary PKI.
-for key in [funcA, funcB, funcC]:
+for key in [code, build, package]:
     key_dict = key.public_key.to_dict()
     key_dict["keyid"] = key.public_key.keyid
     layout.add_functionary_key(key_dict)
@@ -68,7 +68,7 @@ step_import = Step(name="import")
 step_import.pubkeys = []
 
 step_code = Step(name="code")
-step_code.pubkeys = [funcA.public_key.keyid]
+step_code.pubkeys = [code.public_key.keyid]
 
 # Note: In general final product verification will not fail but only warn if
 # the expected command diverges from the command that was actually used.

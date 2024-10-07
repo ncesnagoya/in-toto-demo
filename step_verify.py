@@ -1,5 +1,5 @@
 """
-実行ディレクトリ: demo2/develop
+実行ディレクトリ: demo2/develop_repository
 実行コマンド: python3 ../step_build.py
 
 """
@@ -47,7 +47,7 @@ def verify_layout(stepname, metadata):
     layout_key_dict = {}
     layout_key_dict.update(
         interface.import_publickeys_from_file(
-            ["../project_owner/owner.pub"]             # 鍵のfile pathはlist型
+            ["../owner_ecu1/ecu1.pub"]             # 鍵のfile pathはlist型
         )
     )
 

@@ -1,0 +1,45 @@
+Created demo in-toto layout as "root.layout".
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+Code Step実行待ち
+create_layout_fileのpathを入力: 
+ex_code Link metadataの署名検証OK
+src/update.c のmatch検証OK
+step_verify.materials検証OK
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+Code Stepが終了、Build Step実行待ち
+create_layout_fileのpathを入力: Created demo in-toto layout as "root.layout".
+test_create_layout3.py
+Define supply chain layout (Project owner)
+python3 test_create_layout3.py
+root.layoutを書き換えました
+devil_code Link metadataの署名検証OK
+src/update.c のmatch検証OK
+import Link metadataの署名検証OK
+oss_lib/version/version.o のmatch検証OK
+step_verify.materials検証OK
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+Build Stepが終了、Package Step実行待ち
+create_layout_fileのpathを入力: 
+build Link metadataの署名検証OK
+commandの一致
+command検証OK
+bin/update.out のmatch検証OK
+import Link metadataの署名検証OK
+oss_lib/hello/libhello.so のmatch検証OK
+step_verify.materials検証OK
+verified_match_rule {'bin/update.out'}
+verified_match_rule {'oss_lib/hello/libhello.so'}
+verified_disallow_rule
+require_rule.artifacts_queue:  {'update.tar.gz'}
+verified_require_rule
+Step検証完了

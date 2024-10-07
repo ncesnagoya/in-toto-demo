@@ -4,7 +4,7 @@ run_demo10.py
 
 サプライチェーンのデモを実行する
 実行ディレクトリ：
-    run >> /demo2/develop    python3 ../run_demo10.py
+    run >> /demo2/develop_repository    python3 ../run_demo10.py
     reset >> /demo2          python3 run_demo10.py -c
 
 <class>
@@ -23,73 +23,113 @@ layout_path = "create_layout10.py"
 
 
 # 2024.10.02 nosho キーワード引数をもたせられるように変更
-def supply_chain(layout_path):
-    # def supply_chain(layout_path, **kwargs):
+# def supply_chain(layout_path):
+def supply_chain(layout_path, timing=None, **kwargs):
     print(layout_path)
     create_layout(layout_path)     # 7.26
 
-    # 2024.10.02 nosho **kwargs用の処理追記（Step code前の改ざん）
-    # print(kwargs)
-    # if "c_layout" in kwargs:
-    #     ch_layout = kwargs["c_layout"]
-    #     create_layout(ch_layout)
+    # 2024.10.02 nosho **kwargs用の処理追記
+    ch_layout = kwargs.get("ch_layout", None)
+    ch_script = kwargs.get("ch_script", None)
 
-    # elif "c_script" in kwargs:
-    #     ch_script = kwargs["c_script"]
-    #     subprocess.run(ch_script, timeout=1)
+    # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
+    # print("Code Step実行待ち")
+    # input_prompt()
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "code":
+        print("codeのif文の中")
+        if ch_layout:
+            create_layout(ch_layout)
+        elif ch_script:
+            print(ch_script)
+            script_cmd = ["python3", ch_script]
+            subprocess.run(script_cmd, timeout=1)
 
     # codeのStep実行
-    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop/)
-    os.chdir("develop")
+    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    os.chdir("develop_repository")
     step = Functionary(
         name="code",
-        priv_key_path="../functionaryA/funcA",
+        priv_key_path="../functionary_code/code",
         )
     step.execute_step()
     # 2024.20.4 nosho 追記 最後にdemo2ディレクトリへ戻る
     os.chdir("..")
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
-    print("Code Stepが終了、Build Step実行待ち")
-    input_prompt()
+    # print("Code Stepが終了、Build Step実行待ち")
+    # input_prompt()
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "code_build":
+        print("code_buildのif文の中")
+        if ch_layout:
+            create_layout(ch_layout)
+        elif ch_script:
+            print(ch_script)
+            script_cmd = ["python3", ch_script]
+            subprocess.run(script_cmd, timeout=1)
 
     # buildのStep実行
-    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop/)
-    os.chdir("develop")
+    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    os.chdir("develop_repository")
     step.set_step(
         name="build",
-        priv_key_path="../functionaryB/funcB",
+        priv_key_path="../functionary_build/build",
     )
     step.execute_step()
     # 2024.20.4 nosho 追記 最後にdemo2ディレクトリへ戻る
     os.chdir("..")
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
-    print("Build Stepが終了、Package Step実行待ち")
-    input_prompt()
+    # print("Build Stepが終了、Package Step実行待ち")
+    # input_prompt()
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "build_pack":
+        print("build_packのif文の中")
+        if ch_layout:
+            create_layout(ch_layout)
+        elif ch_script:
+            print(ch_script)
+            script_cmd = ["python3", ch_script]
+            subprocess.run(script_cmd, timeout=1)
 
     # packageのStep実行
-    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop/)
-    os.chdir("develop")
+    # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    os.chdir("develop_repository")
     step.set_step(
         name="package",
-        priv_key_path="../functionaryC/funcC",
+        priv_key_path="../functionary_package/package",
     )
     step.execute_step()
     # 2024.20.4 nosho 追記 最後にdemo2ディレクトリへ戻る
     os.chdir("..")
 
     # 2024.9.19 print文→sys.exit()に変更
-    # return "Step検証完了"
-    print("Step検証完了")
+    return "検証完了"
+    # print("検証完了")
+
+    # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
+    # print("Package Stepが終了、Inspection実行待ち")
+    # input_prompt()
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "pack":
+        print("packのif文の中")
+        if ch_layout:
+            create_layout(ch_layout)
+        elif ch_script:
+            print(ch_script)
+            script_cmd = ["python3", ch_script]
+            subprocess.run(script_cmd, timeout=1)
 
     # ★以下final_product作成とinspect検証
     # print("final products作成")
-    # copyfile("develop/update.tar.gz", "final_product/update.tar.gz")
-    # copyfile("develop/layout_file/root.layout", "final_product/root.layout")
-    # copyfile("develop/link_metadata/package.d2c05b6e.link",
+    # copyfile("develop_repository/update.tar.gz",
+    #         "final_product/update.tar.gz")
+    # copyfile("develop_repository/layout_file/root.layout",
+    #          "final_product/root.layout")
+    # copyfile("develop_repository/link_metadata/package.d2c05b6e.link",
     #          "final_product/package.d2c05b6e.link")
-    # copyfile("project_owner/owner.pub", "final_product/owner.pub")
+    # copyfile("owner_ecu1/ecu1.pub", "final_product/ecu1.pub")
     # print("final_products作成完了")
 
     # print(os.getcwd())
@@ -102,7 +142,7 @@ def supply_chain(layout_path):
     # )
     # step.set_layout(
     #     layoutfile_path="final_product/root.layout",
-    #     pro_pubkey_path="final_product/owner.pub",
+    #     pro_pubkey_path="final_product/ecu1.pub",
     # )
     # step.set_linkdir(
     #     link_dir_path="final_product"
@@ -115,7 +155,7 @@ def supply_chain(layout_path):
 # 6.27 nosho classにする必要がないためクラス定義はしない
 def create_layout(*val):
     print("Define supply chain layout (Project owner)")
-    os.chdir("project_owner")
+    os.chdir("owner_ecu1")
 
     py_cmd = "python3"
     create_layout_cmd = ""
@@ -124,7 +164,7 @@ def create_layout(*val):
         create_layout_cmd = " ".join([py_cmd, cmd])
     print(create_layout_cmd)
     subprocess.call(shlex.split(create_layout_cmd))
-    copyfile("root.layout", "../develop/layout_file/root.layout")
+    copyfile("root.layout", "../develop_repository/layout_file/root.layout")
     os.chdir("..")  # もとのディレクトリに戻る
 
 
@@ -172,29 +212,29 @@ def main():
 
     if args.clean:
         # src/update.cの書き換え
-        os.chdir("develop")
+        os.chdir("develop_repository")
         reset_updatec_cmd = "bash src/resetscript.sh"
         print(reset_updatec_cmd)
         subprocess.call(shlex.split(reset_updatec_cmd))
 
         os.chdir("..")
         files_to_delete = [
-            "project_owner/root.layout",
-            "develop/link_metadata/code.776a00e2.link",
-            "develop/link_metadata/build.2f89b927.link",
-            "develop/link_metadata/package.d2c05b6e.link",
-            "develop/layout_file/root.layout",
-            "develop/update.tar.gz",
-            "develop/final_product/owner.pub",
-            "develop/final_product/root.layout",
-            "develop/final_product/update.tar.gz",
-            "develop/final_product/link_metadata",
-            "develop/final_product/bin",
-            "develop/final_product/oss_lib",
-            "develop/final_product/untar.link",
-            "develop/link_metadata/code.776a00e2.link",
-            "develop/bin/update.out",
-            "develop/obj/update.o",
+            "owner_ecu1/root.layout",
+            "develop_repository/link_metadata/code.776a00e2.link",
+            "develop_repository/link_metadata/build.2f89b927.link",
+            "develop_repository/link_metadata/package.d2c05b6e.link",
+            "develop_repository/layout_file/root.layout",
+            "develop_repository/update.tar.gz",
+            "develop_repository/final_product/ecu1.pub",
+            "develop_repository/final_product/root.layout",
+            "develop_repository/final_product/update.tar.gz",
+            "develop_repository/final_product/link_metadata",
+            "develop_repository/final_product/bin",
+            "develop_repository/final_product/oss_lib",
+            "develop_repository/final_product/untar.link",
+            "develop_repository/link_metadata/code.776a00e2.link",
+            "develop_repository/bin/update.out",
+            "develop_repository/obj/update.o",
             ]
 
         for path in files_to_delete:
@@ -211,13 +251,13 @@ def main():
         """
         # prompt_key("prepare link code")
         print("prepare link code")
-        os.chdir("develop")
+        os.chdir("develop_repository")
         precode_cmd = (
                         "in-toto-run"
                         " --verbose"
                         " --use-dsse"
                         " --step-name ex_code"
-                        " --key ../functionaryA/funcA"
+                        " --key ../functionary_code/code"
                         " --products src/update.c"
                         " --metadata-directory link_metadata/"
                         " --no-command"

@@ -8,7 +8,7 @@ test_create_layout1.py
 export PYTHONPATH="/home/vagrant/demo2/run_demo10.py:$PYTHONPATH"
 """
 
-# import os
+import os
 import pytest
 import traceback
 import subprocess
@@ -28,78 +28,92 @@ from securesystemslib.exceptions import BadHashError
 from step_verify import ExecutingDiffCommandError
 
 
-val1 = "Step検証完了"  # sys.exit() return status
-val2 = "SignatureVerificationError"  # return error(in)
-val3 = "BadHashError"
-val4 = "ExecutingDiffCommandError"
-val5 = "FileNotFoundError"  # return print文
-val6 = "RuleVerificationError"
-val7 = "LayoutExpiredError"  # return error(in)
-val8 = "Layout fileと一致しない"
+NOLMAL_END = "検証完了"  # sys.exit() return status
+ERROR_SV = "SignatureVerificationError"  # return error(in)
+ERROR_BH = "BadHashError"
+ERROR_EDC = "ExecutingDiffCommandError"
+ERROR_FNF = "FileNotFoundError"  # return print文
+ERROR_RV = "RuleVerificationError"
+ERROR_LE = "LayoutExpiredError"  # return error(in)
+ERROR_MIS = "Layout fileと一致しない"
 
 # test of run_demo10.py
+LAYOUT = "create_layout10.py"
 
 
-@pytest.fixture(params=[("create_layout10.py", val1, "test_create_layout1.py", None),
-                        ("test_create_layout1.py", val1, val3)])
-def reset(request):
-    # 前処理にif文○なら.shを書き換える関数呼ぶ、▲ならmakefileを書き換える関数呼ぶ等
-    yield request.param
-    print("後処理")
-    # os.chdir("..")
+@pytest.fixture
+def reset():
+    print("前処理")
+    os.chdir("/home/vagrant/demo2")
     reset = ["python3", "run_demo10.py", "-c"]
     subprocess.run(reset, timeout=1)
     # os.chdir("test_integration")
 
+    return {
+        "ch_layout": None,
+        "ch_script": None
+    }
 
-# .shファイルを
-def setup():
-    print()
-    pass
 
+# # .shファイルを
+# def setup():
+#     print()
+#     pass
 
-def test_run_demo10(reset):
+# timing: code, code_build, build_pack, packの4種どれか
+@pytest.mark.parametrize(
+        "layout, timing, extra_kwargs, expected",
+        [
+            (LAYOUT, "code", {"ch_layout": "test_create_layout1.py"},
+             NOLMAL_END),
+            (LAYOUT, "code_build", {"ch_layout": "test_create_layout3.py",
+                                    "ch_script": ""}, NOLMAL_END),
+            (LAYOUT, "code_build", {"ch_layout": "test_create_layout4.py",
+                                    "ch_script": ""}, ERROR_SV),
+        ]
+)
+def test_run_demo10(reset, layout, timing, extra_kwargs, expected):
     """
     test method run_demo10.py/create_layout()
     """
     # create_layout()の実行
-    create_layout_path, expectval, layout, script = reset
+    kwargs = {**reset, **extra_kwargs}
     try:
-        result = run_demo10.supply_chain(create_layout_path, layout)
-        assert expectval in result
+        result = run_demo10.supply_chain(layout, timing, **kwargs)
+        assert expected in result
 
     except SignatureVerificationError as e:
         erroname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expectval in erroname
+        assert expected in erroname
 
     except BadHashError as e:
         erroname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expectval in erroname
+        assert expected in erroname
 
     except ExecutingDiffCommandError as e:
         erroname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expectval in erroname
+        assert expected in erroname
 
     except FileNotFoundError as e:
         erroname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expectval in erroname
+        assert expected in erroname
 
     except RuleVerificationError as e:
         erroname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expectval in erroname
+        assert expected in erroname
 
     except LayoutExpiredError as e:
         erroname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expectval in erroname
+        assert expected in erroname

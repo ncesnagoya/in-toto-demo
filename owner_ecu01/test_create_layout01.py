@@ -6,7 +6,7 @@ Step間の攻撃 / No.1有効な署名を持つLayout
     develop_repository/devil/src/resetscript.shを実行
 2. run_demo10.py > test/test_no1.txt
 3. 1回目の待ちでlayout fileを書き換え、その後はEnter押す
-    test_create_layout1.py
+    test_create_layout01.py
 """
 
 from securesystemslib import interface

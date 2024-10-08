@@ -19,7 +19,7 @@ echo "Replacement complete. Check update.c for changes."
 # # 9.27 結合テスト
 # # （参考: 驚異の紐づけ_結合テスト0801.xlsx/テスト表(in-toto)）
 # # テスト表No.1,
-# # test_create_layout1.py, devil/update.c
+# # test_create_layout01.py, devil/update.c
 # # current dir: /home/vagrant/demo2/develop_repository
 # cd devil/src
 

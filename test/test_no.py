@@ -2,7 +2,7 @@
 9.5 結合テスト
 （参考: 驚異の紐づけ_結合テスト0801.xlsx/テスト表(in-toto)）
 テスト表No.1,
-test_create_layout1.py
+test_create_layout01.py
 
 環境変数セット
 export PYTHONPATH="/home/vagrant/demo2/run_demo10.py:$PYTHONPATH"
@@ -64,11 +64,11 @@ def reset():
 @pytest.mark.parametrize(
         "layout, timing, extra_kwargs, expected",
         [
-            (LAYOUT, "code", {"ch_layout": "test_create_layout1.py",
+            (LAYOUT, "code", {"ch_layout": "test_create_layout01.py",
                               "ch_script": "test_no01.sh"}, NOLMAL_END),
-            (LAYOUT, "code_build", {"ch_layout": "test_create_layout3.py",
+            (LAYOUT, "code_build", {"ch_layout": "test_create_layout03.py",
                                     "ch_script": "test_no03.sh"}, NOLMAL_END),
-            (LAYOUT, "code_build", {"ch_layout": "test_create_layout4.py",
+            (LAYOUT, "code_build", {"ch_layout": "test_create_layout04.py",
                                     "ch_script": ""}, ERROR_SV),
         ]
 )

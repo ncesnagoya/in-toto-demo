@@ -4,9 +4,9 @@ Define supply chain layout (Project owner)
 python3 create_layout10.py
 Code Step実行待ち
 create_layout_fileのpathを入力: Created demo in-toto layout as "root.layout".
-test_create_layout1.py
+test_create_layout01.py
 Define supply chain layout (Project owner)
-python3 test_create_layout1.py
+python3 test_create_layout01.py
 root.layoutを書き換えました
 devil_code Link metadataの署名検証OK
 src/update.c のmatch検証OK

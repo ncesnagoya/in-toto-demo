@@ -15,10 +15,10 @@ Replacement complete. Check update.c for changes.
 create_layout10.py
 Define supply chain layout (Project owner)
 python3 create_layout10.py
-ch_layout:  test_create_layout1.py ch_script:  test_no01.sh timing code
+ch_layout:  test_create_layout01.py ch_script:  test_no01.sh timing code
 codeのif文の中
 Define supply chain layout (Project owner)
-python3 test_create_layout1.py
+python3 test_create_layout01.py
 test_no01.sh
 devil_code Link metadataの署名検証OK
 src/update.c のmatch検証OK
@@ -64,7 +64,7 @@ Replacement complete. Check update.c for changes.
 create_layout10.py
 Define supply chain layout (Project owner)
 python3 create_layout10.py
-ch_layout:  test_create_layout3.py ch_script:  test_no03.sh timing code_build
+ch_layout:  test_create_layout03.py ch_script:  test_no03.sh timing code_build
 ex_code Link metadataの署名検証OK
 src/update.c のmatch検証OK
 step_verify.materials検証OK
@@ -74,7 +74,7 @@ verified_modify_rule {'src/update.c'}
 verified_disallow_rule
 code_buildのif文の中
 Define supply chain layout (Project owner)
-python3 test_create_layout3.py
+python3 test_create_layout03.py
 test_no03.sh
 devil_code Link metadataの署名検証OK
 src/update.c のmatch検証OK
@@ -110,7 +110,7 @@ Created demo in-toto layout as "root.layout".
 create_layout10.py
 Define supply chain layout (Project owner)
 python3 create_layout10.py
-ch_layout:  test_create_layout4.py ch_script:   timing code_build
+ch_layout:  test_create_layout04.py ch_script:   timing code_build
 ex_code Link metadataの署名検証OK
 src/update.c のmatch検証OK
 step_verify.materials検証OK
@@ -120,7 +120,7 @@ verified_modify_rule {'src/update.c'}
 verified_disallow_rule
 code_buildのif文の中
 Define supply chain layout (Project owner)
-python3 test_create_layout4.py
+python3 test_create_layout04.py
 PASSED
 
 ============================== 3 passed in 5.81s ===============================

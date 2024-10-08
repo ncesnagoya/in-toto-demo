@@ -13,9 +13,9 @@ verified_modify_rule {'src/update.c'}
 verified_disallow_rule
 Code Stepが終了、Build Step実行待ち
 create_layout_fileのpathを入力: Created demo in-toto layout as "root.layout".
-test_create_layout4.py
+test_create_layout04.py
 Define supply chain layout (Project owner)
-python3 test_create_layout4.py
+python3 test_create_layout04.py
 root.layoutを書き換えました
 
 ↓結果

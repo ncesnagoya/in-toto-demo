@@ -2,7 +2,7 @@
 9.5 結合テスト
 （参考: 驚異の紐づけ_結合テスト0801.xlsx/テスト表(in-toto)）
 テスト表No.1,
-test_create_layout1.py
+test_create_layout01.py
 
 環境変数セット
 export PYTHONPATH="/home/vagrant/demo2/run_demo10.py:$PYTHONPATH"
@@ -47,7 +47,7 @@ class test_run_demo10(unittest.TestCase):
         # 実行したいファイル名
         # .pyのあとに引数Aをもたせる？:
         # A: 入力となるLayout fileと期待する出力結果をjsonファイルにまとめたもの
-        create_layout_path = "test_create_layout1.py"
+        create_layout_path = "test_create_layout01.py"
         expectval = val1
 
         # create_layout()の実行

@@ -31,6 +31,7 @@ def supply_chain(layout_path, timing=None, **kwargs):
     # 2024.10.02 nosho **kwargs用の処理追記
     ch_layout = kwargs.get("ch_layout", None)
     ch_script = kwargs.get("ch_script", None)
+    print("ch_layout: ", ch_layout, "ch_script: ", ch_script, "timing", timing)
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
     # print("Code Step実行待ち")
@@ -40,10 +41,12 @@ def supply_chain(layout_path, timing=None, **kwargs):
         print("codeのif文の中")
         if ch_layout:
             create_layout(ch_layout)
-        elif ch_script:
+        if ch_script:
             print(ch_script)
-            script_cmd = ["python3", ch_script]
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
             subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
 
     # codeのStep実行
     # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
@@ -64,10 +67,12 @@ def supply_chain(layout_path, timing=None, **kwargs):
         print("code_buildのif文の中")
         if ch_layout:
             create_layout(ch_layout)
-        elif ch_script:
+        if ch_script:
             print(ch_script)
-            script_cmd = ["python3", ch_script]
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
             subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
 
     # buildのStep実行
     # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
@@ -88,10 +93,12 @@ def supply_chain(layout_path, timing=None, **kwargs):
         print("build_packのif文の中")
         if ch_layout:
             create_layout(ch_layout)
-        elif ch_script:
+        if ch_script:
             print(ch_script)
-            script_cmd = ["python3", ch_script]
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
             subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
 
     # packageのStep実行
     # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
@@ -116,10 +123,12 @@ def supply_chain(layout_path, timing=None, **kwargs):
         print("packのif文の中")
         if ch_layout:
             create_layout(ch_layout)
-        elif ch_script:
+        if ch_script:
             print(ch_script)
-            script_cmd = ["python3", ch_script]
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
             subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
 
     # ★以下final_product作成とinspect検証
     # print("final products作成")

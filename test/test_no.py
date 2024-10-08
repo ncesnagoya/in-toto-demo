@@ -64,10 +64,10 @@ def reset():
 @pytest.mark.parametrize(
         "layout, timing, extra_kwargs, expected",
         [
-            (LAYOUT, "code", {"ch_layout": "test_create_layout1.py"},
-             NOLMAL_END),
+            (LAYOUT, "code", {"ch_layout": "test_create_layout1.py",
+                              "ch_script": "test_no01.sh"}, NOLMAL_END),
             (LAYOUT, "code_build", {"ch_layout": "test_create_layout3.py",
-                                    "ch_script": ""}, NOLMAL_END),
+                                    "ch_script": "test_no03.sh"}, NOLMAL_END),
             (LAYOUT, "code_build", {"ch_layout": "test_create_layout4.py",
                                     "ch_script": ""}, ERROR_SV),
         ]

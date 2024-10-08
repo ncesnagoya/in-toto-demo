@@ -1,143 +1,39 @@
-============================= test session starts ==============================
-platform linux -- Python 3.8.10, pytest-8.3.3, pluggy-1.5.0
-rootdir: /home/vagrant/demo2
-collected 1 item
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+Traceback (most recent call last):
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/models/metadata.py", line 169, in verify_signature
+    super().verify(keys=[key], threshold=1)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/securesystemslib/dsse.py", line 164, in verify
+    raise exceptions.VerificationError(
+securesystemslib.exceptions.VerificationError: Accepted signatures do not match threshold, Found: 0, Expected 1
 
-test_integration/test_no.py Created demo in-toto layout as "root.layout".
-test_create_layout1.py
-Define supply chain layout (Project owner)
-python3 test_create_layout1.py
-devil_code Link metadataの署名検証OK
-src/update.c のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'src/update.c'}
-verified_disallow_rule
-verified_modify_rule {'src/update.c'}
-verified_disallow_rule
-code Link metadataの署名検証OK
-commandの一致
-command検証OK
-src/update.c のmatch検証OK
-import Link metadataの署名検証OK
-oss_lib/version/version.o のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'src/update.c'}
-verified_match_rule {'oss_lib/version/version.o'}
-verified_allow_rule ['makefile']
-verified_disallow_rule
-verified_create_rule {'bin/update.out'}
-verified_disallow_rule
-build Link metadataの署名検証OK
-commandの一致
-command検証OK
-bin/update.out のmatch検証OK
-import Link metadataの署名検証OK
-oss_lib/hello/libhello.so のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'bin/update.out'}
-verified_match_rule {'oss_lib/hello/libhello.so'}
-verified_disallow_rule
-require_rule.artifacts_queue:  {'update.tar.gz'}
-verified_require_rule
-判定OK
-.
+The above exception was the direct cause of the following exception:
 
-============================== 1 passed in 1.09s ===============================
-============================= test session starts ==============================
-platform linux -- Python 3.8.10, pytest-8.3.3, pluggy-1.5.0
-rootdir: /home/vagrant/demo2
-collected 1 item
-
-test_integration/test_no.py Created demo in-toto layout as "root.layout".
-test_create_layout1.py
-Define supply chain layout (Project owner)
-python3 test_create_layout1.py
-devil_code Link metadataの署名検証OK
-src/update.c のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'src/update.c'}
-verified_disallow_rule
-verified_modify_rule {'src/update.c'}
-verified_disallow_rule
-code Link metadataの署名検証OK
-commandの一致
-command検証OK
-src/update.c のmatch検証OK
-import Link metadataの署名検証OK
-oss_lib/version/version.o のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'src/update.c'}
-verified_match_rule {'oss_lib/version/version.o'}
-verified_allow_rule ['makefile']
-verified_disallow_rule
-verified_create_rule {'bin/update.out'}
-verified_disallow_rule
-build Link metadataの署名検証OK
-commandの一致
-command検証OK
-bin/update.out のmatch検証OK
-import Link metadataの署名検証OK
-oss_lib/hello/libhello.so のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'bin/update.out'}
-verified_match_rule {'oss_lib/hello/libhello.so'}
-verified_disallow_rule
-require_rule.artifacts_queue:  {'update.tar.gz'}
-verified_require_rule
-判定OK
-.
-
-============================== 1 passed in 1.17s ===============================
-============================= test session starts ==============================
-platform linux -- Python 3.8.10, pytest-8.3.3, pluggy-1.5.0
-rootdir: /home/vagrant/demo2
-collected 2 items
-
-test_integration/test_no.py Created demo in-toto layout as "root.layout".
-test_create_layout1.py
-Define supply chain layout (Project owner)
-python3 test_create_layout1.py
-devil_code Link metadataの署名検証OK
-src/update.c のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'src/update.c'}
-verified_disallow_rule
-verified_modify_rule {'src/update.c'}
-verified_disallow_rule
-code Link metadataの署名検証OK
-commandの一致
-command検証OK
-src/update.c のmatch検証OK
-import Link metadataの署名検証OK
-oss_lib/version/version.o のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'src/update.c'}
-verified_match_rule {'oss_lib/version/version.o'}
-verified_allow_rule ['makefile']
-verified_disallow_rule
-verified_create_rule {'bin/update.out'}
-verified_disallow_rule
-build Link metadataの署名検証OK
-commandの一致
-command検証OK
-bin/update.out のmatch検証OK
-import Link metadataの署名検証OK
-oss_lib/hello/libhello.so のmatch検証OK
-step_verify.materials検証OK
-verified_match_rule {'bin/update.out'}
-verified_match_rule {'oss_lib/hello/libhello.so'}
-verified_disallow_rule
-require_rule.artifacts_queue:  {'update.tar.gz'}
-verified_require_rule
-判定OK
-.Created demo in-toto layout as "root.layout".
-test_create_layout1.py
-Define supply chain layout (Project owner)
-python3 test_create_layout1.py
-devil_code Link metadataの署名検証OK
-Local artifacts don't match products in passed link.
-Hashes differ: src/update.c
-判定NG
-.
-
-============================== 2 passed in 1.44s ===============================
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 82, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 84, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 85, in execute_step
+    verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/verifylib.py", line 411, in verify_metadata_signatures
+    metadata.verify_signature(verify_key)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/models/metadata.py", line 171, in verify_signature
+    raise SignatureVerificationError from exc
+in_toto.exceptions.SignatureVerificationError

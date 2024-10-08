@@ -47,7 +47,7 @@ def verify_layout(stepname, metadata):
     layout_key_dict = {}
     layout_key_dict.update(
         interface.import_publickeys_from_file(
-            ["../owner_ecu1/ecu1.pub"]             # 鍵のfile pathはlist型
+            ["../owner_ecu01/ecu01.pub"]             # 鍵のfile pathはlist型
         )
     )
 

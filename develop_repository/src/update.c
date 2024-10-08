@@ -8,5 +8,7 @@ int main(){
     int num = 1;
     version(num);
 
+    printf("devildevildevil");
+
     return 0;
 }

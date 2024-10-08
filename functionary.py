@@ -38,10 +38,10 @@ class Functionary():
     """
     # 6.26 nosho クラス変数定義 基本的には# demo2/develop_repositoryからのpath
     _step_name = ""  # demo2からのpath
-    _layoutfile_path = "../owner_ecu1/root.layout"
+    _layoutfile_path = "../owner_ecu01/root.layout"
     _link_dir_path = "link_metadata"
     _func_privkey_path = ""
-    _pro_pubkey_path = "../owner_ecu1/ecu1.pub"
+    _pro_pubkey_path = "../owner_ecu01/ecu01.pub"
     # 10.04 nosho inspect検証でも使えるように追記
     _inspect = False
 
@@ -271,7 +271,7 @@ class Functionary():
 #         print("Define supply chain layout (Project owner)")
 #         # self.prompt_key("Define supply chain layout (Project owner)")
 #         # pronpt_key()を使う必要がないか？
-#         os.chdir("owner_ecu1")
+#         os.chdir("owner_ecu01")
 #         # create_layout_cmd = "python3 create_layout9.py"
 #         print(self.create_layout_cmd)
 #         subprocess.call(shlex.split(self.create_layout_cmd))

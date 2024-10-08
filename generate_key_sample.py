@@ -5,8 +5,8 @@ from in_toto.models.metadata import Metablock
 from securesystemslib import interface
 
 # generate root key (project owner key)
-#interface.generate_and_write_unencrypted_rsa_keypair("ecu1")
-#key_owner = interface.import_rsa_privatekey_from_file("owner_ecu1")
+#interface.generate_and_write_unencrypted_rsa_keypair("ecu01")
+#key_owner = interface.import_rsa_privatekey_from_file("owner_ecu01")
 
 # Generate two functionary keys
 #interface.generate_and_write_unencrypted_rsa_keypair("code")

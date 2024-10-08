@@ -1,4 +1,4 @@
-# !/bin/bash
+# # !/bin/bash
 
 # # 処理実行前にシェルスクリプトが置かれているディレクトリに移動してから処理を始める
 # cd /home/vagrant/demo2/develop_repository/src

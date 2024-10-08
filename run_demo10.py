@@ -138,7 +138,7 @@ def supply_chain(layout_path, timing=None, **kwargs):
     #          "final_product/root.layout")
     # copyfile("develop_repository/link_metadata/package.d2c05b6e.link",
     #          "final_product/package.d2c05b6e.link")
-    # copyfile("owner_ecu1/ecu1.pub", "final_product/ecu1.pub")
+    # copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
     # print("final_products作成完了")
 
     # print(os.getcwd())
@@ -151,7 +151,7 @@ def supply_chain(layout_path, timing=None, **kwargs):
     # )
     # step.set_layout(
     #     layoutfile_path="final_product/root.layout",
-    #     pro_pubkey_path="final_product/ecu1.pub",
+    #     pro_pubkey_path="final_product/ecu01.pub",
     # )
     # step.set_linkdir(
     #     link_dir_path="final_product"
@@ -164,7 +164,7 @@ def supply_chain(layout_path, timing=None, **kwargs):
 # 6.27 nosho classにする必要がないためクラス定義はしない
 def create_layout(*val):
     print("Define supply chain layout (Project owner)")
-    os.chdir("owner_ecu1")
+    os.chdir("owner_ecu01")
 
     py_cmd = "python3"
     create_layout_cmd = ""
@@ -228,13 +228,13 @@ def main():
 
         os.chdir("..")
         files_to_delete = [
-            "owner_ecu1/root.layout",
+            "owner_ecu01/root.layout",
             "develop_repository/link_metadata/code.776a00e2.link",
             "develop_repository/link_metadata/build.2f89b927.link",
             "develop_repository/link_metadata/package.d2c05b6e.link",
             "develop_repository/layout_file/root.layout",
             "develop_repository/update.tar.gz",
-            "develop_repository/final_product/ecu1.pub",
+            "develop_repository/final_product/ecu01.pub",
             "develop_repository/final_product/root.layout",
             "develop_repository/final_product/update.tar.gz",
             "develop_repository/final_product/link_metadata",

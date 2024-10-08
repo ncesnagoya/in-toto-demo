@@ -11,7 +11,7 @@ from in_toto.models.metadata import Metadata, Metablock
 from in_toto.models.layout import Layout
 
 # # 1.Layout fileの内容を確認
-# layout = Metadata.load("owner_ecu1/root.layout")
+# layout = Metadata.load("owner_ecu01/root.layout")
 # print("layout: ", layout.get_payload())
 
 # 2.ex_code.776a00e2.linkの内容を確認

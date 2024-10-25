@@ -1,0 +1,325 @@
+2024.10.23 nosho (デバック実行、ブレークポイントでスクリプト実行)
+テスト表no136~137
+
+no136
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+Created demo in-toto layout as "root.layout".
+ch_layout:  None ch_script:  None timing None
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/runpy.py", line 194, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.8/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/__main__.py", line 39, in <module>
+    cli.main()
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/../debugpy/server/cli.py", line 430, in main
+    run()
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/../debugpy/server/cli.py", line 284, in run_file
+    runpy.run_path(target, run_name="__main__")
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 321, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 135, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 124, in _run_code
+    exec(code, run_globals)
+  File "/home/vagrant/demo2/run_demo10.py", line 299, in <module>
+    main()
+  File "/home/vagrant/demo2/run_demo10.py", line 290, in main
+    supply_chain(
+  File "/home/vagrant/demo2/run_demo10.py", line 60, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 253, in execute_step
+    verifylib.verify_item_rules(
+  File "/home/vagrant/.local/lib/python3.8/site-packages/in_toto/verifylib.py", line 1144, in verify_item_rules
+    verify_disallow_rule(pattern, artifacts_queue)
+  File "/home/vagrant/.local/lib/python3.8/site-packages/in_toto/verifylib.py", line 948, in verify_disallow_rule
+    raise RuleVerificationError(
+in_toto.exceptions.RuleVerificationError: 'DISALLOW *' matched the following artifacts: ['src/update.c', 'devil/src/update.c']
+Full trace for 'expected_materials' of item 'code':
+Available materials (used for queue):
+['devil/src/update.c', 'src/update.c']
+Available products:
+['src/update.c']
+Queue after 'MATCH src/update.c WITH PRODUCTS FROM ex_code':
+['src/update.c', 'devil/src/update.c']
+
+no137
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+Created demo in-toto layout as "root.layout".
+ch_layout:  None ch_script:  None timing None
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+code Step のproducts検証OK
+code Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+Layout fileの src/update.c が code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+Layout fileの oss_lib/version/version.o が import のLink metadataとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/runpy.py", line 194, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.8/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/__main__.py", line 39, in <module>
+    cli.main()
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/../debugpy/server/cli.py", line 430, in main
+    run()
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/../debugpy/server/cli.py", line 284, in run_file
+    runpy.run_path(target, run_name="__main__")
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 321, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 135, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 124, in _run_code
+    exec(code, run_globals)
+  File "/home/vagrant/demo2/run_demo10.py", line 299, in <module>
+    main()
+  File "/home/vagrant/demo2/run_demo10.py", line 290, in main
+    supply_chain(
+  File "/home/vagrant/demo2/run_demo10.py", line 90, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 253, in execute_step
+    verifylib.verify_item_rules(
+  File "/home/vagrant/.local/lib/python3.8/site-packages/in_toto/verifylib.py", line 1144, in verify_item_rules
+    verify_disallow_rule(pattern, artifacts_queue)
+  File "/home/vagrant/.local/lib/python3.8/site-packages/in_toto/verifylib.py", line 948, in verify_disallow_rule
+    raise RuleVerificationError(
+in_toto.exceptions.RuleVerificationError: 'DISALLOW *' matched the following artifacts: ['devil/src/update.c']
+Full trace for 'expected_materials' of item 'build':
+Available materials (used for queue):
+['devil/src/update.c', 'makefile', 'oss_lib/version/version.o']
+Available products:
+['bin/update.out']
+Queue after 'MATCH src/update.c WITH PRODUCTS FROM code':
+['devil/src/update.c', 'oss_lib/version/version.o', 'makefile']
+Queue after 'MATCH oss_lib/version/version.o WITH PRODUCTS FROM import':
+['devil/src/update.c', 'makefile']
+Queue after 'ALLOW makefile':
+['devil/src/update.c']
+
+
+no138
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+Created demo in-toto layout as "root.layout".
+ch_layout:  None ch_script:  None timing None
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+code Step のproducts検証OK
+code Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+Layout fileの src/update.c が code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+Layout fileの oss_lib/version/version.o が import のLink metadataとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+build Step のproducts検証OK
+build Step 完了
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+Layout fileの bin/update.out が build のLink metadataとMATCHしているか検証中
+bin/update.out のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+Layout fileの oss_lib/hello/libhello.so が import のLink metadataとMATCHしているか検証中
+oss_lib/hello/libhello.so のMATCH検証OK
+step_verify.materials検証OK
+package Step のmaterials検証OK
+package Step のコマンド実行とLink metadataを生成中
+package Step のコマンド実行とLink metadataの生成OK
+package Step のproducts検証中
+Traceback (most recent call last):
+  File "/usr/lib/python3.8/runpy.py", line 194, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.8/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/__main__.py", line 39, in <module>
+    cli.main()
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/../debugpy/server/cli.py", line 430, in main
+    run()
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/adapter/../../debugpy/launcher/../../debugpy/../debugpy/server/cli.py", line 284, in run_file
+    runpy.run_path(target, run_name="__main__")
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 321, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 135, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/home/vagrant/.vscode/extensions/ms-python.python-2023.14.0/pythonFiles/lib/python/debugpy/_vendored/pydevd/_pydevd_bundle/pydevd_runpy.py", line 124, in _run_code
+    exec(code, run_globals)
+  File "/home/vagrant/demo2/run_demo10.py", line 299, in <module>
+    main()
+  File "/home/vagrant/demo2/run_demo10.py", line 290, in main
+    supply_chain(
+  File "/home/vagrant/demo2/run_demo10.py", line 118, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 253, in execute_step
+    verifylib.verify_item_rules(
+  File "/home/vagrant/.local/lib/python3.8/site-packages/in_toto/verifylib.py", line 1144, in verify_item_rules
+    verify_disallow_rule(pattern, artifacts_queue)
+  File "/home/vagrant/.local/lib/python3.8/site-packages/in_toto/verifylib.py", line 948, in verify_disallow_rule
+    raise RuleVerificationError(
+in_toto.exceptions.RuleVerificationError: 'DISALLOW *' matched the following artifacts: ['devil/bin/update.out']
+Full trace for 'expected_materials' of item 'package':
+Available materials (used for queue):
+['devil/bin/update.out', 'oss_lib/hello/libhello.so']
+Available products:
+['devil/bin/update.out']
+Queue after 'MATCH bin/update.out WITH PRODUCTS FROM build':
+['oss_lib/hello/libhello.so', 'devil/bin/update.out']
+Queue after 'MATCH oss_lib/hello/libhello.so WITH PRODUCTS FROM import':
+['devil/bin/update.out']
+

@@ -128,19 +128,19 @@ def main():
             "expected_materials": [
                 ["MATCH", "update.tar.gz", "WITH", "PRODUCTS",
                  "FROM", "package"],
-                ["ALLOW", "final_product/ecu01.pub"],
-                ["ALLOW", "final_product/root.layout"],
+                ["ALLOW", "ecu01.pub"],
+                ["ALLOW", "root.layout"],
                 ["DISALLOW", "*"]
             ],
             "expected_products": [
-                # ["MATCH", "bin/update.out", "WITH", "PRODUCTS",
-                #  "FROM", "build"],
-                # ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS",
-                #  "FROM", "import"],
+                ["MATCH", "bin/update.out", "WITH", "PRODUCTS",
+                 "FROM", "build"],
+                ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS",
+                 "FROM", "import"],
                 ["ALLOW", "bin/update.out"],
                 ["ALLOW", "oss_lib/hello/libhello.so"],
-                ["ALLOW", "final_product/ecu01.pub"],
-                ["ALLOW", "final_product/root.layout"],
+                ["ALLOW", "ecu01.pub"],
+                ["ALLOW", "root.layout"],
                 ["ALLOW", "update.tar.gz"],
                 ["DISALLOW", "*"]
             ],

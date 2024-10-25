@@ -1,0 +1,118 @@
+test_no.pyの@pytest.mark.parametrizeに与えるパラメータ一覧
+
+@pytest.mark.parametrize(
+    "layout, timing, extra_kwargs, expected",
+    [
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout01.py",
+        #                   "ch_script": ""}, ERROR_FNF),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout03.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout04.py",
+        #                         "ch_script": ""}, ERROR_SV),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout05.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout07.py",
+        #                   "ch_script": "test_no07.sh"}, ERROR_FNF),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout09.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout11.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout182.py",
+        #                   "ch_script": "test_no182.sh"}, NOLMAL_END),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout183.py",
+        #                         "ch_script": "test_no183.sh"}, NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout184.py",
+        #                         "ch_script": "test_no184.sh"}, NOLMAL_END),
+
+        # (LAYOUT, "code", {"ch_script": "test_no27.sh"}, ERROR_BH),
+        # (LAYOUT, "code_build", {"ch_script": "test_no27.sh"}, ERROR_BH),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no29.sh"}, ERROR_BH),
+        # (LAYOUT, "pack", {"ch_script": "test_no30.sh"}, ERROR_BH),
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout83.py"}, ERROR_LE),
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout156.py"},
+        #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout158.py"},
+        #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout160.py"},
+        #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout83.py"},
+        # ERROR_FNF),
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout83.py"},
+        # ERROR_FNF),
+
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout188.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout190.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout192.py"},
+        #  NOLMAL_END),
+
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout194.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout196.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout198.py"},
+        #  NOLMAL_END),
+
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout200.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout202.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout204.py"},
+        #  NOLMAL_END),
+
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout103.py"},
+        #  ERROR_MIS),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout104.py"},
+        #  ERROR_MIS),
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout105.py"},
+        #  ERROR_MIS),
+
+        # (LAYOUT, "code", {"ch_script": "test_no31.sh"}, ERROR_BH),
+        # (LAYOUT, "code_build", {"ch_script": "test_no35.sh"}, ERROR_BH),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no71.sh"}, ERROR_BH),
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout01.py",
+        #                   "ch_script": "test_no15.sh"}, ERROR_RV),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout03.py",
+        #                         "ch_script": "test_no17.sh"}, ERROR_MIS),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout05.py",
+        #                         "ch_script": "test_no19.sh"}, ERROR_MIS),
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout206.py",
+        #                   "ch_script": "test_no15.sh"}, NOLMAL_END),
+
+        # (LAYOUT, "code", {"ch_script": "test_no75.sh"}, NOLMAL_END),
+        # (LAYOUT, "code_build", {"ch_script": "test_no77.sh"}, NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no79.sh"}, NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no81.sh"}, NOLMAL_END),
+
+        (LAYOUT, "code", {"ch_script": "test_no132.sh"}, ERROR_FNF),
+        (LAYOUT, "code_build", {"ch_script": "test_no133.sh"}, ERROR_FNF),
+        (LAYOUT, "build_pack", {"ch_script": "test_no134.sh"}, ERROR_FNF),
+        (LAYOUT, "pack", {"ch_script": "test_no135.sh"}, ERROR_FNF),
+
+        # (LAYOUT, "code_build", {"ch_script": "test_no117.sh"}, ERROR_MIS),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no118.sh"}, ERROR_MIS),
+        # (LAYOUT, "pack", {"ch_script": "test_no120.sh"}, ERROR_MIS),
+
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout111.py",
+        #                         "ch_script": "test_no111.sh"}, ERROR_FNF),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout112.py",
+        #                         "ch_script": "test_no112.sh"}, ERROR_FNF),
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout113.py",
+        #                   "ch_script": "test_no113.sh"}, ERROR_FNF),
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout145.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout147.py"},
+        #  NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout149.py"},
+        #  NOLMAL_END),
+
+    ]
+)
+

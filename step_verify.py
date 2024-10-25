@@ -180,33 +180,47 @@ def load_match_link(step_data, authorized_key, link_dir_path):
 
     """
     # Link metadataを取得
+    # 2024.10.10 nosho 検証メッセージ追加
+    print(step_data.name, "Link metadata取得中")
     authorized_keyid = str(step_data.pubkeys[0])
     filename = in_toto.models.link.FILENAME_FORMAT.format(
         step_name=step_data.name, keyid=authorized_keyid
     )
     filepath = os.path.join(link_dir_path, filename)
 
-    try:
-        linkmetadata = Metadata.load(filepath)
-    except (IOError, FileNotFoundError) as e:
-        print(e, ": ", step_data.name, "link metadata dose not exist.")
-        # 2024.9.19 nosho exit()削除
-        # exit()
+    # 2024.10.16 nosho try-except文削除
+    # try:
+    linkmetadata = Metadata.load(filepath)
+    # except (IOError, FileNotFoundError) as e:
+
+    #     exit(
+    #         "'%s':'%s' Link metadataが見つかりません ",
+    #         e,
+    #         step_data.name,
+    #     )
+    # 2024.9.19 nosho exit()削除
+    # exit()
+    # 2024.10.10 nosho 検証メッセージ追加
+    print(step_data.name, "Link metadata取得OK")
 
     # Link metadataの署名検証
     # 7.30 引数でauthorized_keyを渡す為不要に
     # authorized_key = layout.keys.get(authorized_keyid)
-    try:
-        linkmetadata.verify_signature(authorized_key)
-        print(step_data.name, "Link metadataの署名検証OK")
+    # 2024.10.10 nosho 検証メッセージ追加
+    print(step_data.name, "Link metadataの署名検証中")
 
-    except SignatureVerificationError:
-        exit(
-            "Skipping link. Broken link signature with keyid "
-            "'%s' for step '%s'",
-            authorized_keyid,
-            step_data.name,
-        )
+    # 2024.10.16 nosho try-except文削除
+    # try:
+    linkmetadata.verify_signature(authorized_key)
+    print(step_data.name, "Link metadataの署名検証OK")
+
+    # except SignatureVerificationError:
+    #     exit(
+    #         "Skipping link. Broken link signature with keyid "
+    #         "'%s' for step '%s'",
+    #         authorized_keyid,
+    #         step_data.name,
+    #     )
 
     match_link_dict = linkmetadata.get_payload()
 
@@ -320,6 +334,8 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
     # # 今回の開発Stepか過去の開発かどうかを判定
     # if step_data.expected_materials or step_data.expected_products:
     if step_data.expected_materials:
+        # 2024.10.10 nosho 検証メッセージ追加
+        print(step_data.name, "Link metadataのmaterialsがLayout file通りか検証中")
         # 7.10 nosho 今回の開発であれば, materilas検証を実行
         # 7.11 nosho link metadataとlayout fileのmaterialsのリストを取得
         match_rule_list = get_rule_list(step_data, "materials")
@@ -330,19 +346,32 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
         if set(match_item_list) != set(materials_list):
             # 2024.9.19 nosho exit()→sys.exit()に変更
             # exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
-            sys.exit(step_data.name + "LinkのmaterialsがLayout fileと一致しない")
+            # sys.exit(step_data.name +
+            #          " Link metadataのmaterialsがLayout fileと一致しない")
+            # 2024.10.15 nosho Error作成
+            raise FileMismathError(
+                step_data.name + " Link metadataのmaterialsがLayout fileと一致しない"
+            )
         # print("pass1_materials")
+        # 2024.10.10 nosho 検証メッセージ追加
+        else:
+            print(step_data.name, "Link metadataのmaterialsがLayout fileと一致")
 
     if step_data.expected_command:
-        try:
-            link_command = match_link_dict.command
-            verify_command(link_command, step_data.expected_command)
-            print("command検証OK")
-        except ExecutingDiffCommandError as e:
-            exit("commandの不一致", e)
+        # 2024.10.10 nosho 検証メッセージ追加
+        print(step_data.name, "Link metadataのcommandがLayout file通りか検証中")
+        # 2024.10.23 nosho try文削除
+        # try:
+        link_command = match_link_dict.command
+        verify_command(link_command, step_data.expected_command)
+        print("command検証OK")
+        # except ExecutingDiffCommandError as e:
+        #     exit("commandの不一致", e)
 
     # products検証
     if step_data.expected_products:
+        # 2024.10.10 nosho 検証メッセージ追加
+        print(step_data.name, "Link metadataのproductsがLayout file通りか検証中")
         match_rule_list = get_rule_list(step_data, "products")
         match_item_list = get_item_list(match_rule_list)
 
@@ -352,9 +381,17 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
         if set(match_item_list) != set(products_list):
             # 2024.9.19 nosho exit()→sys.exit()に変更
             # exit(step_data.name + "LinkのproductsがLayout fileと一致しない")
-            sys.exit(step_data.name +
-                     "LinkのproductsがLayout fileと一致しない")
+            # sys.exit(step_data.name +
+            #          " Link metadataのproductsがLayout fileと一致しない")
+            # 2024.10.15 nosho Error作成
+            raise FileMismathError(
+                step_data.name + " Link metadataのproductsがLayout fileと一致しない"
+            )
         # print("pass1_products")
+        # 2024.10.10 nosho 検証メッセージ追加
+        else:
+            print(step_data.name, "Link metadataのproductsがLayout fileと一致")
+    print(step_data.name, "Link metadataの検証OK")
 
     return match_link_dict
 
@@ -557,6 +594,8 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
 
             # 7.11 chain_link_dictを取得
             # 7.30 引数を変更layout→authorized_keyの公開鍵へ
+            # 2024.10.10 nosho 検証メッセージ追加
+            print("MATCHルールで指定された", match_name, "のLink metadata検証中")
             match_link_dict = verify_chain_link(
                 match_step_data,
                 # layout,
@@ -568,6 +607,9 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
             # print("verify_step_materials.match_link_dict", match_link_dict)
 
             # 7.30 in_toto_match_productsを利用
+            # 2024.10.10 nosho 検証メッセージ追加
+            print("artifacts", rule["pattern"], "が", match_name,
+                  "のLink metadataのproductsとMATCHしているか検証中")
             current = os.getcwd()
             current_path = current + "/"
             # print("カレントディレクトリ", current_path)
@@ -581,22 +623,26 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
 
             # 7.31 in-toto-match-productsの戻り値に対するエラーを実装
             if not_in_products or differ:
-                print("Local artifacts don't match products in passed link.")
+                # print("Local artifacts don't match products in passed link.")
                 # for name in only_products:
                 #     print(f"Only in products: {name}")
 
                 for name in not_in_products:
                     print(f"Not in products: {name}")
+                    print("artifacts", name, "が", match_name,
+                          "のLink metadataに存在しません")
                     raise FileNotFoundError(
-                        "指定されたファイルがLink metadataに存在しません"
+                        # "指定されたファイルが", match_name, "のLink metadataに存在しません"
                     )
                 for name in differ:
-                    print(f"Hashes differ: {name}")
+                    # print(f"Hashes differ: {name}")
+                    print(name, "とLink metadataに記載された",
+                          name, "のハッシュが一致しません")
                     raise BadHashError(
                         rule["pattern"], match_link_dict.products.keys()
                     )
             else:
-                print(rule["pattern"], "のmatch検証OK")
+                print(rule["pattern"], "のMATCH検証OK")
             consumed = set([rule["pattern"]])
 
         # 7.31 matchルール以外のルールの処理を追記
@@ -701,11 +747,12 @@ def verify_step_products(step_data, rule_list, link, layout, link_dir_path):
 
     # command検証
     finished_data = link.get_payload()
-    try:
-        verify_command(finished_data.command, step_data.expected_command)
+    # 2024.10.23 nosho try文なくす
+    # try:
+    verify_command(finished_data.command, step_data.expected_command)
 
-    except ExecutingDiffCommandError as e:
-        exit("commandの不一致", e)
+    # except ExecutingDiffCommandError as e:
+    #     exit("commandの不一致", e)
 
     chain_link_dict = get_chain_link_dict(
         rule_list,
@@ -830,8 +877,9 @@ def verify_command(command, expected_command):
         print("commandの一致")
 
     else:
+        # 2024.10.23 nosho コメントを日本語に変更
         raise ExecutingDiffCommandError(
-            " Run command '{0}' differs from expected command '{1}'".format(
+            " 実行したcommand '{0}' とLayout fileで指定されたcommand '{1}'が異なる".format(
                 command, expected_command
             )
         )
@@ -839,3 +887,7 @@ def verify_command(command, expected_command):
 
 class ExecutingDiffCommandError(Error):
     """Error when executing different commands"""
+
+
+class FileMismathError(Error):
+    """Error when there is a mismatch between Layout file and Link metadata"""

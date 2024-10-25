@@ -1,5 +1,7 @@
-# Step間の攻撃 / No.1有効な署名を持つLayout
-# テスト表No3
+"""
+Step間の攻撃 /
+テスト表No3, 17
+"""
 from securesystemslib import interface
 from securesystemslib.signer import SSlibSigner
 from in_toto.models.layout import Layout
@@ -54,13 +56,6 @@ def main():
                 "pubkeys": [key_build["keyid"]],
                 "expected_command": [],
                 "threshold": 1,
-            }, {  # 9.27 devil_code Stepの追記
-                "name": "devil_code",
-                "expected_materials": [],
-                "expected_products": [],
-                "pubkeys": [key_code["keyid"]],
-                "expected_command": [],
-                "threshold": 1,
             }, {
                 "name": "code",
                 "expected_materials": [
@@ -81,8 +76,8 @@ def main():
             }, {
                 "name": "build",
                 "expected_materials": [
-                    ["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                     "FROM", "devil_code"],  # 変更箇所
+                    ["MATCH", "devil/src/update.c", "WITH", "PRODUCTS",
+                     "FROM", "code"],  # 変更箇所
                     ["MATCH", "oss_lib/version/version.o",
                      "WITH", "PRODUCTS", "FROM", "import"],
                     # ["MATCH", "makefile", "WITH", "PRODUCTS",

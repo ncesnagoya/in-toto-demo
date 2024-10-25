@@ -50,6 +50,8 @@ def supply_chain(layout_path, timing=None, **kwargs):
 
     # codeのStep実行
     # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    # 2024.10.10 nosho 検証メッセージ追加
+    print("code Step開始")
     os.chdir("develop_repository")
     step = Functionary(
         name="code",
@@ -65,18 +67,22 @@ def supply_chain(layout_path, timing=None, **kwargs):
     # 2024.10.07 nosho timingのデータにより処理を分割
     if timing == "code_build":
         print("code_buildのif文の中")
-        if ch_layout:
-            create_layout(ch_layout)
         if ch_script:
             print(ch_script)
             os.chdir("test")
             script_cmd = ["bash", ch_script]
             subprocess.run(script_cmd, timeout=1)
             os.chdir("..")
+        if ch_layout:
+            create_layout(ch_layout)
 
     # buildのStep実行
     # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    # 2024.10.10 nosho 検証メッセージ追加
+    print("build Step開始")
     os.chdir("develop_repository")
+    # 2024.10.10 nosho no156のテスト用
+    # step = Functionary(
     step.set_step(
         name="build",
         priv_key_path="../functionary_build/build",
@@ -102,6 +108,8 @@ def supply_chain(layout_path, timing=None, **kwargs):
 
     # packageのStep実行
     # 2024.20.4 nosho 追記 Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    # 2024.10.10 nosho 検証メッセージ追加
+    print("package Step開始")
     os.chdir("develop_repository")
     step.set_step(
         name="package",
@@ -112,7 +120,7 @@ def supply_chain(layout_path, timing=None, **kwargs):
     os.chdir("..")
 
     # 2024.9.19 print文→sys.exit()に変更
-    return "検証完了"
+    # return "検証完了"
     # print("検証完了")
 
     # 2024.10.01 nosho Step間を表現するための入力待ち処理を追記
@@ -131,34 +139,42 @@ def supply_chain(layout_path, timing=None, **kwargs):
             os.chdir("..")
 
     # ★以下final_product作成とinspect検証
-    # print("final products作成")
-    # copyfile("develop_repository/update.tar.gz",
-    #         "final_product/update.tar.gz")
-    # copyfile("develop_repository/layout_file/root.layout",
-    #          "final_product/root.layout")
-    # copyfile("develop_repository/link_metadata/package.d2c05b6e.link",
-    #          "final_product/package.d2c05b6e.link")
-    # copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
-    # print("final_products作成完了")
+    print("final products作成")
+    copyfile("develop_repository/update.tar.gz",
+             "final_product/update.tar.gz")
+    # os.makedirs("final_product/bin")    # test no.160用
+    # copyfile("develop_repository/bin/update.out",
+    #          "final_product/bin/update.out")    # test no.160用
+    # copyfile("develop_repository/link_metadata/build.2f89b927.link",
+    #          "final_product/build.2f89b927.link")  # test no.160用
+    copyfile("develop_repository/layout_file/root.layout",
+             "final_product/root.layout")
+    copyfile("develop_repository/link_metadata/package.d2c05b6e.link",
+             "final_product/package.d2c05b6e.link")
+    copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
+    print("final_products作成完了")
 
-    # print(os.getcwd())
+    print(os.getcwd())
 
-    # print("Final_products検証")
-    # step.set_step(
-    #     name="untar",
-    #     priv_key_path=None,
-    #     inspect=True
-    # )
-    # step.set_layout(
-    #     layoutfile_path="final_product/root.layout",
-    #     pro_pubkey_path="final_product/ecu01.pub",
-    # )
-    # step.set_linkdir(
-    #     link_dir_path="final_product"
-    # )
-    # step.execute_step()
+    print("Final_products検証(Inspection開始)")
+    os.chdir("final_product")
+    step.set_step(
+        name="untar",
+        priv_key_path=None,
+        inspect=True
+    )
+    step.set_layout(
+        layoutfile_path="root.layout",
+        pro_pubkey_path="ecu01.pub",
+    )
+    step.set_linkdir(
+        link_dir_path="."
+    )
 
-    # print("Inspect検証完了")
+    step.execute_step()
+
+    print("Inspect検証完了")
+    return "検証完了"
 
 
 # 6.27 nosho classにする必要がないためクラス定義はしない
@@ -244,6 +260,13 @@ def main():
             "develop_repository/link_metadata/code.776a00e2.link",
             "develop_repository/bin/update.out",
             "develop_repository/obj/update.o",
+            "final_product/ecu01.pub",
+            "final_product/owner.pub",
+            "final_product/package.d2c05b6e.link",
+            "final_product/root.layout",
+            "final_product/update.tar.gz",
+            "final_product/bin",
+            "final_product/oss_lib"
             ]
 
         for path in files_to_delete:
@@ -279,7 +302,12 @@ def main():
         global NO_PROMPT
         NO_PROMPT = True
 
-    supply_chain(layout_path)
+    supply_chain(
+        layout_path,
+        # "pack",
+        # ch_layout="test_create_layout113.py",
+        # ch_script="test_no131.sh",
+        )
 
 
 if __name__ == '__main__':

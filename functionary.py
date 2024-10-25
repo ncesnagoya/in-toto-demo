@@ -70,6 +70,8 @@ class Functionary():
         # os.chdir("develop_repository")
 
         # Layout fileを取得(シーケンス図2.1)
+        # 2024.10.10 nosho 検証メッセージ追加
+        print("Layout fileを取得")
         metadata = Metadata.load(self._layoutfile_path)
 
         # Layout fileの検証(シーケンス図2.2)
@@ -82,23 +84,38 @@ class Functionary():
           )
         )
         # Layout fileの検証(署名, 有効期限)
+        # 2024.10.10 nosho 検証メッセージ追加
+        print("Layout fileの署名検証中")
         verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+        # 2024.10.10 nosho 検証メッセージ追加
+        print("Layout fileの署名検証OK")
+        print("Layout fileの有効期限検証中")
         layout = metadata.get_payload()
         verifylib.verify_layout_expiration(layout)
+        # 2024.10.10 nosho 検証メッセージ追加
+        print("Layout fileの有効期限検証OK")
 
         # 7.4 nosho　Stepの取得(シーケンス図2.3)
         # 10.4 nosho Inspectも取得できるように分岐を追記
         if not self._inspect:
+            # 2024.10.10 nosho 検証メッセージ追加
+            msg = self._step_name + " Step"
+            print(msg, "情報を取得")
             name_list = list(step.name for step in layout.steps)
             index = name_list.index(self._step_name)
             step_data = layout.steps[index]
         else:
+            # 2024.10.10 nosho 検証メッセージ追加
+            msg = self._step_name + " Inspection"
+            print(msg, "情報を取得")
             name_list = list(inspec.name for inspec in layout.inspect)
             index = name_list.index(self._step_name)
             step_data = layout.inspect[index]
 
         # Stepの処理(シーケンス図2.4)
         # 7.4 nosho 追記 仮のLink metadataを取得するためにitem_listを取得
+        # 2024.10.10 nosho 検証メッセージ追加
+        print(msg, "のmaterials情報を取得")
         materials_rule_list = step_verify.get_rule_list(step_data, "materials")
         materials_item_list = step_verify.get_item_list(materials_rule_list)
 
@@ -135,6 +152,8 @@ class Functionary():
         # 7.4 nosho 変更 追記した仮link metadataとrule_listを引数に持たせる
         # 7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
         # データ取得とともにLink metadataの検証も行う
+        # 2024.10.10 nosho 検証メッセージ追加
+        print(msg, "のmaterials検証中")
         chain_link_dict = step_verify.verify_step_materials(
             # step_data,
             materials_rule_list,
@@ -143,6 +162,8 @@ class Functionary():
             layout,
             self._link_dir_path
         )
+        # 2024.10.10 nosho 検証メッセージ追加
+        print(msg, "のmaterials検証OK")
 
         # stepのrun command実行
         # 6.27 nosho 関数処理の変更に伴う追記
@@ -180,6 +201,8 @@ class Functionary():
             key = interface.import_privatekey_from_file(
                 self._func_privkey_path)
 
+            # 2024.10.10 nosho 検証メッセージ追加
+            print(msg, "のコマンド実行とLink metadataを生成中")
             runlib.in_toto_run(
                 name=self._step_name,
                 material_list=materials_item_list,
@@ -189,6 +212,9 @@ class Functionary():
                 use_dsse=True,  # 9/30追記
                 metadata_directory=self._link_dir_path
             )
+            # 2024.10.10 nosho 検証メッセージ追加
+            print(msg, "のコマンド実行とLink metadataの生成OK")
+
             """7.26 in-toto-recordからin-toto-runへ
             runlib.in_toto_record_stop(
             step_name=self._step_name,
@@ -221,6 +247,9 @@ class Functionary():
             # 7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
             # データ取得とともにLink metadataの検証も行う
             # 7.30 アーティファクトルール検証を最後に実施
+            # 2024.10.10 nosho 検証メッセージ追加
+            print(msg, "のproducts検証中")
+
             verifylib.verify_item_rules(
                 step_data.name,
                 "materials",
@@ -234,8 +263,12 @@ class Functionary():
                 step_data.expected_products,
                 chain_link_dict
             )
+            # 2024.10.10 nosho 検証メッセージ追加
+            print(msg, "のproducts検証OK")
+            print(msg, "Step 完了")
 
-        # print("Step検証完了")
+        else:
+            print("Inspection 完了")
         """
         step_verify.verify_step_products(
             step_data,

@@ -1,0 +1,1005 @@
+2024.10.24 nosho テスト表 No.182~184, 27~30,83
+                 実行ファイル：test_no.py
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout182.py",
+        #                   "ch_script": "test_no182.sh"}, NOLMAL_END),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout183.py",
+        #                         "ch_script": "test_no183.sh"}, NOLMAL_END),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout184.py",
+        #                         "ch_script": "test_no184.sh"}, NOLMAL_END),
+
+        # (LAYOUT, "code", {"ch_script": "test_no27.sh"}, ERROR_BH),
+        # (LAYOUT, "code_build", {"ch_script": "test_no27.sh"}, ERROR_BH),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no29.sh"}, ERROR_BH),
+        # (LAYOUT, "pack", {"ch_script": "test_no30.sh"}, ERROR_BH),
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout83.py"}, ERROR_LE),
+
+============================= test session starts ==============================
+platform linux -- Python 3.8.10, pytest-8.3.3, pluggy-1.5.0 -- /home/vagrant/in-toto-demo/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.8.10', 'Platform': 'Linux-5.4.0-162-generic-x86_64-with-glibc2.29', 'Packages': {'pytest': '8.3.3', 'pluggy': '1.5.0'}, 'Plugins': {'html': '4.1.1', 'metadata': '3.1.1'}}
+rootdir: /home/vagrant/demo2
+plugins: html-4.1.1, metadata-3.1.1
+collecting ... collected 8 items
+
+test/test_no.py::test_run_demo10[create_layout10.py-code-extra_kwargs0-\u691c\u8a3c\u5b8c\u4e86] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+Replacement complete. Check update.c for changes.
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout182.py ch_script:  test_no182.sh timing code
+codeのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout182.py
+test_no182.sh
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された devil_code のLink metadata検証中
+devil_code Link metadata取得中
+devil_code Link metadata取得OK
+devil_code Link metadataの署名検証中
+devil_code Link metadataの署名検証OK
+devil_code Link metadataの検証OK
+artifacts src/update.c が devil_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+artifacts src/update.c が code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/version/version.o が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step Step 完了
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+artifacts bin/update.out が build のLink metadataのproductsとMATCHしているか検証中
+bin/update.out のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/hello/libhello.so が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/hello/libhello.so のMATCH検証OK
+step_verify.materials検証OK
+package Step のmaterials検証OK
+package Step のコマンド実行とLink metadataを生成中
+package Step のコマンド実行とLink metadataの生成OK
+package Step のproducts検証中
+verified_match_rule {'bin/update.out'}
+verified_match_rule {'oss_lib/hello/libhello.so'}
+verified_disallow_rule
+require_rule.artifacts_queue:  {'update.tar.gz'}
+verified_require_rule
+package Step のproducts検証OK
+package Step Step 完了
+final products作成
+final_products作成完了
+/home/vagrant/demo2
+Final_products検証(Inspection開始)
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+untar Inspection 情報を取得
+untar Inspection のmaterials情報を取得
+untar Inspection のmaterials検証中
+MATCHルールで指定された package のLink metadata検証中
+package Link metadata取得中
+package Link metadata取得OK
+package Link metadataの署名検証中
+package Link metadataの署名検証OK
+package Link metadataのmaterialsがLayout file通りか検証中
+package Link metadataのmaterialsがLayout fileと一致
+package Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+package Link metadataのproductsがLayout file通りか検証中
+package Link metadataのproductsがLayout fileと一致
+package Link metadataの検証OK
+artifacts update.tar.gz が package のLink metadataのproductsとMATCHしているか検証中
+update.tar.gz のMATCH検証OK
+step_verify.materials検証OK
+untar Inspection のmaterials検証OK
+Inspection 完了
+Inspect検証完了
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code_build-extra_kwargs1-\u691c\u8a3c\u5b8c\u4e86] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Replacement complete. Check update.c for changes.
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout183.py ch_script:  test_no183.sh timing code_build
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+artifacts src/update.c が ex_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step Step 完了
+code_buildのif文の中
+test_no183.sh
+Define supply chain layout (Project owner)
+python3 test_create_layout183.py
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された devil_code のLink metadata検証中
+devil_code Link metadata取得中
+devil_code Link metadata取得OK
+devil_code Link metadataの署名検証中
+devil_code Link metadataの署名検証OK
+devil_code Link metadataの検証OK
+artifacts src/update.c が devil_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/version/version.o が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step Step 完了
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+artifacts bin/update.out が build のLink metadataのproductsとMATCHしているか検証中
+bin/update.out のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/hello/libhello.so が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/hello/libhello.so のMATCH検証OK
+step_verify.materials検証OK
+package Step のmaterials検証OK
+package Step のコマンド実行とLink metadataを生成中
+package Step のコマンド実行とLink metadataの生成OK
+package Step のproducts検証中
+verified_match_rule {'bin/update.out'}
+verified_match_rule {'oss_lib/hello/libhello.so'}
+verified_disallow_rule
+require_rule.artifacts_queue:  {'update.tar.gz'}
+verified_require_rule
+package Step のproducts検証OK
+package Step Step 完了
+final products作成
+final_products作成完了
+/home/vagrant/demo2
+Final_products検証(Inspection開始)
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+untar Inspection 情報を取得
+untar Inspection のmaterials情報を取得
+untar Inspection のmaterials検証中
+MATCHルールで指定された package のLink metadata検証中
+package Link metadata取得中
+package Link metadata取得OK
+package Link metadataの署名検証中
+package Link metadataの署名検証OK
+package Link metadataのmaterialsがLayout file通りか検証中
+package Link metadataのmaterialsがLayout fileと一致
+package Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+package Link metadataのproductsがLayout file通りか検証中
+package Link metadataのproductsがLayout fileと一致
+package Link metadataの検証OK
+artifacts update.tar.gz が package のLink metadataのproductsとMATCHしているか検証中
+update.tar.gz のMATCH検証OK
+step_verify.materials検証OK
+untar Inspection のmaterials検証OK
+Inspection 完了
+Inspect検証完了
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-build_pack-extra_kwargs2-\u691c\u8a3c\u5b8c\u4e86] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+gcc -Wall -c ./src/update.c  -o ./obj/update.o
+./src/update.c: In function ‘main’:
+./src/update.c:11:5: warning: implicit declaration of function ‘printf’ [-Wimplicit-function-declaration]
+   11 |     printf("devildevildevil");
+      |     ^~~~~~
+./src/update.c:11:5: warning: incompatible implicit declaration of built-in function ‘printf’
+./src/update.c:3:1: note: include ‘<stdio.h>’ or provide a declaration of ‘printf’
+    2 | #include "../oss_lib/version/version.h"
+  +++ |+#include <stdio.h>
+    3 | 
+gcc -Wall -o bin/update.out obj/update.o oss_lib/version/version.o -Loss_lib/hello -lhello -Wl,-rpath,./oss_lib/hello
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout184.py ch_script:  test_no184.sh timing build_pack
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+artifacts src/update.c が ex_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+artifacts src/update.c が code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/version/version.o が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step Step 完了
+build_packのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout184.py
+test_no184.sh
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された devil_build のLink metadata検証中
+devil_build Link metadata取得中
+devil_build Link metadata取得OK
+devil_build Link metadataの署名検証中
+devil_build Link metadataの署名検証OK
+devil_build Link metadataの検証OK
+artifacts bin/update.out が devil_build のLink metadataのproductsとMATCHしているか検証中
+bin/update.out のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/hello/libhello.so が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/hello/libhello.so のMATCH検証OK
+step_verify.materials検証OK
+package Step のmaterials検証OK
+package Step のコマンド実行とLink metadataを生成中
+package Step のコマンド実行とLink metadataの生成OK
+package Step のproducts検証中
+verified_match_rule {'bin/update.out'}
+verified_match_rule {'oss_lib/hello/libhello.so'}
+verified_disallow_rule
+require_rule.artifacts_queue:  {'update.tar.gz'}
+verified_require_rule
+package Step のproducts検証OK
+package Step Step 完了
+final products作成
+final_products作成完了
+/home/vagrant/demo2
+Final_products検証(Inspection開始)
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+untar Inspection 情報を取得
+untar Inspection のmaterials情報を取得
+untar Inspection のmaterials検証中
+MATCHルールで指定された package のLink metadata検証中
+package Link metadata取得中
+package Link metadata取得OK
+package Link metadataの署名検証中
+package Link metadataの署名検証OK
+package Link metadataのmaterialsがLayout file通りか検証中
+package Link metadataのmaterialsがLayout fileと一致
+package Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+package Link metadataのproductsがLayout file通りか検証中
+package Link metadataのproductsがLayout fileと一致
+package Link metadataの検証OK
+artifacts update.tar.gz が package のLink metadataのproductsとMATCHしているか検証中
+update.tar.gz のMATCH検証OK
+step_verify.materials検証OK
+untar Inspection のmaterials検証OK
+Inspection 完了
+Inspect検証完了
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code-extra_kwargs3-BadHashError] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  None ch_script:  test_no27.sh timing code
+codeのif文の中
+test_no27.sh
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+artifacts src/update.c が ex_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c とLink metadataに記載された src/update.c のハッシュが一致しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code_build-extra_kwargs4-BadHashError] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  None ch_script:  test_no27.sh timing code_build
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+artifacts src/update.c が ex_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step Step 完了
+code_buildのif文の中
+test_no27.sh
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+artifacts src/update.c が code のLink metadataのproductsとMATCHしているか検証中
+src/update.c とLink metadataに記載された src/update.c のハッシュが一致しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-build_pack-extra_kwargs5-BadHashError] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  None ch_script:  test_no29.sh timing build_pack
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+artifacts src/update.c が ex_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+artifacts src/update.c が code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/version/version.o が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step Step 完了
+build_packのif文の中
+test_no29.sh
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+artifacts bin/update.out が build のLink metadataのproductsとMATCHしているか検証中
+bin/update.out とLink metadataに記載された bin/update.out のハッシュが一致しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-pack-extra_kwargs6-BadHashError] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  None ch_script:  test_no30.sh timing pack
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+artifacts src/update.c が ex_code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+artifacts src/update.c が code のLink metadataのproductsとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/version/version.o が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step Step 完了
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+artifacts bin/update.out が build のLink metadataのproductsとMATCHしているか検証中
+bin/update.out のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+artifacts oss_lib/hello/libhello.so が import のLink metadataのproductsとMATCHしているか検証中
+oss_lib/hello/libhello.so のMATCH検証OK
+step_verify.materials検証OK
+package Step のmaterials検証OK
+package Step のコマンド実行とLink metadataを生成中
+package Step のコマンド実行とLink metadataの生成OK
+package Step のproducts検証中
+verified_match_rule {'bin/update.out'}
+verified_match_rule {'oss_lib/hello/libhello.so'}
+verified_disallow_rule
+require_rule.artifacts_queue:  {'update.tar.gz'}
+verified_require_rule
+package Step のproducts検証OK
+package Step Step 完了
+packのif文の中
+test_no30.sh
+final products作成
+final_products作成完了
+/home/vagrant/demo2
+Final_products検証(Inspection開始)
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+untar Inspection 情報を取得
+untar Inspection のmaterials情報を取得
+untar Inspection のmaterials検証中
+MATCHルールで指定された package のLink metadata検証中
+package Link metadata取得中
+package Link metadata取得OK
+package Link metadataの署名検証中
+package Link metadataの署名検証OK
+package Link metadataのmaterialsがLayout file通りか検証中
+package Link metadataのmaterialsがLayout fileと一致
+package Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+package Link metadataのproductsがLayout file通りか検証中
+package Link metadataのproductsがLayout fileと一致
+package Link metadataの検証OK
+artifacts update.tar.gz が package のLink metadataのproductsとMATCHしているか検証中
+update.tar.gz とLink metadataに記載された update.tar.gz のハッシュが一致しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code-extra_kwargs7-LayoutExpiredError] Create ex_code Link metadata
+Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout83.py ch_script:  None timing code
+codeのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout83.py
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+PASSED
+
+-------- Generated html report: file:///home/vagrant/demo2/report.html ---------
+============================== 8 passed in 15.03s ==============================
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 84, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 60, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 641, in verify_step_materials
+    raise BadHashError(
+securesystemslib.exceptions.BadHashError: Observed hash (dict_keys(['src/update.c'])) != expected hash ('src/update.c')
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 84, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 90, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 641, in verify_step_materials
+    raise BadHashError(
+securesystemslib.exceptions.BadHashError: Observed hash (dict_keys(['src/update.c'])) != expected hash ('src/update.c')
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 84, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 118, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 641, in verify_step_materials
+    raise BadHashError(
+securesystemslib.exceptions.BadHashError: Observed hash (dict_keys(['bin/update.out'])) != expected hash ('bin/update.out')
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 84, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 169, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 641, in verify_step_materials
+    raise BadHashError(
+securesystemslib.exceptions.BadHashError: Observed hash (dict_keys(['update.tar.gz'])) != expected hash ('update.tar.gz')
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 84, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 60, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 94, in execute_step
+    verifylib.verify_layout_expiration(layout)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/verifylib.py", line 286, in verify_layout_expiration
+    raise LayoutExpiredError("Layout expired")
+in_toto.exceptions.LayoutExpiredError: Layout expired

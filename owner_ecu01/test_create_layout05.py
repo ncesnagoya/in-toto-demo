@@ -1,5 +1,7 @@
-# Step間の攻撃 /
-# テスト表No4
+"""
+Step間の攻撃 /
+テスト表No5, 19
+"""
 from securesystemslib import interface
 from securesystemslib.signer import SSlibSigner
 from in_toto.models.layout import Layout
@@ -8,10 +10,7 @@ from in_toto.models.metadata import Envelope
 
 def main():
     # Load Alice's private key to later sign the layout
-    # テストno4 用に署名鍵を未承認の鍵に変更
-    # key_owner = interface.import_rsa_privatekey_from_file("ecu01")
-    key_owner = interface.import_rsa_privatekey_from_file(
-        "../functionary_import/funcZ")
+    key_owner = interface.import_rsa_privatekey_from_file("ecu01")
     signer_owner = SSlibSigner(key_owner)
     # Fetch and load Bob's and Carl's public keys
     # to specify that they are authorized to perform certain step in the layout
@@ -57,13 +56,6 @@ def main():
                 "pubkeys": [key_build["keyid"]],
                 "expected_command": [],
                 "threshold": 1,
-            }, {  # 9.27 devil_code Stepの追記
-                "name": "devil_code",
-                "expected_materials": [],
-                "expected_products": [],
-                "pubkeys": [key_code["keyid"]],
-                "expected_command": [],
-                "threshold": 1,
             }, {
                 "name": "code",
                 "expected_materials": [
@@ -85,7 +77,7 @@ def main():
                 "name": "build",
                 "expected_materials": [
                     ["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                     "FROM", "devil_code"],  # 変更箇所
+                     "FROM", "code"],
                     ["MATCH", "oss_lib/version/version.o",
                      "WITH", "PRODUCTS", "FROM", "import"],
                     # ["MATCH", "makefile", "WITH", "PRODUCTS",
@@ -105,8 +97,8 @@ def main():
             }, {
                 "name": "package",
                 "expected_materials": [
-                    ["MATCH", "bin/update.out", "WITH", "PRODUCTS",
-                     "FROM", "build"],
+                    ["MATCH", "devil/bin/update.out", "WITH", "PRODUCTS",
+                     "FROM", "build"],  # 変更箇所
                     ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS",
                      "FROM", "import"],
                     ["DISALLOW", "*"]

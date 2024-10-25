@@ -1,5 +1,8 @@
-# Step間の攻撃 / No.1有効な署名を持つLayout
-# テスト表No3
+"""
+Step間の攻撃 / No.1有効な署名を持つLayout
+テスト表No9
+"""
+
 from securesystemslib import interface
 from securesystemslib.signer import SSlibSigner
 from in_toto.models.layout import Layout
@@ -18,8 +21,10 @@ def main():
         "../functionary_build/build.pub")
     key_package = interface.import_rsa_publickey_from_file(
         "../functionary_package/package.pub")
-    # key_funcZ = interface.import_rsa_publickey_from_file("../functionary_import/funcZ.pub")
-    key_import = interface.import_rsa_publickey_from_file("../functionary_import/import.pub")
+    # key_funcZ = interface.import_rsa_publickey_from_file(
+    #     "../functionary_import/funcZ.pub")
+    key_import = interface.import_rsa_publickey_from_file(
+        "../functionary_import/import.pub")
 
     layout = Layout.read({
         "_type": "layout",
@@ -52,18 +57,12 @@ def main():
                 "pubkeys": [key_build["keyid"]],
                 "expected_command": [],
                 "threshold": 1,
-            }, {  # 9.27 devil_code Stepの追記
-                "name": "devil_code",
-                "expected_materials": [],
-                "expected_products": [],
-                "pubkeys": [key_code["keyid"]],
-                "expected_command": [],
-                "threshold": 1,
             }, {
                 "name": "code",
                 "expected_materials": [
                     ["MATCH", "src/update.c", "WITH", "PRODUCTS",
                      "FROM", "ex_code"],
+                    # ["DELETE", "src/delete.txt"],
                     ["DISALLOW", "*"]
                     ],
                 "expected_products": [
@@ -79,8 +78,8 @@ def main():
             }, {
                 "name": "build",
                 "expected_materials": [
-                    ["MATCH", "devil/update.c", "WITH", "PRODUCTS",
-                     "FROM", "code"],
+                    ["MATCH", "devil/src/update.c", "WITH", "PRODUCTS",
+                     "FROM", "code"],  # 変更箇所
                     ["MATCH", "oss_lib/version/version.o",
                      "WITH", "PRODUCTS", "FROM", "import"],
                     # ["MATCH", "makefile", "WITH", "PRODUCTS",

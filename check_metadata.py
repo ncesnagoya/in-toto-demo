@@ -14,10 +14,11 @@ from in_toto.models.layout import Layout
 # layout = Metadata.load("owner_ecu01/root.layout")
 # print("layout: ", layout.get_payload())
 
-# 2.ex_code.776a00e2.linkの内容を確認
-ex_code = Metadata.load(
-    "develop_repository/link_metadata/ex_code.776a00e2.link")
-print("ex_code", ex_code.payload)
+
+# # 2.ex_code.776a00e2.linkの内容を確認
+# ex_code = Metadata.load(
+#     "develop_repository/link_metadata/ex_code.776a00e2.link")
+# print("ex_code", ex_code.payload)
 
 # # 3.code.776a00e2.linkの内容を確認
 # code = Metadata.load("develop_repository/link_metadata/code.776a00e2.link")
@@ -26,12 +27,12 @@ print("ex_code", ex_code.payload)
 # 4.build.2f89b927.linkの内容を確認
 # build = Metadata.load("develop_repository/link_metadata/build.2f89b927.link")
 # print("build", build.payload)
-# # # # print(build.signatures)
+# # # print(build.signatures)
 
 # 5.package.d2c05b6e.linkの内容を確認
-# package = Metadata.load(
-#     "develop_repository/link_metadata/package.d2c05b6e.link")
-# print("package", package.payload)
+package = Metadata.load(
+    "develop_repository/link_metadata/package.d2c05b6e.link")
+print("package", package.payload)
 
 # 6.untar.linkの内容を確認
 # untar = Metadata.load("develop_repository/final_product/untar.link")
@@ -43,10 +44,19 @@ print("ex_code", ex_code.payload)
 # print("import", importlink.payload)
 
 # 8.devil_code.776a00e2.linkの内容を確認
-test = Metadata.load(
-    "develop_repository/link_metadata/devil_code.776a00e2.link")
-print("test", test.payload)
+# devil_code = Metadata.load(
+#     "develop_repository/link_metadata/devil_code.776a00e2.link")
+# print("devil_code", devil_code.payload)
 
+# 9.devil_build.2f89b927.linkの内容を確認
+# devil_build = Metadata.load(
+#     "develop_repository/link_metadata/devil_build.2f89b927.link")
+# print("devil_build", devil_build.payload)
+
+# 10. devil_package.d2c05b6e.linkの内容を確認
+devil_package = Metadata.load(
+    "develop_repository/link_metadata/devil_package.d2c05b6e.link")
+print("devil_package", devil_package.payload)
 
 # layout = Layout()
 # layout.set_relative_expiration(days=10)

@@ -1,0 +1,628 @@
+2024.10.11 nosho テスト表 No.1,3~5, 7,9,11 
+                 実行ファイル：test_no.py 
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout01.py",
+        #                   "ch_script": ""}, ERROR_FNF),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout03.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout04.py",
+        #                         "ch_script": ""}, ERROR_SV),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout05.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout07.py",
+        #                   "ch_script": "test_no07.sh"}, ERROR_FNF),
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout09.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout11.py",
+        #                         "ch_script": ""}, ERROR_FNF),
+
+============================= test session starts ==============================
+platform linux -- Python 3.8.10, pytest-8.3.3, pluggy-1.5.0 -- /home/vagrant/in-toto-demo/bin/python3
+cachedir: .pytest_cache
+metadata: {'Python': '3.8.10', 'Platform': 'Linux-5.4.0-162-generic-x86_64-with-glibc2.29', 'Packages': {'pytest': '8.3.3', 'pluggy': '1.5.0'}, 'Plugins': {'html': '4.1.1', 'metadata': '3.1.1'}}
+rootdir: /home/vagrant/demo2
+plugins: html-4.1.1, metadata-3.1.1
+collecting ... collected 7 items
+
+test/test_no.py::test_run_demo10[create_layout10.py-code-extra_kwargs0-FileNotFoundError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout01.py ch_script:   timing code
+codeのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout01.py
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの devil/src/update.c が ex_code のLink metadataとMATCHしているか検証中
+Not in products: devil/src/update.c
+Layout fileで指定された devil/src/update.c が ex_code のLink metadataに存在しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code_build-extra_kwargs1-FileNotFoundError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout03.py ch_script:   timing code_build
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step 完了
+code_buildのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout03.py
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+Layout fileの devil/src/update.c が code のLink metadataとMATCHしているか検証中
+Not in products: devil/src/update.c
+Layout fileで指定された devil/src/update.c が code のLink metadataに存在しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code_build-extra_kwargs2-SignatureVerificationError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout04.py ch_script:   timing code_build
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step 完了
+code_buildのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout04.py
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-build_pack-extra_kwargs3-FileNotFoundError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout05.py ch_script:   timing build_pack
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+Layout fileの src/update.c が code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+Layout fileの oss_lib/version/version.o が import のLink metadataとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step 完了
+build_packのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout05.py
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+Layout fileの devil/bin/update.out が build のLink metadataとMATCHしているか検証中
+Not in products: devil/bin/update.out
+Layout fileで指定された devil/bin/update.out が build のLink metadataに存在しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code-extra_kwargs4-FileNotFoundError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+cp: 'updatec.bak' を stat できません: そのようなファイルやディレクトリはありません
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout07.py ch_script:  test_no07.sh timing code
+codeのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout07.py
+test_no07.sh
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの devil/src/update.c が ex_code のLink metadataとMATCHしているか検証中
+Not in products: devil/src/update.c
+Layout fileで指定された devil/src/update.c が ex_code のLink metadataに存在しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-code_build-extra_kwargs5-FileNotFoundError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout09.py ch_script:   timing code_build
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step 完了
+code_buildのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout09.py
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+Layout fileの devil/src/update.c が code のLink metadataとMATCHしているか検証中
+Not in products: devil/src/update.c
+Layout fileで指定された devil/src/update.c が code のLink metadataに存在しません
+PASSED
+test/test_no.py::test_run_demo10[create_layout10.py-build_pack-extra_kwargs6-FileNotFoundError] Replacement complete. Check update.c for changes.
+Running 'ex_code'...
+Recording products 'src/update.c'...
+Creating link metadata...
+Generating link metadata using DSSE...
+Signing link metadata using passed key...
+Storing link metadata to 'link_metadata/ex_code.776a00e2.link'...
+bash src/resetscript.sh
+prepare link code
+in-toto-run --verbose --use-dsse --step-name ex_code --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata/ --no-command
+Created demo in-toto layout as "root.layout".
+Created demo in-toto layout as "root.layout".
+前処理
+create_layout10.py
+Define supply chain layout (Project owner)
+python3 create_layout10.py
+ch_layout:  test_create_layout11.py ch_script:   timing build_pack
+code Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+code Step 情報を取得
+code Step のmaterials情報を取得
+code Step のmaterials検証中
+MATCHルールで指定された ex_code のLink metadata検証中
+ex_code Link metadata取得中
+ex_code Link metadata取得OK
+ex_code Link metadataの署名検証中
+ex_code Link metadataの署名検証OK
+ex_code Link metadataの検証OK
+Layout fileの src/update.c が ex_code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+step_verify.materials検証OK
+code Step のmaterials検証OK
+code Step のコマンド実行とLink metadataを生成中
+code Step のコマンド実行とLink metadataの生成OK
+code Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_disallow_rule
+verified_modify_rule {'src/update.c'}
+verified_disallow_rule
+code Step のproducts検証OK
+code Step 完了
+build Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+build Step 情報を取得
+build Step のmaterials情報を取得
+build Step のmaterials検証中
+MATCHルールで指定された code のLink metadata検証中
+code Link metadata取得中
+code Link metadata取得OK
+code Link metadataの署名検証中
+code Link metadataの署名検証OK
+code Link metadataのmaterialsがLayout file通りか検証中
+code Link metadataのmaterialsがLayout fileと一致
+code Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+code Link metadataのproductsがLayout file通りか検証中
+code Link metadataのproductsがLayout fileと一致
+code Link metadataの検証OK
+Layout fileの src/update.c が code のLink metadataとMATCHしているか検証中
+src/update.c のMATCH検証OK
+MATCHルールで指定された import のLink metadata検証中
+import Link metadata取得中
+import Link metadata取得OK
+import Link metadataの署名検証中
+import Link metadataの署名検証OK
+import Link metadataの検証OK
+Layout fileの oss_lib/version/version.o が import のLink metadataとMATCHしているか検証中
+oss_lib/version/version.o のMATCH検証OK
+step_verify.materials検証OK
+build Step のmaterials検証OK
+build Step のコマンド実行とLink metadataを生成中
+build Step のコマンド実行とLink metadataの生成OK
+build Step のproducts検証中
+verified_match_rule {'src/update.c'}
+verified_match_rule {'oss_lib/version/version.o'}
+verified_allow_rule ['makefile']
+verified_disallow_rule
+verified_create_rule {'bin/update.out'}
+verified_disallow_rule
+build Step のproducts検証OK
+build Step 完了
+build_packのif文の中
+Define supply chain layout (Project owner)
+python3 test_create_layout11.py
+package Step開始
+Layout fileを取得
+Layout fileの署名検証中
+Layout fileの署名検証OK
+Layout fileの有効期限検証中
+Layout fileの有効期限検証OK
+package Step 情報を取得
+package Step のmaterials情報を取得
+package Step のmaterials検証中
+MATCHルールで指定された build のLink metadata検証中
+build Link metadata取得中
+build Link metadata取得OK
+build Link metadataの署名検証中
+build Link metadataの署名検証OK
+build Link metadataのmaterialsがLayout file通りか検証中
+build Link metadataのmaterialsがLayout fileと一致
+build Link metadataのcommandがLayout file通りか検証中
+commandの一致
+command検証OK
+build Link metadataのproductsがLayout file通りか検証中
+build Link metadataのproductsがLayout fileと一致
+build Link metadataの検証OK
+Layout fileの devil/bin/update.out が build のLink metadataとMATCHしているか検証中
+Not in products: devil/bin/update.out
+Layout fileで指定された devil/bin/update.out が build のLink metadataに存在しません
+PASSED
+
+------ Generated html report: file:///home/vagrant/demo2/test/report.html ------
+============================== 7 passed in 9.47s ===============================
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 60, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 617, in verify_step_materials
+    raise FileNotFoundError(
+FileNotFoundError
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 90, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 617, in verify_step_materials
+    raise FileNotFoundError(
+FileNotFoundError
+Traceback (most recent call last):
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/models/metadata.py", line 169, in verify_signature
+    super().verify(keys=[key], threshold=1)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/securesystemslib/dsse.py", line 164, in verify
+    raise exceptions.VerificationError(
+securesystemslib.exceptions.VerificationError: Accepted signatures do not match threshold, Found: 0, Expected 1
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 90, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 89, in execute_step
+    verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/verifylib.py", line 411, in verify_metadata_signatures
+    metadata.verify_signature(verify_key)
+  File "/home/vagrant/in-toto-demo/lib/python3.8/site-packages/in_toto/models/metadata.py", line 171, in verify_signature
+    raise SignatureVerificationError from exc
+in_toto.exceptions.SignatureVerificationError
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 118, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 617, in verify_step_materials
+    raise FileNotFoundError(
+FileNotFoundError
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 60, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 617, in verify_step_materials
+    raise FileNotFoundError(
+FileNotFoundError
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 90, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 617, in verify_step_materials
+    raise FileNotFoundError(
+FileNotFoundError
+Traceback (most recent call last):
+  File "/home/vagrant/demo2/test/test_no.py", line 110, in test_run_demo10
+    result = run_demo10.supply_chain(layout, timing, **kwargs)
+  File "/home/vagrant/demo2/run_demo10.py", line 118, in supply_chain
+    step.execute_step()
+  File "/home/vagrant/demo2/functionary.py", line 157, in execute_step
+    chain_link_dict = step_verify.verify_step_materials(
+  File "/home/vagrant/demo2/step_verify.py", line 617, in verify_step_materials
+    raise FileNotFoundError(
+FileNotFoundError

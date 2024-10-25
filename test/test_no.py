@@ -2,7 +2,7 @@
 9.5 結合テスト
 （参考: 驚異の紐づけ_結合テスト0801.xlsx/テスト表(in-toto)）
 テスト表No.1,
-test_create_layout01.py
+test_create_layout182.py
 
 環境変数セット
 export PYTHONPATH="/home/vagrant/demo2/run_demo10.py:$PYTHONPATH"
@@ -25,7 +25,7 @@ from in_toto.exceptions import (
     LayoutExpiredError
 )
 from securesystemslib.exceptions import BadHashError
-from step_verify import ExecutingDiffCommandError
+from step_verify import ExecutingDiffCommandError, FileMismathError
 
 
 NOLMAL_END = "検証完了"  # sys.exit() return status
@@ -35,9 +35,8 @@ ERROR_EDC = "ExecutingDiffCommandError"
 ERROR_FNF = "FileNotFoundError"  # return print文
 ERROR_RV = "RuleVerificationError"
 ERROR_LE = "LayoutExpiredError"  # return error(in)
-ERROR_MIS = "Layout fileと一致しない"
-
-# test of run_demo10.py
+ERROR_MIS = "FileMismathError"
+# test of run_demo10.py, normal Layout file
 LAYOUT = "create_layout10.py"
 
 
@@ -55,22 +54,17 @@ def reset():
     }
 
 
-# # .shファイルを
-# def setup():
-#     print()
-#     pass
-
 # timing: code, code_build, build_pack, packの4種どれか
 @pytest.mark.parametrize(
-        "layout, timing, extra_kwargs, expected",
-        [
-            (LAYOUT, "code", {"ch_layout": "test_create_layout01.py",
-                              "ch_script": "test_no01.sh"}, NOLMAL_END),
-            (LAYOUT, "code_build", {"ch_layout": "test_create_layout03.py",
-                                    "ch_script": "test_no03.sh"}, NOLMAL_END),
-            (LAYOUT, "code_build", {"ch_layout": "test_create_layout04.py",
-                                    "ch_script": ""}, ERROR_SV),
-        ]
+    "layout, timing, extra_kwargs, expected",
+    [   # 入力パラメータはtest_no_param.txt参照
+
+        # (LAYOUT, "code", {"ch_script": "test_no31.sh"}, ERROR_BH),
+        # (LAYOUT, "code_build", {"ch_script": "test_no35.sh"}, ERROR_BH),
+        (LAYOUT, "code_build", {"ch_script": "test_no36.sh"}, ERROR_SV),
+        # (LAYOUT, "build_pack", {"ch_script": "test_no71.sh"}, ERROR_BH),
+
+    ]
 )
 def test_run_demo10(reset, layout, timing, extra_kwargs, expected):
     """
@@ -83,37 +77,43 @@ def test_run_demo10(reset, layout, timing, extra_kwargs, expected):
         assert expected in result
 
     except SignatureVerificationError as e:
-        erroname = {type(e).__name__}
+        errname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expected in erroname
+        assert expected in errname
 
     except BadHashError as e:
-        erroname = {type(e).__name__}
+        errname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expected in erroname
+        assert expected in errname
 
     except ExecutingDiffCommandError as e:
-        erroname = {type(e).__name__}
+        errname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expected in erroname
+        assert expected in errname
 
     except FileNotFoundError as e:
-        erroname = {type(e).__name__}
+        errname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expected in erroname
+        assert expected in errname
 
     except RuleVerificationError as e:
-        erroname = {type(e).__name__}
+        errname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expected in erroname
+        assert expected in errname
 
     except LayoutExpiredError as e:
-        erroname = {type(e).__name__}
+        errname = {type(e).__name__}
         # print(erroname)
         traceback.print_exc()
-        assert expected in erroname
+        assert expected in errname
+
+    except FileMismathError as e:
+        errname = {type(e).__name__}
+        # print(erroname)
+        traceback.print_exc()
+        assert expected in errname

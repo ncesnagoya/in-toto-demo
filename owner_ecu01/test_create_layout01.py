@@ -1,14 +1,7 @@
 """
-Step間の攻撃 / No.1有効な署名を持つLayout
-テスト表No1
-1. ファイルリセット
-    run_demo10.py -c
-    develop_repository/devil/src/resetscript.shを実行
-2. run_demo10.py > test/test_no1.txt
-3. 1回目の待ちでlayout fileを書き換え、その後はEnter押す
-    test_create_layout01.py
+Step間の攻撃 /
+テスト表No1, 15
 """
-
 from securesystemslib import interface
 from securesystemslib.signer import SSlibSigner
 from in_toto.models.layout import Layout
@@ -63,21 +56,11 @@ def main():
                 "pubkeys": [key_build["keyid"]],
                 "expected_command": [],
                 "threshold": 1,
-            }, {  # 9.27 devil_code Stepの追記
-                "name": "devil_code",
-                "expected_materials": [],
-                "expected_products": [],
-                "pubkeys": [key_code["keyid"]],
-                "expected_command": [],
-                "threshold": 1,
             }, {
                 "name": "code",
                 "expected_materials": [
-                    # ["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                    #  "FROM", "ex_code"],
-                    ["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                     "FROM", "devil_code"],
-                    # ["DELETE", "src/delete.txt"],
+                    ["MATCH", "devil/src/update.c", "WITH", "PRODUCTS",
+                     "FROM", "ex_code"],  # 変更箇所
                     ["DISALLOW", "*"]
                     ],
                 "expected_products": [

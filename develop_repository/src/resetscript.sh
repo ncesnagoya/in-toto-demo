@@ -24,9 +24,10 @@ cp src/update.c.bak src/update.c
 cd devil
 cp src/update.c.bak src/update.c
 
-# ex_codeのLink metadataを作成 (productsのハッシュをsrc/update.cに) 
+# ex_codeのLink metadataを作成 (productsのハッシュをsrc/update.cに)
+# 2024.11.06 in-totov3.0.0に合わせてin-toto-runの引数--signing-key変更
 cd ..
-in-toto-run --step-name ex_code --use-dsse --key ../functionary_code/code --products src/update.c --metadata-directory link_metadata --no-command
+in-toto-run --step-name ex_code --use-dsse --signing-key ../functionary_code/code --products src/update.c --metadata-directory link_metadata --no-command
 echo "Create ex_code Link metadata"
 
 echo "Replacement complete. Check update.c for changes."

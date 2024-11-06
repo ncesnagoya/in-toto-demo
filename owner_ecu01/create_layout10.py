@@ -7,27 +7,41 @@ Layout fileのStep(正常系のテスト用)
 4. package
 
 """
-from securesystemslib import interface
-from securesystemslib.signer import SSlibSigner
+# 2024.11.06 in-totov3.0.0に合わせて変更
+# from securesystemslib import interface
+# from securesystemslib.signer import SSlibSigner
+from cryptography.hazmat.primitives.serialization import load_pem_private_key
+from securesystemslib.signer import CryptoSigner
 from in_toto.models.layout import Layout
 from in_toto.models.metadata import Envelope
+# https://github.com/in-toto/in-toto/issues/663
+from in_toto.models._signer import load_public_key_from_file
 
 
 def main():
     # Load Alice's private key to later sign the layout
-    key_owner = interface.import_rsa_privatekey_from_file("ecu01")
-    signer_owner = SSlibSigner(key_owner)
+    # 2024.11.06 in-totov3.0.0に合わせて変更
+    with open("ecu01", "rb") as f:
+        key_owner = load_pem_private_key(f.read(), None)
+    # key_owner = interface.import_rsa_privatekey_from_file("ecu01")
+    signer_owner = CryptoSigner(key_owner)
+
     # Fetch and load Bob's and Carl's public keys
     # to specify that they are authorized to perform certain step in the layout
-    key_code = interface.import_rsa_publickey_from_file(
+    # 2024.11.06 in-totov3.0.0に合わせて変更
+    # key_code = interface.import_rsa_publickey_from_file(
+    key_code = load_public_key_from_file(
         "../functionary_code/code.pub")
-    key_build = interface.import_rsa_publickey_from_file(
+    # key_build = interface.import_rsa_publickey_from_file(
+    key_build = load_public_key_from_file(
         "../functionary_build/build.pub")
-    key_package = interface.import_rsa_publickey_from_file(
+    # key_package = interface.import_rsa_publickey_from_file(
+    key_package = load_public_key_from_file(
         "../functionary_package/package.pub")
     # key_funcZ = interface.import_rsa_publickey_from_file(
     #     "../functionary_import/funcZ.pub")
-    key_import = interface.import_rsa_publickey_from_file(
+    # key_import = interface.import_rsa_publickey_from_file(
+    key_import = load_public_key_from_file(
         "../functionary_import/import.pub")
 
     layout = Layout.read({

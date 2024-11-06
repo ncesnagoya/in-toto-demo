@@ -9,7 +9,12 @@ Stepを実行するためのクラス
     Client(未：必要であれば作成)
 """
 from in_toto.models.metadata import Metadata
-from securesystemslib import interface
+# 2024.11.06 in-totov3.0.0に合わせて変更
+# from securesystemslib import interface
+from in_toto.models._signer import (
+    load_public_key_from_file,
+    load_crypto_signer_from_pkcs8_file
+    )
 from in_toto import verifylib, runlib
 import step_verify
 import os
@@ -77,12 +82,16 @@ class Functionary():
         # Layout fileの検証(シーケンス図2.2)
         # Layout fileの署名検証に必要な公開鍵を取得
         # 6.21 nosho Layout file検証の関数を使わないように変更
+        # 2024.11.06 in-totov3.0.0に合わせて変更
         layout_key_dict = {}
-        layout_key_dict.update(
-          interface.import_publickeys_from_file(
-            [self._pro_pubkey_path]   # 鍵のfile pathはlist型
+        # layout_key_dict.update(
+        signer = load_public_key_from_file(
+            # [self._pro_pubkey_path]   # 鍵のfile pathはlist型 →str型
+            self._pro_pubkey_path
           )
-        )
+        # )
+        layout_key_dict[signer["keyid"]] = signer
+
         # Layout fileの検証(署名, 有効期限)
         # 2024.10.10 nosho 検証メッセージ追加
         print("Layout fileの署名検証中")
@@ -198,8 +207,11 @@ class Functionary():
                 step_data, "products")
             products_item_list = step_verify.get_item_list(products_rule_list)
 
-            key = interface.import_privatekey_from_file(
-                self._func_privkey_path)
+            # 2024.11.06 in-totov3.0.0に合わせて変更
+            password = None
+            # signer = interface.import_privatekey_from_file(
+            signer = load_crypto_signer_from_pkcs8_file(
+                self._func_privkey_path, password)
 
             # 2024.10.10 nosho 検証メッセージ追加
             print(msg, "のコマンド実行とLink metadataを生成中")
@@ -208,7 +220,7 @@ class Functionary():
                 material_list=materials_item_list,
                 product_list=products_item_list,
                 link_cmd_args=step_data.expected_command,
-                signing_key=key,
+                signer=signer,
                 use_dsse=True,  # 9/30追記
                 metadata_directory=self._link_dir_path
             )

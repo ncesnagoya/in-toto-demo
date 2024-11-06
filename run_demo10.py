@@ -149,8 +149,8 @@ def supply_chain(layout_path, timing=None, **kwargs):
     #          "final_product/build.2f89b927.link")  # test no.160用
     copyfile("develop_repository/layout_file/root.layout",
              "final_product/root.layout")
-    copyfile("develop_repository/link_metadata/package.d2c05b6e.link",
-             "final_product/package.d2c05b6e.link")
+    copyfile("develop_repository/link_metadata/package.e5619639.link",
+             "final_product/package.e5619639.link")
     copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
     print("final_products作成完了")
 
@@ -173,7 +173,6 @@ def supply_chain(layout_path, timing=None, **kwargs):
 
     step.execute_step()
 
-    print("Inspect検証完了")
     return "検証完了"
 
 
@@ -245,9 +244,9 @@ def main():
         os.chdir("..")
         files_to_delete = [
             "owner_ecu01/root.layout",
-            "develop_repository/link_metadata/code.776a00e2.link",
-            "develop_repository/link_metadata/build.2f89b927.link",
-            "develop_repository/link_metadata/package.d2c05b6e.link",
+            "develop_repository/link_metadata/code.210dcc50.link",
+            "develop_repository/link_metadata/build.be06db20.link",
+            "develop_repository/link_metadata/package.e5619639.link",
             "develop_repository/layout_file/root.layout",
             "develop_repository/update.tar.gz",
             "develop_repository/final_product/ecu01.pub",
@@ -257,12 +256,11 @@ def main():
             "develop_repository/final_product/bin",
             "develop_repository/final_product/oss_lib",
             "develop_repository/final_product/untar.link",
-            "develop_repository/link_metadata/code.776a00e2.link",
             "develop_repository/bin/update.out",
             "develop_repository/obj/update.o",
             "final_product/ecu01.pub",
             "final_product/owner.pub",
-            "final_product/package.d2c05b6e.link",
+            "final_product/package.e5619639.link",
             "final_product/root.layout",
             "final_product/update.tar.gz",
             "final_product/bin",
@@ -284,16 +282,29 @@ def main():
         # prompt_key("prepare link code")
         print("prepare link code")
         os.chdir("develop_repository")
+        # 2024.11.06 in-totov3.0.0に合わせて変更
         precode_cmd = (
                         "in-toto-run"
-                        " --verbose"
-                        " --use-dsse"
+                        # " --verbose"
                         " --step-name ex_code"
-                        " --key ../functionary_code/code"
+                        " --use-dsse"
+                        " --signing-key ../functionary_code/code"
                         " --products src/update.c"
                         " --metadata-directory link_metadata/"
                         " --no-command"
                         )
+        print(precode_cmd)
+        subprocess.call(shlex.split(precode_cmd))
+        precode_cmd = (
+                        "in-toto-run"
+                        " --step-name import"
+                        " --use-dsse"
+                        " --signing-key ../functionary_import/import"
+                        " --materials oss_lib/hello/libhello.so oss_lib/version/version.o"
+                        " --products oss_lib/hello/libhello.so oss_lib/version/version.o"
+                        " --metadata-directory link_metadata/"
+                        " --no-command"
+        )
         print(precode_cmd)
         subprocess.call(shlex.split(precode_cmd))
 

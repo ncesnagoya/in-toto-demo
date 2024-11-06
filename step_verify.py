@@ -5,9 +5,11 @@
 """
 
 from in_toto.models.metadata import Metadata
-from securesystemslib import interface
+# from securesystemslib import interface
 from in_toto import verifylib
-from securesystemslib.exceptions import FormatError, Error, BadHashError
+# 2024.11.06 in-totov3.0.0に合わせて変更
+from securesystemslib.exceptions import FormatError, Error
+# from securesystemslib.exceptions import FormatError, Error, BadHashError
 
 import sys
 import os
@@ -25,37 +27,37 @@ from in_toto.exceptions import (
 LOG = logging.getLogger(__name__)
 
 
-def verify_layout(stepname, metadata):
-    """
-    Step検証で利用する汎用的な関数
-    ・Layout file検証
-    ・Layout fileの指定したStepのexpected_materialsを確認できる
+# def verify_layout(stepname, metadata):
+#     """
+#     Step検証で利用する汎用的な関数
+#     ・Layout file検証
+#     ・Layout fileの指定したStepのexpected_materialsを確認できる
 
-    <Arguments>
-        stepname: Stepの検証を実行したいStep名
-        metadata: Layout file(Envelope型)
+#     <Arguments>
+#         stepname: Stepの検証を実行したいStep名
+#         metadata: Layout file(Envelope型)
 
-    return:
-        Layout fileの指定したStepのexpected_materials情報
+#     return:
+#         Layout fileの指定したStepのexpected_materials情報
 
-    <Exceptions>
-        SignatureVerificationError
-        LayoutExpiredError
+#     <Exceptions>
+#         SignatureVerificationError
+#         LayoutExpiredError
 
-    """
-    # Layout fileの署名検証に必要な公開鍵を取得
-    layout_key_dict = {}
-    layout_key_dict.update(
-        interface.import_publickeys_from_file(
-            ["../owner_ecu01/ecu01.pub"]             # 鍵のfile pathはlist型
-        )
-    )
+#     """
+#     # Layout fileの署名検証に必要な公開鍵を取得
+#     layout_key_dict = {}
+#     layout_key_dict.update(
+#         interface.import_publickeys_from_file(
+#             ["../owner_ecu01/ecu01.pub"]             # 鍵のfile pathはlist型
+#         )
+#     )
 
-    # Layout fileの検証(署名, 有効期限)
-    verifylib.verify_metadata_signatures(metadata, layout_key_dict)
-    layout = metadata.get_payload()
-    # print("layout.steps: ", type(layout.steps), layout.steps)
-    verifylib.verify_layout_expiration(layout)
+#     # Layout fileの検証(署名, 有効期限)
+#     verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+#     layout = metadata.get_payload()
+#     # print("layout.steps: ", type(layout.steps), layout.steps)
+#     verifylib.verify_layout_expiration(layout)
 
 
 # 7.4 メソッド追加
@@ -891,3 +893,7 @@ class ExecutingDiffCommandError(Error):
 
 class FileMismathError(Error):
     """Error when there is a mismatch between Layout file and Link metadata"""
+
+
+class BadHashError(Error):
+    """"""

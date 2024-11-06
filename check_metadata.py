@@ -29,19 +29,19 @@ from in_toto.models.layout import Layout
 # print("build", build.payload)
 # # # print(build.signatures)
 
-# 5.package.d2c05b6e.linkの内容を確認
-package = Metadata.load(
-    "develop_repository/link_metadata/package.d2c05b6e.link")
-print("package", package.payload)
+# # 5.package.d2c05b6e.linkの内容を確認
+# package = Metadata.load(
+#     "develop_repository/link_metadata/package.d2c05b6e.link")
+# print("package", package.payload)
 
 # 6.untar.linkの内容を確認
 # untar = Metadata.load("develop_repository/final_product/untar.link")
 # print(untar)
 
 # 7.import.c4249e1f.linkの内容を確認
-# importlink = Metadata.load(
-# "develop_repository/link_metadata/import.c4249e1f.link")
-# print("import", importlink.payload)
+importlink = Metadata.load(
+  "develop_repository/link_metadata/import.c4249e1f.link")
+print("import", importlink.payload)
 
 # 8.devil_code.776a00e2.linkの内容を確認
 # devil_code = Metadata.load(

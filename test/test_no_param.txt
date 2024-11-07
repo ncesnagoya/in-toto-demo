@@ -40,9 +40,9 @@ test_no.pyの@pytest.mark.parametrizeに与えるパラメータ一覧
         #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
 
         # (LAYOUT, "code", {"ch_layout": "test_create_layout83.py"},
-        # ERROR_FNF),
+        # ERROR_FNF),　★？
         # (LAYOUT, "code", {"ch_layout": "test_create_layout83.py"},
-        # ERROR_FNF),
+        # ERROR_FNF),　★？
 
         # (LAYOUT, "code_build", {"ch_layout": "test_create_layout188.py"},
         #  NOLMAL_END),
@@ -74,6 +74,7 @@ test_no.pyの@pytest.mark.parametrizeに与えるパラメータ一覧
 
         # (LAYOUT, "code", {"ch_script": "test_no31.sh"}, ERROR_BH),
         # (LAYOUT, "code_build", {"ch_script": "test_no35.sh"}, ERROR_BH),
+        # (LAYOUT, "code_build", {"ch_script": "test_no36.sh"}, ERROR_SV),
         # (LAYOUT, "build_pack", {"ch_script": "test_no71.sh"}, ERROR_BH),
 
         # (LAYOUT, "code", {"ch_layout": "test_create_layout01.py",
@@ -112,6 +113,13 @@ test_no.pyの@pytest.mark.parametrizeに与えるパラメータ一覧
         #  NOLMAL_END),
         # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout149.py"},
         #  NOLMAL_END),
+
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout109.py",
+        #                         "ch_script": "test_no117.sh"}, ERROR_MIS),
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout13.py"},
+        #  ERROR_FNF), # 単独実行：run_demo10.pyの書き換えが必要
+
+        
 
     ]
 )

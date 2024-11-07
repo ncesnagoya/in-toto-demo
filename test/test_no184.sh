@@ -13,7 +13,7 @@ cd /home/vagrant/demo2/develop_repository/devil
 make
 
 # devil_buildのLink metadataを作成
-in-toto-run --step-name devil_build --use-dsse --key ../../functionary_build/build --products bin/update.out --metadata-directory ../link_metadata --no-command
+in-toto-run --step-name devil_build --use-dsse --signing-key ../../functionary_build/build --products bin/update.out --metadata-directory ../link_metadata --no-command
 
 # develop_repository dirに移動
 cd ..

@@ -6,6 +6,8 @@ test_create_layout182.py
 
 環境変数セット
 export PYTHONPATH="/home/vagrant/demo2/run_demo10.py:$PYTHONPATH"
+実行コマンド
+pytest -vs test/test_no.py --html=test/report.html
 """
 
 import os
@@ -24,9 +26,13 @@ from in_toto.exceptions import (
     RuleVerificationError,
     LayoutExpiredError
 )
-from securesystemslib.exceptions import BadHashError
-from step_verify import ExecutingDiffCommandError, FileMismathError
-
+# 2024.11.06 in-totov3.0.0に合わせて変更
+# from securesystemslib.exceptions import BadHashError
+from step_verify import (
+    ExecutingDiffCommandError,
+    FileMismathError,
+    BadHashError
+)
 
 NOLMAL_END = "検証完了"  # sys.exit() return status
 ERROR_SV = "SignatureVerificationError"  # return error(in)
@@ -58,12 +64,12 @@ def reset():
 @pytest.mark.parametrize(
     "layout, timing, extra_kwargs, expected",
     [   # 入力パラメータはtest_no_param.txt参照
-
-        # (LAYOUT, "code", {"ch_script": "test_no31.sh"}, ERROR_BH),
-        # (LAYOUT, "code_build", {"ch_script": "test_no35.sh"}, ERROR_BH),
-        (LAYOUT, "code_build", {"ch_script": "test_no36.sh"}, ERROR_SV),
-        # (LAYOUT, "build_pack", {"ch_script": "test_no71.sh"}, ERROR_BH),
-
+        # (LAYOUT, "code", {"ch_layout": "test_create_layout156.py"},
+        #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout158.py"},
+        #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout160.py"},
+        #  NOLMAL_END),  # 単独実行：run_demo10.pyの書き換えが必要
     ]
 )
 def test_run_demo10(reset, layout, timing, extra_kwargs, expected):

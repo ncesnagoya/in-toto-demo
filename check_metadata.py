@@ -11,8 +11,8 @@ from in_toto.models.metadata import Metadata, Metablock
 from in_toto.models.layout import Layout
 
 # # 1.Layout fileの内容を確認
-# layout = Metadata.load("owner_ecu01/root.layout")
-# print("layout: ", layout.get_payload())
+layout = Metadata.load("owner_ecu01/root.layout")
+print("layout: ", layout.get_payload())
 
 
 # # 2.ex_code.776a00e2.linkの内容を確認
@@ -24,24 +24,25 @@ from in_toto.models.layout import Layout
 # code = Metadata.load("develop_repository/link_metadata/code.776a00e2.link")
 # print("code", code.payload)
 
-# 4.build.2f89b927.linkの内容を確認
-# build = Metadata.load("develop_repository/link_metadata/build.2f89b927.link")
-# print("build", build.payload)
-# # # print(build.signatures)
+# 4.build.be06db20.linkの内容を確認
+build = Metadata.load("develop_repository/link_metadata/build.be06db20.link")
+print("build", build.payload)
+# # print(build.signatures)
 
 # # 5.package.d2c05b6e.linkの内容を確認
-# package = Metadata.load(
-#     "develop_repository/link_metadata/package.d2c05b6e.link")
-# print("package", package.payload)
+package = Metadata.load(
+    # "develop_repository/link_metadata/package.e5619639.link")
+    "final_product/package.e5619639.link")
+print("package", package.payload)
 
 # 6.untar.linkの内容を確認
 # untar = Metadata.load("develop_repository/final_product/untar.link")
 # print(untar)
 
 # 7.import.c4249e1f.linkの内容を確認
-importlink = Metadata.load(
-  "develop_repository/link_metadata/import.c4249e1f.link")
-print("import", importlink.payload)
+# importlink = Metadata.load(
+#   "develop_repository/link_metadata/import.c4249e1f.link")
+# print("import", importlink.payload)
 
 # 8.devil_code.776a00e2.linkの内容を確認
 # devil_code = Metadata.load(

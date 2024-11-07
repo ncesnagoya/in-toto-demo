@@ -141,16 +141,19 @@ def supply_chain(layout_path, timing=None, **kwargs):
     # ★以下final_product作成とinspect検証
     print("final products作成")
     copyfile("develop_repository/update.tar.gz",
-             "final_product/update.tar.gz")
+             "final_product/update.tar.gz")  # test no160でコメントアウト
+    # os.makedirs("final_product/devil")    # test no.13用
+    # copyfile("develop_repository/update.tar.gz",
+    #          "final_product/devil/update.tar.gz")
     # os.makedirs("final_product/bin")    # test no.160用
     # copyfile("develop_repository/bin/update.out",
     #          "final_product/bin/update.out")    # test no.160用
-    # copyfile("develop_repository/link_metadata/build.2f89b927.link",
-    #          "final_product/build.2f89b927.link")  # test no.160用
+    # copyfile("develop_repository/link_metadata/build.be06db20.link",
+    #          "final_product/build.be06db20.link")  # test no.160用
     copyfile("develop_repository/layout_file/root.layout",
              "final_product/root.layout")
     copyfile("develop_repository/link_metadata/package.e5619639.link",
-             "final_product/package.e5619639.link")
+             "final_product/package.e5619639.link")  # test no160でコメントアウト
     copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
     print("final_products作成完了")
 
@@ -264,7 +267,8 @@ def main():
             "final_product/root.layout",
             "final_product/update.tar.gz",
             "final_product/bin",
-            "final_product/oss_lib"
+            "final_product/oss_lib",
+            "final_product/devil",
             ]
 
         for path in files_to_delete:
@@ -315,8 +319,8 @@ def main():
 
     supply_chain(
         layout_path,
-        # "pack",
-        # ch_layout="test_create_layout113.py",
+        # "code",
+        # ch_layout="test_create_layout142.py",
         # ch_script="test_no131.sh",
         )
 

@@ -22,6 +22,97 @@ import os
 # import subprocess
 # from shutil import copyfile
 from in_toto.models.link import FILENAME_FORMAT
+import in_toto.settings
+from securesystemslib._gpg import functions as gpg_interface
+import in_toto_run_step
+
+
+def execute_step(
+        step_name,  # demo2からのpath
+        layoutfile_path,
+        link_dir_path=".",
+        func_privkey_path=None,
+        owner_pubkey_path=None,
+        # 2024.10.04 nosho inspect検証でも使えるように追記
+        inspect=False,
+        # 2025.01.29 nosho メンバー追加
+        owner_gpg_keyid=None,
+        owner_gpg_use_default=False,
+        owner_gpg_home=None,
+        func_gpg_keyid=None,
+        func_gpg_use_default=False,
+        func_gpg_home=None,
+        base_path=None,
+        compact_json=False,
+        record_environment=False,
+        use_dsse=True,
+        timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
+):
+    """
+    
+    """
+
+    # Layout fileのロード
+    print("Layout fileを取得")
+    metadata = Metadata.load(layoutfile_path)
+
+    # Layout fileの公開鍵をロード
+    print("Layout fileの公開鍵をロード")
+    layout_key_dict = {}
+
+    # 署名検証鍵がない場合はWarning
+    if not (owner_gpg_keyid or owner_pubkey_path):
+        print("Warning⚠ Layout fileの署名検証鍵を指定してください",
+              "(owner_pubkey_path or gpg_keyid)")
+
+    # gpg鍵の場合
+    if owner_gpg_keyid is not None:
+        layout_key_dict.update(
+            gpg_interface.export_pubkeys(
+                owner_gpg_keyid,
+                homedir=owner_gpg_home
+            )
+        )
+    # rsa, ECDSA鍵などの場合
+    if owner_pubkey_path:
+        signer = load_public_key_from_file(
+            owner_pubkey_path
+        )
+        layout_key_dict[signer["keyid"]] = signer
+
+    # Layout fileの検証(署名, 有効期限)
+    print("Layout fileの署名検証中")
+    verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+    print("Layout fileの署名検証OK")
+
+    # Layout fileの有効期限検証
+    print("Layout fileの有効期限検証中")
+    layout = metadata.get_payload()
+    verifylib.verify_layout_expiration(layout)
+    print("Layout fileの有効期限検証OK")
+
+    # stepの検証〜Link metadatasa作成
+    link_metadata = in_toto_run_step.in_toto_run_step(
+        step_name,
+        layout,
+        # record_streams=True,
+        privkey_path=func_privkey_path,
+        gpg_keyid=func_gpg_keyid,
+        gpg_use_default=func_gpg_use_default,
+        gpg_home=func_gpg_home,
+        # exclude_patterns=None,
+        base_path=base_path,
+        compact_json=compact_json,
+        record_environment=record_environment,
+        # normalize_line_endings=False,
+        # lstrip_paths=None,
+        metadata_directory=link_dir_path,
+        use_dsse=use_dsse,
+        timeout=timeout,
+        inspect=inspect,
+    )
+
+    return link_metadata
 
 
 class Functionary():
@@ -32,7 +123,7 @@ class Functionary():
     step_name: 実行するStep名
     layoutfile_path: Layout fileのパス
     link_dir_path: link metadataのファイルパス
-    _func_privkey_path: Link metadataに署名するためのFunctionaryの鍵のファイルパス
+    func_privkey_path: Link metadataに署名するためのFunctionaryの鍵のファイルパス
     pro_pubkey_path: Project ownerの署名検証鍵のファイルパス
 
     <Return>
@@ -42,32 +133,64 @@ class Functionary():
 
     """
     # 6.26 nosho クラス変数定義 基本的には# demo2/develop_repositoryからのpath
-    _step_name = ""  # demo2からのpath
-    _layoutfile_path = "../owner_ecu01/root.layout"
-    _link_dir_path = "link_metadata"
-    _func_privkey_path = ""
-    _pro_pubkey_path = "../owner_ecu01/ecu01.pub"
+    step_name = ""  # demo2からのpath
+    layoutfile_path = "../owner_ecu01/root.layout"
+    link_dir_path = "."
+    func_privkey_path = None
+    owner_pubkey_path = None
     # 10.04 nosho inspect検証でも使えるように追記
-    _inspect = False
+    inspect = False
+
+    owner_gpg_keyid = None
+    owner_gpg_use_default = False
+    owner_gpg_home = None
+    func_gpg_keyid = None
+    func_gpg_use_default = False
+    func_gpg_home = None
+    base_path = None
+    compact_json = False
+    record_environment = False
+    use_dsse = True
+    timeout = in_toto.settings.LINK_CMD_EXEC_TIMEOUT
 
     # 10.04 nohso inspect追記
     def __init__(self, name, priv_key_path, inspect=False):
-        self._step_name = name
-        self._func_privkey_path = priv_key_path
-        self._inspect = inspect
+        self.step_name = name
+        self.func_privkey_path = priv_key_path
+        self.inspect = inspect
 
     # 10.04 nohso inspect追記
     def set_step(self, name, priv_key_path, inspect=False):
-        self._step_name = name
-        self._func_privkey_path = priv_key_path
-        self._inspect = inspect
+        self.step_name = name
+        self.func_privkey_path = priv_key_path
+        self.inspect = inspect
 
     def set_layout(self, layoutfile_path, pro_pubkey_path):
-        self._layoutfile_path = layoutfile_path
-        self._pro_pubkey_path = pro_pubkey_path
+        self.layoutfile_path = layoutfile_path
+        self.owner_pubkey_path = pro_pubkey_path
 
     def set_linkdir(self, link_dir_path):
-        self._link_dir_path = link_dir_path
+        self.link_dir_path = link_dir_path
+
+    def set_owner_key(self, owner_gpg_keyid,
+                      owner_gpg_use_default, owner_gpg_home):
+        self.owner_gpg_keyid = owner_gpg_keyid
+        self.owner_gpg_use_default = owner_gpg_use_default
+        self.owner_gpg_home = owner_gpg_home
+
+    def set_func_key(self, func_gpg_keyid,
+                     func_gpg_use_default, func_gpg_home):
+        self.func_gpg_keyid = func_gpg_keyid
+        self.func_gpg_use_default = func_gpg_use_default
+        self.func_gpg_home = func_gpg_home
+
+    def set_option(self, base_path, compact_json,
+                   record_environment, use_dsse, timeout):
+        self.base_path = base_path
+        self.compact_json = compact_json
+        self.record_environment = record_environment
+        self.use_dsse = use_dsse
+        self.timeout = timeout
 
     def execute_step(self):
         # 2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動
@@ -77,7 +200,7 @@ class Functionary():
         # Layout fileを取得(シーケンス図2.1)
         # 2024.10.10 nosho 検証メッセージ追加
         print("Layout fileを取得")
-        metadata = Metadata.load(self._layoutfile_path)
+        metadata = Metadata.load(self.layoutfile_path)
 
         # Layout fileの検証(シーケンス図2.2)
         # Layout fileの署名検証に必要な公開鍵を取得
@@ -86,8 +209,8 @@ class Functionary():
         layout_key_dict = {}
         # layout_key_dict.update(
         signer = load_public_key_from_file(
-            # [self._pro_pubkey_path]   # 鍵のfile pathはlist型 →str型
-            self._pro_pubkey_path
+            # [self.owner_pubkey_path]   # 鍵のfile pathはlist型 →str型
+            self.owner_pubkey_path
           )
         # )
         layout_key_dict[signer["keyid"]] = signer
@@ -106,19 +229,19 @@ class Functionary():
 
         # 7.4 nosho　Stepの取得(シーケンス図2.3)
         # 10.4 nosho Inspectも取得できるように分岐を追記
-        if not self._inspect:
+        if not self.inspect:
             # 2024.10.10 nosho 検証メッセージ追加
-            msg = self._step_name + " Step"
+            msg = self.step_name + " Step"
             print(msg, "情報を取得")
             name_list = list(step.name for step in layout.steps)
-            index = name_list.index(self._step_name)
+            index = name_list.index(self.step_name)
             step_data = layout.steps[index]
         else:
             # 2024.10.10 nosho 検証メッセージ追加
-            msg = self._step_name + " Inspection"
+            msg = self.step_name + " Inspection"
             print(msg, "情報を取得")
             name_list = list(inspec.name for inspec in layout.inspect)
-            index = name_list.index(self._step_name)
+            index = name_list.index(self.step_name)
             step_data = layout.inspect[index]
 
         # Stepの処理(シーケンス図2.4)
@@ -134,9 +257,9 @@ class Functionary():
         """
         7.26 仮Link metadataは作成しない
         # stepの仮Link metadata作成
-        key = interface.import_privatekey_from_file(self._func_privkey_path)
+        key = interface.import_privatekey_from_file(self.func_privkey_path)
         runlib.in_toto_record_start(
-          step_name=self._step_name,
+          step_name=self.step_name,
           material_list=item_list,
           signing_key=key,
           use_dsse=True,
@@ -169,7 +292,7 @@ class Functionary():
             materials_item_list,
             # unfinished_link,
             layout,
-            self._link_dir_path
+            self.link_dir_path
         )
         # 2024.10.10 nosho 検証メッセージ追加
         print(msg, "のmaterials検証OK")
@@ -178,7 +301,7 @@ class Functionary():
         # 6.27 nosho 関数処理の変更に伴う追記
         # 7.2 nosho 不要
         # command_list = step_verify.get_step_data(
-        #     self._step_name,
+        #     self.step_name,
         #     layout,
         #     "command"
         # )
@@ -202,7 +325,7 @@ class Functionary():
         # 7.9 nosho 追記 Link metadataを作成するためにitem_listを取得
         # 7.30 nosho in_toto_runの引数を準備
         # 2024.10.4 nosho 条件追記 inspect検証の場合にLinkは作成しないため
-        if not self._inspect:
+        if not self.inspect:
             products_rule_list = step_verify.get_rule_list(
                 step_data, "products")
             products_item_list = step_verify.get_item_list(products_rule_list)
@@ -211,28 +334,28 @@ class Functionary():
             password = None
             # signer = interface.import_privatekey_from_file(
             signer = load_crypto_signer_from_pkcs8_file(
-                self._func_privkey_path, password)
+                self.func_privkey_path, password)
 
             # 2024.10.10 nosho 検証メッセージ追加
             print(msg, "のコマンド実行とLink metadataを生成中")
             runlib.in_toto_run(
-                name=self._step_name,
+                name=self.step_name,
                 material_list=materials_item_list,
                 product_list=products_item_list,
                 link_cmd_args=step_data.expected_command,
                 signer=signer,
                 use_dsse=True,  # 9/30追記
-                metadata_directory=self._link_dir_path
+                metadata_directory=self.link_dir_path
             )
             # 2024.10.10 nosho 検証メッセージ追加
             print(msg, "のコマンド実行とLink metadataの生成OK")
 
             """7.26 in-toto-recordからin-toto-runへ
             runlib.in_toto_record_stop(
-            step_name=self._step_name,
+            step_name=self.step_name,
             product_list=products_item_list,
             signing_key=key,
-            metadata_directory=self._link_dir_path,
+            metadata_directory=self.link_dir_path,
             command=step_data.expected_command,
             )
             """
@@ -243,7 +366,7 @@ class Functionary():
                 step_name=step_data.name, keyid=keyid
             )
             # print("filename", filename)
-            finished_path = os.path.join(self._link_dir_path, filename)
+            finished_path = os.path.join(self.link_dir_path, filename)
 
             try:
                 finished_link = Metadata.load(finished_path)
@@ -287,7 +410,7 @@ class Functionary():
             rule_list,
             finished_link,
             layout,
-            self._link_dir_path
+            self.link_dir_path
         )
         """
         # 2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動

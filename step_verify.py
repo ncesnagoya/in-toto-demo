@@ -887,6 +887,118 @@ def verify_command(command, expected_command):
         )
 
 
+def verify_match_rule(
+        rule,
+        artifacts_dict,
+        match_link_dict,
+):
+    """
+    リファクタリング後のmatchルール検証
+    verify_match_ruleをベースに実装
+    Link metadataの辞書（chain_link_dict）を使用しない
+
+    <Arguments>
+      rule: (rule_data)
+        An unpacked "MATCH" rule (see in_toto.rulelib).
+
+      artifacts_dict:
+        MATCHで指定されたファイルのハッシュ(ファイル名とハッシュの辞書)
+            (artifacts_queue:
+                    Not yet consumed artifacts (paths only).)
+
+            (source_artifacts:
+                    All artifacts of the source item (including hashes).)
+
+      match_link_dict: (links)
+        MATCHで指定されたStepに紐づくLink metadataデータ（辞書）
+        A dictionary containing link metadata per step or inspection, e.g.:
+        {
+            <link name> : <Link object>,
+            ...
+        }
+
+    """
+    consumed = set()
+    # 2025.2.10 nosho matchで指定されたファイルのハッシュからファイルのみを取得
+    artifacts = set(artifacts_dict.keys())
+
+    # ▲2025.02.10 nosho matchで指定されたStep情報は引数で渡されるため取得処理は省略
+    # ▲The rule can only consume artifacts if the destination link exists
+    # ▲dest_link = links.get(rule_data["dest_name"])
+    # ▲if not dest_link:
+    if not match_link_dict:
+        return consumed
+
+    # ▲Extract destination artifacts from destination link
+    dest_artifacts = getattr(match_link_dict, rule["dest_type"])
+
+    # ▲Filter part1-Filter artifacts using optional source prefix, and subtract
+    # ▲prefix before filtering with rule pattern (see filter part 2) to prevent
+    # ▲globbing in the prefix.
+    if rule["source_prefix"]:
+        filtered_source_paths = []
+        # Add trailing slash to source prefix if it does not exist
+        normalized_source_prefix = os.path.join(
+            rule["source_prefix"], ""
+        ).replace("\\", "/")
+
+        for artifact_path in artifacts:
+            if artifact_path.startswith(normalized_source_prefix):
+                filtered_source_paths.append(
+                    artifact_path[len(normalized_source_prefix):]
+                )
+    else:
+        filtered_source_paths = artifacts
+
+    # ▲Filter part 2 - glob above filtered artifact paths
+    filtered_source_paths = fnmatch.filter(
+        filtered_source_paths, rule["pattern"]
+    )
+
+    # ▲Iterate over filtered source paths and try to match the corresponding
+    # ▲source artifact hash with the corresponding destination artifact hash
+    for path in filtered_source_paths:
+        # ▲If a source prefix was specified, we subtracted the prefix above
+        # ▲before globbing. We have to re-prepend the prefix in order to
+        # ▲retrieve the corresponding source artifact below.
+        if rule["source_prefix"]:
+            full_source_path = os.path.join(
+                rule["source_prefix"], path
+            ).replace("\\", "/")
+
+        else:
+            full_source_path = path
+
+        if rule["dest_prefix"]:
+            full_dest_path = os.path.join(
+                rule["dest_prefix"], path
+            ).replace("\\", "/")
+
+        else:
+            full_dest_path = path
+
+        # ▲Extract source artifact hash dict
+        # ▲We know the source artifact is available, it is also in the queue
+        source_artifact = artifacts_dict[full_source_path]
+
+        # ▲Don't consume source artifact w/o corresponding dest artifact(path
+        try:
+            dest_artifact = dest_artifacts[full_dest_path]
+        except KeyError:
+            continue
+
+        # ▲Don't consume source artifact w/o corresponding dest artifact(hash
+        if source_artifact != dest_artifact:
+            # 2025.02.10 nosho 今回はハッシュエラーを出力する
+            # continue
+            raise BadHashError
+
+        # ▲Source and destination matched, consume artifact
+        consumed.add(full_source_path)
+
+    return consumed
+
+
 class ExecutingDiffCommandError(Error):
     """Error when executing different commands"""
 

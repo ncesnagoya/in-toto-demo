@@ -560,6 +560,12 @@ def verify_step_materials(
     materials検証を実行する
 
     """
+    # 2025.2.10 nosho Option引数のデータ型チェック
+    if base_path:
+        runlib._check_str(base_path)
+
+    if link_dir_path:
+        runlib._check_str(link_dir_path)
 
     # layout fileからStep/Inspectionの情報を取得する
     msg = step_name + " Step"
@@ -569,14 +575,12 @@ def verify_step_materials(
         # Layout file/Step実行の場合、functionaryの秘密鍵が必須。
         # 一方、Layout file/Inspection実行の場合、Link metadataへの署名は必須ではない
         if not func_privkey_path:
-            exit(
-                "Specify either'--signing-key <path>' or '--gpg [<keyid>]'"
-            )
+            exit("署名鍵を指定してください")
 
         # ★Test★　指定したStepがLayout fileにない場合の挙動確認
         # 2024.10.10 nosho 検証メッセージ追加
         msg = step_name + " Step"
-        print(msg, "情報を取得")
+        # print(msg, "情報を取得")
         name_list = list(step.name for step in layout.steps)
         index = name_list.index(step_name)
         layout_step = layout.steps[index]
@@ -584,22 +588,15 @@ def verify_step_materials(
     else:
         # 2024.10.10 nosho 検証メッセージ追加
         msg = step_name + " Inspection"
-        print(msg, "情報を取得")
+        # print(msg, "情報を取得")
         name_list = list(step.name for step in layout.inspect)
         index = name_list.index(step_name)
         layout_step = layout.inspect[index]
 
-    # 2025.2.10 nosho Option引数のデータ型チェック
-    if base_path:
-        runlib._check_str(base_path)
-
-    if link_dir_path:
-        runlib._check_str(link_dir_path)
-
     # Stepの処理(シーケンス図2.4)
     # ▲2024.7.4 nosho 追記 仮のLink metadataを取得するためにitem_listを取得
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print(msg, "のmaterials情報を取得")
+    # print(msg, "のmaterials情報を取得")
     # materials情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     materials_rule_list = step_verify.get_rule_list(layout_step, "materials")
     materials_item_list = set(step_verify.get_item_list(materials_rule_list))
@@ -612,7 +609,7 @@ def verify_step_materials(
     # ▲2024.7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
     # ▲データ取得とともにLink metadataの検証も行う
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print(msg, "のmaterials検証中")
+    # print(msg, "のmaterials検証中")
     # ▲chain_link_dict = step_verify.verify_step_materials(
     # ▲    # step_data,
     # ▲    materials_rule_list,
@@ -653,7 +650,7 @@ def verify_step_materials(
             # ▲2024.7.11 chain_link_dictを取得
             # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
             # ▲2024.10.10 nosho 検証メッセージ追加
-            print("MATCHルールで指定された", match_step_name, "のLink metadata検証中")
+            # print("MATCHルールで指定された", match_step_name, "のLink metadata検証中")
             match_link_dict = step_verify.verify_chain_link(
                 match_step_data,
                 # layout,
@@ -671,7 +668,6 @@ def verify_step_materials(
                 artifacts_list,
                 base_path=base_path,
             )
-            materials_dict.update(artifacts_dict)
 
             # ▲↓以下2025.2.10 nosho matchルールの検証関数変更
             # # ▲2024.7.30 in_toto_match_productsを利用
@@ -713,11 +709,14 @@ def verify_step_materials(
             # ▲consumed = set([rule["pattern"]])
 
             # 計算したハッシュとLink metadataのハッシュを比較
-            consumed = step_verify.verify_match_rule_re(
+            consumed = step_verify.verify_match_rule(
                 rule,
                 artifacts_dict,
                 match_link_dict,
             )
+            
+            # ▲2025.02.10 nosho Link metadata作成用にmaterials情報を作成
+            materials_dict.update(artifacts_dict)
 
         # ▲2025.2.10 nosho materials検証はmatchとdisallowルールのみ検証
         # ▲# 7.31 matchルール以外のルールの処理を追記

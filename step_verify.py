@@ -24,6 +24,14 @@ from in_toto.exceptions import (
     SignatureVerificationError,
     RuleVerificationError,
 )
+from in_toto.resolver import (
+    RESOLVER_FOR_URI_SCHEME,
+    DirectoryResolver,
+    FileResolver,
+    OSTreeResolver,
+    Resolver,
+)
+
 LOG = logging.getLogger(__name__)
 
 
@@ -997,6 +1005,42 @@ def verify_match_rule(
         consumed.add(full_source_path)
 
     return consumed
+
+
+def hash_artifact(artifact, base_path=None):
+    """
+    引数で与えられたファイル（単体）をハッシュ化する関数
+    """
+    if not artifact:
+        return None  # または空のハッシュ値を返す
+
+    # base_path のみオプションとして適用
+    if not base_path:
+        base_path = in_toto.settings.ARTIFACT_BASE_PATH
+
+    # ハッシュ化する処理のため、Resolver を設定（base_path のみ適用）
+    # 目的：アーティファクトのパスを解決し、適切な方法でハッシュ化するための仕組み
+    # FileResolver :通常のファイル (file://)
+    RESOLVER_FOR_URI_SCHEME[FileResolver.SCHEME] = FileResolver(
+        base_path=base_path
+        )
+    # OSTreeResolver :OSTree 上のファイル
+    RESOLVER_FOR_URI_SCHEME[OSTreeResolver.SCHEME] = OSTreeResolver(base_path)
+    # DirectoryResolver :ディレクトリを 1 つのエントリとしてハッシュ化
+    RESOLVER_FOR_URI_SCHEME[DirectoryResolver.SCHEME] = DirectoryResolver(
+        base_path=base_path
+        )
+
+    # 適切な Resolver を取得
+    resolver = Resolver.for_uri(artifact)
+
+    # アーティファクトをハッシュ化
+    artifact_hash = resolver.hash_artifacts([artifact])
+
+    # グローバルな Resolver をクリア
+    RESOLVER_FOR_URI_SCHEME.clear()
+
+    return artifact_hash
 
 
 class ExecutingDiffCommandError(Error):

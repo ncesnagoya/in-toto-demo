@@ -26,6 +26,7 @@ import in_toto.settings
 # from securesystemslib._gpg import functions as gpg_interface
 # import in_toto_run_step
 from in_toto.exceptions import BadReturnValueError
+from securesystemslib.exceptions import FormatError
 
 
 class Functionary():
@@ -601,7 +602,6 @@ def verify_step_materials(
     materials_rule_list = step_verify.get_rule_list(layout_step, "materials")
     materials_item_list = set(step_verify.get_item_list(materials_rule_list))
 
-    materials_dict = {}
     # materials検証
     # ▲2024.6.24 nosho
     # ▲materials情報がない場合はmaterials検証を行わないようにする処理はverify_step_materials内に記載
@@ -619,6 +619,8 @@ def verify_step_materials(
     # ▲    self.link_dir_path
     # ▲)
 
+    # ▲2025.02.10 nosho materials情報を格納するための辞書
+    materials_dict = {}
     # ▲2025.2.10 nosho 以下step_verify.verify_step_materials()の中身
     # ▲2024.7.30 in_toto_match_products()を利用する方向で修正
     chain_link_dict = {}
@@ -714,7 +716,7 @@ def verify_step_materials(
                 artifacts_dict,
                 match_link_dict,
             )
-            
+
             # ▲2025.02.10 nosho Link metadata作成用にmaterials情報を作成
             materials_dict.update(artifacts_dict)
 
@@ -793,8 +795,91 @@ def command_exe(
     return command, byproducts
 
 
-def verify_step_products():
-    return
+def verify_step_products(
+        layout_step,
+        materials_dict,
+        base_path=None,
+        ):
+
+    """
+    products検証を実行する
+    """
+    # products情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
+    products_rule_list = step_verify.get_rule_list(layout_step, "products")
+
+    # products_item_list：(Linkに書き込むデータlist = disallow, delete除く)
+    # deleteを指定した場合の挙動のテスト必要
+    products_item_list = set(step_verify.get_item_list(products_rule_list))
+
+    materials_paths = set(materials_dict.keys())
+    # products_paths = set(products_dict.keys())
+
+    products_dict = {}
+
+    for rule in products_rule_list:
+        _type = rule["rule_type"]
+        pattern = rule["pattern"]
+        consumed = set()
+        # chain_link_dict = {}
+
+        if _type == "match":
+            print("Warning⚠ 検証スキップ products検証の指定ルールではない")
+
+        elif _type == "create":
+            # アーティファクトをハッシュ化
+            products_hash = step_verify.hash_artifact(pattern, base_path)
+            products_paths = set(products_hash.keys())
+
+            consumed = verifylib.verify_create_rule(
+                pattern, products_item_list, materials_paths, products_paths
+            )
+
+            products_dict.update(products_hash)
+
+        elif _type == "delete":
+            consumed = verifylib.verify_delete_rule(
+                pattern, products_item_list, materials_paths, products_paths
+            )
+
+        elif _type == "modify":
+            # アーティファクトをハッシュ化
+            products_hash = step_verify.hash_artifact(pattern, base_path)
+
+            consumed = verifylib.verify_modify_rule(
+                pattern, products_item_list, materials_dict, products_hash
+            )
+
+            products_dict.update(products_hash)
+
+        elif _type == "allow":
+            # アーティファクトをハッシュ化
+            products_hash = step_verify.hash_artifact(pattern, base_path)
+
+            consumed = verifylib.verify_allow_rule(pattern, products_item_list)
+
+            products_dict.update(products_hash)
+
+        elif _type == "disallow":
+            verifylib.verify_disallow_rule(pattern, products_item_list)
+
+        elif _type == "require":
+            # アーティファクトをハッシュ化
+            products_hash = step_verify.hash_artifact(pattern, base_path)
+
+            verifylib.verify_require_rule(pattern, products_item_list)
+
+            products_dict.update(products_hash)
+
+        else:
+            raise FormatError(
+                "Invaldid rule type '{}'.".format(_type)
+            )
+
+        products_item_list -= consumed
+
+    print("step_verify.materials検証OK")
+
+    return products_dict
 
 
 def create_link():

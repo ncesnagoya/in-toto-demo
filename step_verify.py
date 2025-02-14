@@ -7,6 +7,8 @@
 from in_toto.models.metadata import Metadata
 # from securesystemslib import interface
 from in_toto import verifylib
+import in_toto.settings
+from collections import defaultdict
 # 2024.11.06 in-totov3.0.0に合わせて変更
 from securesystemslib.exceptions import FormatError, Error
 # from securesystemslib.exceptions import FormatError, Error, BadHashError
@@ -1011,8 +1013,9 @@ def hash_artifact(artifact, base_path=None):
     """
     引数で与えられたファイル（単体）をハッシュ化する関数
     """
+    artifact_hash = {}
     if not artifact:
-        return None  # または空のハッシュ値を返す
+        return artifact_hash  # または空のハッシュ値を返す
 
     # base_path のみオプションとして適用
     if not base_path:
@@ -1027,15 +1030,15 @@ def hash_artifact(artifact, base_path=None):
     # OSTreeResolver :OSTree 上のファイル
     RESOLVER_FOR_URI_SCHEME[OSTreeResolver.SCHEME] = OSTreeResolver(base_path)
     # DirectoryResolver :ディレクトリを 1 つのエントリとしてハッシュ化
-    RESOLVER_FOR_URI_SCHEME[DirectoryResolver.SCHEME] = DirectoryResolver(
-        base_path=base_path
-        )
+    RESOLVER_FOR_URI_SCHEME[DirectoryResolver.SCHEME] = DirectoryResolver()
 
     # 適切な Resolver を取得
+    resolver_for_uris = defaultdict(list)
     resolver = Resolver.for_uri(artifact)
+    resolver_for_uris[resolver].append(artifact)
 
     # アーティファクトをハッシュ化
-    artifact_hash = resolver.hash_artifacts([artifact])
+    artifact_hash.update(resolver.hash_artifacts([artifact]))
 
     # グローバルな Resolver をクリア
     RESOLVER_FOR_URI_SCHEME.clear()

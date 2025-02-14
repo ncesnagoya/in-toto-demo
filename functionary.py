@@ -8,7 +8,7 @@ Stepを実行するためのクラス
     Functionary
     Client(未：必要であれば作成)
 """
-from in_toto.models.metadata import Metadata
+from in_toto.models.metadata import Metadata, Envelope,Metablock
 # 2024.11.06 in-totov3.0.0に合わせて変更
 # from securesystemslib import interface
 from in_toto.models._signer import (
@@ -27,6 +27,7 @@ import in_toto.settings
 # import in_toto_run_step
 from in_toto.exceptions import BadReturnValueError
 from securesystemslib.exceptions import FormatError
+# from in_toto.resolver import Resolver
 
 
 class Functionary():
@@ -383,13 +384,13 @@ owner_pubkey_path = None
 # 2024.10.04 nosho inspect検証でも使えるように追記
 inspect = False
 # 2025.01.29 nosho メンバー追加
-owner_gpg_keyid = None
-owner_gpg_use_default = False
-owner_gpg_home = None
-func_gpg_keyid = None
-func_gpg_use_default = False
-func_gpg_home = None
-base_path = None
+# owner_gpg_keyid = None
+# owner_gpg_use_default = False
+# owner_gpg_home = None
+# func_gpg_keyid = None
+# func_gpg_use_default = False
+# func_gpg_home = None
+# base_path = None
 compact_json = False
 record_environment = False
 use_dsse = True
@@ -400,15 +401,14 @@ timeout = in_toto.settings.LINK_CMD_EXEC_TIMEOUT
 def execute_step(
     step_name,
     layoutfile_path,
-    link_dir_path=link_dir_path,
-    inspect=inspect,
-    owner_pubkey_path=owner_pubkey_path,
-    func_privkey_path=func_privkey_path,
-    base_path=base_path,
-    compact_json=compact_json,
-    record_environment=record_environment,
-    use_dsse=use_dsse,
-    timeout=timeout
+    link_dir_path=".",
+    inspect=False,
+    owner_pubkey_path=None,
+    func_privkey_path=None,
+    compact_json=False,
+    record_environment=False,
+    use_dsse=True,
+    timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT
 ):
     """
     Stepを実行する
@@ -434,7 +434,6 @@ def execute_step(
         layout,
         inspect,
         func_privkey_path,
-        base_path,
         link_dir_path
         )
 
@@ -462,8 +461,8 @@ def execute_step(
     products_dict = verify_step_products(
         layout_step,
         materials_dict,
-        base_path,
         )
+    print("products_dict: ", products_dict)
 
     # # 確認用2025.02.03 nosho products検証のチェック
     # print("products検証が正常に実行できました")
@@ -551,9 +550,6 @@ def verify_step_materials(
         layout,
         inspect=False,
         func_privkey_path=None,
-        # func_gpg_keyid=None,
-        # func_gpg_home=None,
-        base_path=None,
         link_dir_path=".",
 ):
 
@@ -562,9 +558,6 @@ def verify_step_materials(
 
     """
     # 2025.2.10 nosho Option引数のデータ型チェック
-    if base_path:
-        runlib._check_str(base_path)
-
     if link_dir_path:
         runlib._check_str(link_dir_path)
 
@@ -668,47 +661,7 @@ def verify_step_materials(
             artifacts_list.append(pattern)
             artifacts_dict = runlib.record_artifacts_as_dict(
                 artifacts_list,
-                base_path=base_path,
             )
-
-            # ▲↓以下2025.2.10 nosho matchルールの検証関数変更
-            # # ▲2024.7.30 in_toto_match_productsを利用
-            # # ▲2024.10.10 nosho 検証メッセージ追加
-            # ▲print("artifacts", rule["pattern"], "が", match_name,
-            # ▲      "のLink metadataのproductsとMATCHしているか検証中")
-            # ▲current = os.getcwd()
-            # ▲current_path = current + "/"
-            # #▲ print("カレントディレクトリ", current_path)
-            # ▲filepath = [current_path + rule["pattern"]]
-            # #▲ print("filepath", filepath)
-            # ▲only_products, not_in_products, differ = in_toto_match_products(
-            # ▲    link=match_link_dict,
-            # ▲    paths=filepath,     # list
-            # ▲    lstrip_paths=[current_path]   # list
-            # ▲)
-            # ▲# 7.31 in-toto-match-productsの戻り値に対するエラーを実装
-            # ▲if not_in_products or differ:
-            # ▲ # print("Local artifacts don't match products in passed link.")
-            # ▲    # for name in only_products:
-            # ▲    #     print(f"Only in products: {name}")
-
-            # ▲    for name in not_in_products:
-            # ▲        print(f"Not in products: {name}")
-            # ▲        print("artifacts", name, "が", match_name,
-            # ▲              "のLink metadataに存在しません")
-            # ▲        raise FileNotFoundError(
-            # ▲            # "指定されたファイルが", match_name, "のLink metadataに存在しません"
-            # ▲        )
-            # ▲    for name in differ:
-            # ▲        # print(f"Hashes differ: {name}")
-            # ▲        print(name, "とLink metadataに記載された",
-            # ▲              name, "のハッシュが一致しません")
-            # ▲        raise BadHashError(
-            # ▲            rule["pattern"], match_link_dict.products.keys()
-            # ▲        )
-            # ▲else:
-            # ▲    print(rule["pattern"], "のMATCH検証OK")
-            # ▲consumed = set([rule["pattern"]])
 
             # 計算したハッシュとLink metadataのハッシュを比較
             consumed = step_verify.verify_match_rule(
@@ -798,12 +751,22 @@ def command_exe(
 def verify_step_products(
         layout_step,
         materials_dict,
-        base_path=None,
         ):
 
     """
     products検証を実行する
     """
+    # ▲if source_type not in ["materials", "products"]:
+    # ▲raise securesystemslib.exceptions.FormatError(
+    # ▲    "Argument 'source_type' of function 'verify_item_rules' has to be "
+    # ▲    "one of 'materials' or 'products'. Got: '{}'".format(source_type)
+    # ▲)
+
+    # #▲ Create shortcuts to item's materials and products (including hashes),
+    # #▲ required to verify "modify" and "match" rules.
+    # ▲materials_dict = links[source_name].materials
+    # ▲products_dict = links[source_name].products
+
     # products情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     products_rule_list = step_verify.get_rule_list(layout_step, "products")
 
@@ -811,29 +774,53 @@ def verify_step_products(
     # deleteを指定した場合の挙動のテスト必要
     products_item_list = set(step_verify.get_item_list(products_rule_list))
 
+    # ▲All other rules only require materials or products paths(without hashes
     materials_paths = set(materials_dict.keys())
     # products_paths = set(products_dict.keys())
+
+    # ▲Depending on the source type we create the artifact queue from theitem's
+    # ▲materials or products and use it to keep track of(not)consumed artifacts
+    # ▲The queue also only contains aritfact keys (without hashes)
+    # ▲artifacts = getattr(links[source_name], source_type)
+    # ▲artifacts_queue = set(artifacts.keys())
+
+    # ▲Reset and re-populate rule traceback info dict for a rich errormessage
+    # ▲RULE_TRACE.clear()
+    # ▲RULE_TRACE["source_name"] = source_name
+    # ▲RULE_TRACE["source_type"] = source_type
+    # ▲RULE_TRACE["materials"] = list(materials_dict)
+    # ▲RULE_TRACE["products"] = list(products_dict)
+    # ▲RULE_TRACE["trace"] = []
 
     products_dict = {}
 
     for rule in products_rule_list:
+        # ▲LOG.info("Verifying '%s'...", " ".join(rule))
+
+        # ▲Parse the rule and create two shortcuts to contained rule data
+        # ▲rule_data = in_toto.rulelib.unpack_rule(rule)
         _type = rule["rule_type"]
         pattern = rule["pattern"]
+
+        # ▲Initialize empty consumed set as fallback for rules thatdonotconsume
+        # ▲artifacts.All rules except "disallow" and "require" consume artifact
         consumed = set()
-        # chain_link_dict = {}
 
         if _type == "match":
+            # ▲consumed = verify_match_rule(
+            # ▲    rule_data, artifacts_queue, artifacts, links
+            # ▲)
             print("Warning⚠ 検証スキップ products検証の指定ルールではない")
 
         elif _type == "create":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern, base_path)
+            products_hash = step_verify.hash_artifact(pattern)
             products_paths = set(products_hash.keys())
 
             consumed = verifylib.verify_create_rule(
                 pattern, products_item_list, materials_paths, products_paths
             )
-
+            # productsの辞書にハッシュを追加
             products_dict.update(products_hash)
 
         elif _type == "delete":
@@ -843,20 +830,21 @@ def verify_step_products(
 
         elif _type == "modify":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern, base_path)
+            products_hash = step_verify.hash_artifact(pattern)
+            # print(products_hash, type(products_hash))
 
             consumed = verifylib.verify_modify_rule(
                 pattern, products_item_list, materials_dict, products_hash
             )
-
+            # productsの辞書にハッシュを追加
             products_dict.update(products_hash)
 
         elif _type == "allow":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern, base_path)
+            products_hash = step_verify.hash_artifact(pattern)
 
             consumed = verifylib.verify_allow_rule(pattern, products_item_list)
-
+            # productsの辞書にハッシュを追加
             products_dict.update(products_hash)
 
         elif _type == "disallow":
@@ -864,23 +852,107 @@ def verify_step_products(
 
         elif _type == "require":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern, base_path)
+            products_hash = step_verify.hash_artifact(pattern)
 
             verifylib.verify_require_rule(pattern, products_item_list)
-
+            # productsの辞書にハッシュを追加
             products_dict.update(products_hash)
 
-        else:
+        else:   # pragma: no cover (unreachable)
+            # raise securesystemslib.exceptions.FormatError(
             raise FormatError(
                 "Invaldid rule type '{}'.".format(_type)
             )
 
         products_item_list -= consumed
-
-    print("step_verify.materials検証OK")
+        # Append rule and copy of queue to global info for a rich error message
+        # RULE_TRACE["trace"].append(
+        #     {"rule": rule, "queue": list(artifacts_queue)}
+        # )
+    print("products検証OK")
 
     return products_dict
 
 
-def create_link():
-    return
+# def create_link(
+#         step_name,
+#         materials_dict,
+#         command,
+#         products_dict,
+#         record_environment=record_environment,
+#         func_privkey_path=None,
+#         # func_gpg_keyid=None,
+#         # func_gpg_home=None,
+#         byproducts=None,
+#         compact_json=False,
+#         use_dsse=True,
+#         link_dir_path=".",
+#         ):
+#     """
+#     Link metadataを作成する
+#     """
+#     environment = {}
+#     if record_environment:
+#         environment["workdir"] = os.getcwd().replace("\\", "/")
+
+#     print("Link metadataに記録するデータを生成中")
+#     link = in_toto.models.link.Link(
+#         name=step_name,
+#         materials=materials_dict,
+#         products=products_dict,
+#         command=command,
+#         byproducts=byproducts,
+#         environment=environment,
+#     )
+
+#     if use_dsse:
+#         # LOG.info("Generating link metadata using DSSE...")
+#         link_metadata = Envelope.from_signable(link)
+#     else:
+#         # LOG.info("Generating link metadata using Metablock...")
+#         link_metadata = Metablock(
+#             signed=link,
+#             compact_json=compact_json
+#         )
+
+#     print("Link metadataに署名する鍵を取得中")
+#     # もし `--gpg` が引数なしで設定されていた場合は `True` となり、
+#     # デフォルトの鍵で署名しようとします。
+#     gpg_use_default = func_gpg_keyid is True
+#     if func_gpg_keyid is not True:
+#         gpg_keyid = func_gpg_keyid
+
+#     if func_privkey_path:
+#         password = None
+#         signer = load_crypto_signer_from_pkcs8_file(
+#             func_privkey_path, password
+#         )
+#         runlib._check_signer(signer)
+#         print("Link metadataに署名する鍵を取得完了")
+
+#     elif func_gpg_keyid:
+#         runlib._check_hex(gpg_keyid)
+#         signer = GPGSigner(keyid=gpg_keyid, homedir=func_gpg_home)
+#         print("Link metadataに署名する鍵を取得完了")
+
+#     elif gpg_use_default:
+#         signer = GPGSigner(keyid=None, homedir=func_gpg_home)
+#         print("Link metadataに署名する鍵を取得完了")
+
+#     if signer:
+#         print("Link metadataに署名中")
+#         signature = link_metadata.create_signature(signer)
+#         signing_keyid = signature.keyid
+
+#         filename = FILENAME_FORMAT.format(
+#             step_name=step_name, keyid=signing_keyid)
+
+#         if link_dir_path is not None:
+#             filename = os.path.join(link_dir_path, filename)
+
+#         # LOG.info("Storing link metadata to '%s'...", filename)
+#         print("Storing link metadata to ...", filename)
+#         link_metadata.dump(filename)
+#         print("Link metadata生成完了")
+
+#     return link_metadata

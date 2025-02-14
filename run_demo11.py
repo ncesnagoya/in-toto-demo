@@ -16,8 +16,8 @@ import shlex
 import subprocess
 import argparse
 from shutil import rmtree, copyfile
-# from functionary import Functionary
-import in_toto_run_step2
+import functionary
+# import in_toto_run_step2
 
 NO_PROMPT = False
 create_layout_path = "create_layout10.py"
@@ -52,7 +52,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     os.chdir("develop_repository")
 
     # 2025.01.30 nosho Functionaryクラス解体
-    in_toto_run_step2.execute_step(
+    functionary.execute_step(
         "code",
         layoutfile_path=layoutfile_path,
         owner_pubkey_path=owner_pub_key,

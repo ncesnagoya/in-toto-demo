@@ -8,7 +8,7 @@ Stepを実行するためのクラス
     Functionary
     Client(未：必要であれば作成)
 """
-from in_toto.models.metadata import Metadata, Envelope,Metablock
+from in_toto.models.metadata import Metadata, Envelope, Metablock
 # 2024.11.06 in-totov3.0.0に合わせて変更
 # from securesystemslib import interface
 from in_toto.models._signer import (
@@ -405,6 +405,13 @@ def execute_step(
     inspect=False,
     owner_pubkey_path=None,
     func_privkey_path=None,
+    # owner_gpg_keyid = None
+    # owner_gpg_use_default = False
+    # owner_gpg_home = None
+    # func_gpg_keyid = None
+    # func_gpg_use_default = False
+    # func_gpg_home = None
+    # base_path = None
     compact_json=False,
     record_environment=False,
     use_dsse=True,
@@ -462,7 +469,7 @@ def execute_step(
         layout_step,
         materials_dict,
         )
-    print("products_dict: ", products_dict)
+    # print("products_dict: ", products_dict)
 
     # # 確認用2025.02.03 nosho products検証のチェック
     # print("products検証が正常に実行できました")
@@ -475,12 +482,12 @@ def execute_step(
         materials_dict,
         command,
         products_dict,
-        func_privkey_path,
-        byproducts,
-        compact_json,
-        record_environment,
-        use_dsse,
-        link_dir_path,
+        record_environment=record_environment,        
+        func_privkey_path=func_privkey_path,
+        byproducts=byproducts,
+        compact_json=compact_json,
+        use_dsse=use_dsse,
+        link_dir_path=link_dir_path,
         )
 
     # 確認用2025.02.03 nosho Link metadata作成のチェック
@@ -874,85 +881,84 @@ def verify_step_products(
     return products_dict
 
 
-# def create_link(
-#         step_name,
-#         materials_dict,
-#         command,
-#         products_dict,
-#         record_environment=record_environment,
-#         func_privkey_path=None,
-#         # func_gpg_keyid=None,
-#         # func_gpg_home=None,
-#         byproducts=None,
-#         compact_json=False,
-#         use_dsse=True,
-#         link_dir_path=".",
-#         ):
-#     """
-#     Link metadataを作成する
-#     """
-#     environment = {}
-#     if record_environment:
-#         environment["workdir"] = os.getcwd().replace("\\", "/")
+def create_link(
+        step_name,
+        materials_dict,
+        command,
+        products_dict,
+        record_environment=record_environment,
+        func_privkey_path=None,
+        # func_gpg_keyid=None,
+        # func_gpg_home=None,
+        byproducts=None,
+        compact_json=False,
+        use_dsse=True,
+        link_dir_path=".",
+        ):
+    """
+    Link metadataを作成する
+    """
+    if link_dir_path:
+        runlib._check_str(link_dir_path)
 
-#     print("Link metadataに記録するデータを生成中")
-#     link = in_toto.models.link.Link(
-#         name=step_name,
-#         materials=materials_dict,
-#         products=products_dict,
-#         command=command,
-#         byproducts=byproducts,
-#         environment=environment,
-#     )
+    environment = {}
+    if record_environment:
+        environment["workdir"] = os.getcwd().replace("\\", "/")
 
-#     if use_dsse:
-#         # LOG.info("Generating link metadata using DSSE...")
-#         link_metadata = Envelope.from_signable(link)
-#     else:
-#         # LOG.info("Generating link metadata using Metablock...")
-#         link_metadata = Metablock(
-#             signed=link,
-#             compact_json=compact_json
-#         )
+    link = in_toto.models.link.Link(
+        name=step_name,
+        materials=materials_dict,
+        products=products_dict,
+        command=command,
+        byproducts=byproducts,
+        environment=environment,
+    )
 
-#     print("Link metadataに署名する鍵を取得中")
-#     # もし `--gpg` が引数なしで設定されていた場合は `True` となり、
-#     # デフォルトの鍵で署名しようとします。
-#     gpg_use_default = func_gpg_keyid is True
-#     if func_gpg_keyid is not True:
-#         gpg_keyid = func_gpg_keyid
+    if use_dsse:
+        # LOG.info("Generating link metadata using DSSE...")
+        link_metadata = Envelope.from_signable(link)
+    else:
+        # LOG.info("Generating link metadata using Metablock...")
+        link_metadata = Metablock(
+            signed=link,
+            compact_json=compact_json
+        )
 
-#     if func_privkey_path:
-#         password = None
-#         signer = load_crypto_signer_from_pkcs8_file(
-#             func_privkey_path, password
-#         )
-#         runlib._check_signer(signer)
-#         print("Link metadataに署名する鍵を取得完了")
+    # 2025.02.14 nosho gpg鍵は使用しないため関連処理コメントアウト
+    # gpg_use_default = func_gpg_keyid is True
+    # if func_gpg_keyid is not True:
+    #     gpg_keyid = func_gpg_keyid
 
-#     elif func_gpg_keyid:
-#         runlib._check_hex(gpg_keyid)
-#         signer = GPGSigner(keyid=gpg_keyid, homedir=func_gpg_home)
-#         print("Link metadataに署名する鍵を取得完了")
+    # 2025.02.14 nosho signer取得処理（in-toto-run.py.main()）
+    if func_privkey_path:
+        password = None
+        signer = load_crypto_signer_from_pkcs8_file(
+            func_privkey_path, password
+        )
+        # 2025.02.14 nosho in_toto_run()で初めに実行していた文法チェック実施
+        runlib._check_signer(signer)
 
-#     elif gpg_use_default:
-#         signer = GPGSigner(keyid=None, homedir=func_gpg_home)
-#         print("Link metadataに署名する鍵を取得完了")
+    # elif func_gpg_keyid:
+    #     signer = GPGSigner(keyid=gpg_keyid, homedir=func_gpg_home)
+    #     print("Link metadataに署名する鍵を取得完了")
 
-#     if signer:
-#         print("Link metadataに署名中")
-#         signature = link_metadata.create_signature(signer)
-#         signing_keyid = signature.keyid
+    # elif gpg_use_default:
+    #     signer = GPGSigner(keyid=None, homedir=func_gpg_home)
+    #     print("Link metadataに署名する鍵を取得完了")
 
-#         filename = FILENAME_FORMAT.format(
-#             step_name=step_name, keyid=signing_keyid)
+    if signer:
+        signature = link_metadata.create_signature(signer)
+        signing_keyid = signature.keyid
 
-#         if link_dir_path is not None:
-#             filename = os.path.join(link_dir_path, filename)
+        filename = FILENAME_FORMAT.format(
+            step_name=step_name, keyid=signing_keyid)
 
-#         # LOG.info("Storing link metadata to '%s'...", filename)
-#         print("Storing link metadata to ...", filename)
-#         link_metadata.dump(filename)
-#         print("Link metadata生成完了")
+        if link_dir_path is not None:
+            filename = os.path.join(link_dir_path, filename)
 
-#     return link_metadata
+        # LOG.info("Storing link metadata to '%s'...", filename)
+        print("Storing link metadata to ...", filename)
+        link_metadata.dump(filename)
+        print("Link metadata作成完了")
+
+    return link_metadata

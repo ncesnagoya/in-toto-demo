@@ -453,7 +453,7 @@ def execute_step(
     # command実行
     # 対象のStep情報からcommandの情報を取得する
     print("commandを実行する")
-    command, byproducts = command_exe(
+    command, byproducts = exeute_command(
         layout_step,
         timeout,
         inspect
@@ -728,7 +728,7 @@ def verify_step_materials(
     return layout_step, materials_dict
 
 
-def command_exe(
+def exeute_command(
     layout_step,
     timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
     inspect=False

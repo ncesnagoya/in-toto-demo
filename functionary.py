@@ -807,6 +807,8 @@ def verify_step_products(
     # ▲RULE_TRACE["trace"] = []
 
     products_dict = {}
+    # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+    artifacts_list = []
 
     for rule in products_rule_list:
         # ▲LOG.info("Verifying '%s'...", " ".join(rule))
@@ -828,7 +830,12 @@ def verify_step_products(
 
         elif _type == "create":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern)
+            # products_hash = step_verify.hash_artifact(pattern)
+            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+            artifacts_list.append(pattern)
+            products_hash = runlib.record_artifacts_as_dict(
+                artifacts_list,
+            )
             products_paths = set(products_hash.keys())
 
             consumed = verifylib.verify_create_rule(
@@ -844,8 +851,12 @@ def verify_step_products(
 
         elif _type == "modify":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern)
-            # print(products_hash, type(products_hash))
+            # products_hash = step_verify.hash_artifact(pattern)
+            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+            artifacts_list.append(pattern)
+            products_hash = runlib.record_artifacts_as_dict(
+                artifacts_list,
+            )
 
             consumed = verifylib.verify_modify_rule(
                 pattern, products_item_list, materials_dict, products_hash
@@ -855,7 +866,12 @@ def verify_step_products(
 
         elif _type == "allow":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern)
+            # products_hash = step_verify.hash_artifact(pattern)
+            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+            artifacts_list.append(pattern)
+            products_hash = runlib.record_artifacts_as_dict(
+                artifacts_list,
+            )
 
             consumed = verifylib.verify_allow_rule(pattern, products_item_list)
             # productsの辞書にハッシュを追加
@@ -866,7 +882,12 @@ def verify_step_products(
 
         elif _type == "require":
             # アーティファクトをハッシュ化
-            products_hash = step_verify.hash_artifact(pattern)
+            # products_hash = step_verify.hash_artifact(pattern)
+            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+            artifacts_list.append(pattern)
+            products_hash = runlib.record_artifacts_as_dict(
+                artifacts_list,
+            )
 
             verifylib.verify_require_rule(pattern, products_item_list)
             # productsの辞書にハッシュを追加

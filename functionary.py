@@ -420,7 +420,7 @@ def execute_step(
     """
     Stepを実行する
     """
-    msg = step_name + " Step"
+    msg = " Step" + step_name
     print(msg, "を実行")
 
     # Layout file検証
@@ -430,9 +430,9 @@ def execute_step(
         owner_pubkey_path,
         )
 
-    # # 確認用2025.01.30 nosho layout file検証のチェック
-    # print("layout file検証が正常に実行できました")
-    # return 0
+    # # ▲確認用2025.01.30 nosho layout file検証のチェック
+    # ▲print("layout file検証が正常に実行できました")
+    # ▲return 0
 
     # materials検証
     print("materialsを検証する")
@@ -444,11 +444,9 @@ def execute_step(
         link_dir_path
         )
 
-    print("materials_dict: ", materials_dict)
-
-    # # 確認用2025.01.30 nosho materials検証のチェック
-    # print("materials検証が正常に実行できました")
-    # return 0
+    # # ▲確認用2025.01.30 nosho materials検証のチェック
+    # ▲print("materials検証が正常に実行できました")
+    # ▲return 0
 
     # command実行
     # 対象のStep情報からcommandの情報を取得する
@@ -459,9 +457,9 @@ def execute_step(
         inspect
         )
 
-    # # 確認用2025.01.30 nosho command実行のチェック
-    # print("command実行が正常に実行できました")
-    # return 0
+    # #▲ 確認用2025.01.30 nosho command実行のチェック
+    # ▲print("command実行が正常に実行できました")
+    # ▲return 0
 
     # products検証
     print("productsを検証する")
@@ -469,11 +467,11 @@ def execute_step(
         layout_step,
         materials_dict,
         )
-    # print("products_dict: ", products_dict)
+    # ▲ print("products_dict: ", products_dict)
 
-    # # 確認用2025.02.03 nosho products検証のチェック
-    # print("products検証が正常に実行できました")
-    # return 0
+    # #▲ 確認用2025.02.03 nosho products検証のチェック
+    # ▲print("products検証が正常に実行できました")
+    # ▲return 0
 
     # Link metadata作成
     print("Link metadataを作成する")
@@ -482,7 +480,7 @@ def execute_step(
         materials_dict,
         command,
         products_dict,
-        record_environment=record_environment,        
+        record_environment=record_environment,
         func_privkey_path=func_privkey_path,
         byproducts=byproducts,
         compact_json=compact_json,
@@ -490,8 +488,10 @@ def execute_step(
         link_dir_path=link_dir_path,
         )
 
-    # 確認用2025.02.03 nosho Link metadata作成のチェック
-    print("Link metadata作成が正常に実行できました")
+    # ▲確認用2025.02.03 nosho Link metadata作成のチェック
+    # ▲print("Link metadata作成が正常に実行できました")
+    # msg追加
+    print(msg, "完了")
     return 0
 
 
@@ -511,13 +511,13 @@ def verify_layout(
 
     """
     # ▲2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動
-    # Stepを実行するディレクトリへ移動（demo2/develop_repository/)
-    # os.chdir("develop_repository")
+    # ▲Stepを実行するディレクトリへ移動（demo2/develop_repository/)
+    # ▲os.chdir("develop_repository")
 
     # ▲Layout fileを取得(シーケンス図2.1)
     # ▲2024.10.10 nosho 検証メッセージ追加
     # Layout fileのロード
-    print("Layout fileを取得")
+    # ▲print("Layout fileを取得")
     metadata = Metadata.load(layoutfile_path)
 
     # ▲Layout fileの検証(シーケンス図2.2)
@@ -525,7 +525,7 @@ def verify_layout(
     # ▲2024.6.21 nosho Layout file検証の関数を使わないように変更
     # ▲2024.11.06 in-totov3.0.0に合わせて変更
     # Layout fileの公開鍵をロード
-    print("Layout fileの公開鍵をロード")
+    # ▲print("Layout fileの公開鍵をロード")
     layout_key_dict = {}
 
     # ▲layout_key_dict.update(
@@ -537,17 +537,18 @@ def verify_layout(
 
     # Layout fileの署名検証
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print("Layout fileの署名を検証中")
+    # ▲print("Layout fileの署名を検証中")
     verifylib.verify_metadata_signatures(metadata, layout_key_dict)
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print("Layout fileの署名検証OK")
+    # ▲print("Layout fileの署名検証OK")
 
     # Layout fileの有効期限検証
-    print("Layout fileの有効期限を検証中")
+    # ▲print("Layout fileの有効期限を検証中")
     layout = metadata.get_payload()
     verifylib.verify_layout_expiration(layout)
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print("Layout fileの有効期限検証OK")
+    # ▲print("Layout fileの有効期限検証OK")
+    print("Layout file検証完了")
 
     return layout
 
@@ -569,27 +570,28 @@ def verify_step_materials(
         runlib._check_str(link_dir_path)
 
     # layout fileからStep/Inspectionの情報を取得する
-    msg = step_name + " Step"
-    print(msg, "情報をLayout fileから取得")
+    # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
+    # ▲msg = step_name + " Step"
+    # ▲print(msg, "情報をLayout fileから取得")
 
     if not inspect:
-        # Layout file/Step実行の場合、functionaryの秘密鍵が必須。
-        # 一方、Layout file/Inspection実行の場合、Link metadataへの署名は必須ではない
+        # ▲Layout file/Step実行の場合、functionaryの秘密鍵が必須。
+        # ▲一方、Layout file/Inspection実行の場合、Link metadataへの署名は必須ではない
         if not func_privkey_path:
             exit("署名鍵を指定してください")
 
         # ★Test★　指定したStepがLayout fileにない場合の挙動確認
-        # 2024.10.10 nosho 検証メッセージ追加
+        # ▲2024.10.10 nosho 検証メッセージ追加
         msg = step_name + " Step"
-        # print(msg, "情報を取得")
+        # ▲print(msg, "情報を取得")
         name_list = list(step.name for step in layout.steps)
         index = name_list.index(step_name)
         layout_step = layout.steps[index]
 
     else:
-        # 2024.10.10 nosho 検証メッセージ追加
+        # ▲2024.10.10 nosho 検証メッセージ追加
         msg = step_name + " Inspection"
-        # print(msg, "情報を取得")
+        # ▲print(msg, "情報を取得")
         name_list = list(step.name for step in layout.inspect)
         index = name_list.index(step_name)
         layout_step = layout.inspect[index]
@@ -597,7 +599,7 @@ def verify_step_materials(
     # Stepの処理(シーケンス図2.4)
     # ▲2024.7.4 nosho 追記 仮のLink metadataを取得するためにitem_listを取得
     # ▲2024.10.10 nosho 検証メッセージ追加
-    # print(msg, "のmaterials情報を取得")
+    # ▲print(msg, "のmaterials情報を取得")
     # materials情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     materials_rule_list = step_verify.get_rule_list(layout_step, "materials")
     materials_item_list = set(step_verify.get_item_list(materials_rule_list))
@@ -609,7 +611,7 @@ def verify_step_materials(
     # ▲2024.7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
     # ▲データ取得とともにLink metadataの検証も行う
     # ▲2024.10.10 nosho 検証メッセージ追加
-    # print(msg, "のmaterials検証中")
+    # ▲print(msg, "のmaterials検証中")
     # ▲chain_link_dict = step_verify.verify_step_materials(
     # ▲    # step_data,
     # ▲    materials_rule_list,
@@ -634,7 +636,7 @@ def verify_step_materials(
         _type = rule["rule_type"]
         pattern = rule["pattern"]
 
-        # if rule["rule_type"] == "match":
+        # ▲if rule["rule_type"] == "match":
         if _type == "match":
             # matchルールで指定されたStepのLink metadataを取得
             # ★Test★　指定したStepがLayout fileにない場合の挙動確認
@@ -652,7 +654,7 @@ def verify_step_materials(
             # ▲2024.7.11 chain_link_dictを取得
             # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
             # ▲2024.10.10 nosho 検証メッセージ追加
-            # print("MATCHルールで指定された", match_step_name, "のLink metadata検証中")
+            # ▲print("MATCHルールで指定された", match_step_name, "のLink metadata検証中")
             match_link_dict = step_verify.verify_chain_link(
                 match_step_data,
                 # layout,
@@ -663,7 +665,9 @@ def verify_step_materials(
             # Step名に紐づくLink metadataデータ（辞書）
             chain_link_dict[match_step_name] = match_link_dict
 
-            # 2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
+            # ▲2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
+            # ▲2025.2.17 noshoハッシュ計算どっち使う？
+            # ▲products_hash = step_verify.hash_artifact(pattern)
             artifacts_list = []
             artifacts_list.append(pattern)
             artifacts_dict = runlib.record_artifacts_as_dict(
@@ -723,7 +727,7 @@ def verify_step_materials(
         materials_item_list -= consumed
     # ▲print("step_verify.materials検証OK")
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print(msg, "のmaterials検証OK")
+    print(msg, "のmaterials検証完了")
 
     return layout_step, materials_dict
 
@@ -750,7 +754,7 @@ def exeute_command(
 
     if byproducts["stderr"]:
         raise BadReturnValueError("")
-    print("正常にcommandが実行されました")
+    print("commandの実行完了")
 
     return command, byproducts
 
@@ -762,6 +766,7 @@ def verify_step_products(
 
     """
     products検証を実行する
+    verifylib.py > verify_item_rules()をベースに作成
     """
     # ▲if source_type not in ["materials", "products"]:
     # ▲raise securesystemslib.exceptions.FormatError(
@@ -777,13 +782,13 @@ def verify_step_products(
     # products情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     products_rule_list = step_verify.get_rule_list(layout_step, "products")
 
-    # products_item_list：(Linkに書き込むデータlist = disallow, delete除く)
-    # deleteを指定した場合の挙動のテスト必要
+    # ▲products_item_list：(Linkに書き込むデータlist = disallow, delete除く)
+    # ★Test★　deleteを指定した場合の挙動のテスト必要
     products_item_list = set(step_verify.get_item_list(products_rule_list))
 
     # ▲All other rules only require materials or products paths(without hashes
     materials_paths = set(materials_dict.keys())
-    # products_paths = set(products_dict.keys())
+    # ▲products_paths = set(products_dict.keys())
 
     # ▲Depending on the source type we create the artifact queue from theitem's
     # ▲materials or products and use it to keep track of(not)consumed artifacts
@@ -817,7 +822,7 @@ def verify_step_products(
             # ▲consumed = verify_match_rule(
             # ▲    rule_data, artifacts_queue, artifacts, links
             # ▲)
-            print("Warning⚠ 検証スキップ products検証の指定ルールではない")
+            print("Error⚠ products検証の指定ルールではない")
 
         elif _type == "create":
             # アーティファクトをハッシュ化
@@ -876,7 +881,7 @@ def verify_step_products(
         # RULE_TRACE["trace"].append(
         #     {"rule": rule, "queue": list(artifacts_queue)}
         # )
-    print("products検証OK")
+    print("products検証完了")
 
     return products_dict
 
@@ -898,6 +903,7 @@ def create_link(
     """
     Link metadataを作成する
     """
+    # ▲2025.02.17 nosho materials検証時にもチェックしているため不要？
     if link_dir_path:
         runlib._check_str(link_dir_path)
 
@@ -915,36 +921,36 @@ def create_link(
     )
 
     if use_dsse:
-        # LOG.info("Generating link metadata using DSSE...")
+        # ▲LOG.info("Generating link metadata using DSSE...")
         link_metadata = Envelope.from_signable(link)
     else:
-        # LOG.info("Generating link metadata using Metablock...")
+        # ▲LOG.info("Generating link metadata using Metablock...")
         link_metadata = Metablock(
             signed=link,
             compact_json=compact_json
         )
 
-    # 2025.02.14 nosho gpg鍵は使用しないため関連処理コメントアウト
-    # gpg_use_default = func_gpg_keyid is True
-    # if func_gpg_keyid is not True:
-    #     gpg_keyid = func_gpg_keyid
+    # ▲2025.02.14 nosho gpg鍵は使用しないため関連処理コメントアウト
+    # ▲gpg_use_default = func_gpg_keyid is True
+    # ▲if func_gpg_keyid is not True:
+    #  ▲   gpg_keyid = func_gpg_keyid
 
-    # 2025.02.14 nosho signer取得処理（in-toto-run.py.main()）
+    # ▲2025.02.14 nosho signer取得処理（in-toto-run.py.main()）
     if func_privkey_path:
         password = None
         signer = load_crypto_signer_from_pkcs8_file(
             func_privkey_path, password
         )
-        # 2025.02.14 nosho in_toto_run()で初めに実行していた文法チェック実施
+        # ▲2025.02.14 nosho in_toto_run()で初めに実行していた文法チェック実施
         runlib._check_signer(signer)
 
-    # elif func_gpg_keyid:
-    #     signer = GPGSigner(keyid=gpg_keyid, homedir=func_gpg_home)
-    #     print("Link metadataに署名する鍵を取得完了")
+    # ▲elif func_gpg_keyid:
+    # ▲    signer = GPGSigner(keyid=gpg_keyid, homedir=func_gpg_home)
+    # ▲    print("Link metadataに署名する鍵を取得完了")
 
-    # elif gpg_use_default:
-    #     signer = GPGSigner(keyid=None, homedir=func_gpg_home)
-    #     print("Link metadataに署名する鍵を取得完了")
+    # ▲elif gpg_use_default:
+    #  ▲   signer = GPGSigner(keyid=None, homedir=func_gpg_home)
+    #  ▲   print("Link metadataに署名する鍵を取得完了")
 
     if signer:
         signature = link_metadata.create_signature(signer)
@@ -956,8 +962,8 @@ def create_link(
         if link_dir_path is not None:
             filename = os.path.join(link_dir_path, filename)
 
-        # LOG.info("Storing link metadata to '%s'...", filename)
-        print("Storing link metadata to ...", filename)
+        # ▲LOG.info("Storing link metadata to '%s'...", filename)
+        # ▲print("Storing link metadata to ...", filename)
         link_metadata.dump(filename)
         print("Link metadata作成完了")
 

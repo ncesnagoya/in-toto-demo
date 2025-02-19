@@ -565,9 +565,10 @@ def verify_step_materials(
     materials検証を実行する
 
     """
-    # 2025.2.10 nosho Option引数のデータ型チェック
-    if link_dir_path:
-        runlib._check_str(link_dir_path)
+    # ▲2025.2.10 nosho Option引数のデータ型チェック
+    # ▲2025.02.19 nosho 引数の無効値判定はしない（レビュー記録表_20250218.xlsx L62）
+    # if link_dir_path:
+    #     runlib._check_str(link_dir_path)
 
     # layout fileからStep/Inspectionの情報を取得する
     # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
@@ -748,7 +749,8 @@ def exeute_command(
     else:
         command = layout_step.run
 
-    runlib._check_str_list(command)
+    # ▲2025.02.19 nosho 引数の無効値判定はしない（レビュー記録表_20250218.xlsx L62）
+    # runlib._check_str_list(command)
     record_streams = True
     byproducts = runlib.execute_link(command, record_streams, timeout)
 
@@ -903,9 +905,10 @@ def create_link(
     """
     Link metadataを作成する
     """
+    # ▲2025.02.19 nosho 引数の無効値判定はしない（レビュー記録表_20250218.xlsx L62）
     # ▲2025.02.17 nosho materials検証時にもチェックしているため不要？
-    if link_dir_path:
-        runlib._check_str(link_dir_path)
+    # if link_dir_path:
+    #     runlib._check_str(link_dir_path)
 
     environment = {}
     if record_environment:

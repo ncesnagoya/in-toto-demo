@@ -33,7 +33,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     # 2024.10.02 nosho **kwargs用の処理追記
     ch_layout = kwargs.get("ch_layout", None)
     ch_script = kwargs.get("ch_script", None)
-    print("ch_layout: ", ch_layout, "ch_script: ", ch_script, "timing", timing)
+    # print("ch_layout: ", ch_layout, "ch_script: ", ch_script, "timing", timing)
 
     # 2024.10.07 nosho timingのデータにより処理を分割
     if timing == "code":
@@ -48,10 +48,11 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
             os.chdir("..")
 
     # codeのStep実行
-    print("code Step開始")
+    # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
+    # ▲print("code Step開始")
     os.chdir("develop_repository")
 
-    # 2025.01.30 nosho Functionaryクラス解体
+    # ▲2025.01.30 nosho Functionaryクラス解体
     functionary.execute_step(
         "code",
         layoutfile_path=layoutfile_path,
@@ -59,115 +60,148 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
         func_privkey_path="../functionary_code/code",
         link_dir_path="link_metadata",
     )
-    # step = Functionary(
-    #     name="code",
-    #     priv_key_path="../functionary_code/code",
-    #     )
-    # 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
-    # step.in_toto_run_step()
+    # ▲step = Functionary(
+    # ▲    name="code",
+    # ▲    priv_key_path="../functionary_code/code",
+    # ▲    )
+    # ▲2025.01.30 nosho リファクタリングに伴いStep実行関数変更
+    # ▲step.in_toto_run_step()
     os.chdir("..")
 
-# 2025.01.30 nosho l57~156まで実装チェックのため一時的にコメントアウト
-#     # 2024.10.07 nosho timingのデータにより処理を分割
-#     if timing == "code_build":
-#         print("code_buildのif文の中")
-#         if ch_script:
-#             print(ch_script)
-#             os.chdir("test")
-#             script_cmd = ["bash", ch_script]
-#             subprocess.run(script_cmd, timeout=1)
-#             os.chdir("..")
-#         if ch_layout:
-#             create_layout(ch_layout)
+# ▲2025.01.30 nosho l57~156まで実装チェックのため一時的にコメントアウト
+    # ▲→解除
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "code_build":
+        print("code_buildのif文の中")
+        if ch_script:
+            print(ch_script)
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
+            subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
+        if ch_layout:
+            create_layout(ch_layout)
 
-#     # buildのStep実行
-#     print("build Step開始")
-#     os.chdir("develop_repository")
-#     # 2024.10.10 nosho no156のテスト用
-#     # step = Functionary(
-#     step.set_step(
-#         name="build",
-#         priv_key_path="../functionary_build/build",
-#     )
-#     # 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
-#     step.in_toto_run_step()
-#     os.chdir("..")
+    # buildのStep実行
+    # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
+    # ▲print("build Step開始")
+    os.chdir("develop_repository")
 
-#     # 2024.10.07 nosho timingのデータにより処理を分割
-#     if timing == "build_pack":
-#         print("build_packのif文の中")
-#         if ch_layout:
-#             create_layout(ch_layout)
-#         if ch_script:
-#             print(ch_script)
-#             os.chdir("test")
-#             script_cmd = ["bash", ch_script]
-#             subprocess.run(script_cmd, timeout=1)
-#             os.chdir("..")
+    # 2025.02.19 nosho Functionaryクラス解体
+    functionary.execute_step(
+        "build",
+        layoutfile_path=layoutfile_path,
+        owner_pubkey_path=owner_pub_key,
+        func_privkey_path="../functionary_build/build",
+        link_dir_path="link_metadata",
+    )
 
-#     # packageのStep実行
-#     print("package Step開始")
-#     os.chdir("develop_repository")
-#     step.set_step(
-#         name="package",
-#         priv_key_path="../functionary_package/package",
-#     )
-#     # 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
-#     step.in_toto_run_step()
-#     os.chdir("..")
+    # #▲ 2024.10.10 nosho no156のテスト用
+    # #▲ step = Functionary(
+    # ▲step.set_step(
+    # ▲    name="build",
+    # ▲    priv_key_path="../functionary_build/build",
+    # ▲)
+    # #▲ 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
+    # ▲step.in_toto_run_step()
+    os.chdir("..")
 
-#     # 2024.10.07 nosho timingのデータにより処理を分割
-#     if timing == "pack":
-#         print("packのif文の中")
-#         if ch_layout:
-#             create_layout(ch_layout)
-#         if ch_script:
-#             print(ch_script)
-#             os.chdir("test")
-#             script_cmd = ["bash", ch_script]
-#             subprocess.run(script_cmd, timeout=1)
-#             os.chdir("..")
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "build_pack":
+        print("build_packのif文の中")
+        if ch_layout:
+            create_layout(ch_layout)
+        if ch_script:
+            print(ch_script)
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
+            subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
 
-# # 2024.12.2 l142~178までリファクタリングの動作確認により一時的にコメントアウト
-#     # ★以下final_product作成とinspect検証
-#     print("final products作成")
-#     copyfile("develop_repository/update.tar.gz",
-#              "final_product/update.tar.gz")  # test no160でコメントアウト
-#     # os.makedirs("final_product/devil")    # test no.13用
-#     # copyfile("develop_repository/update.tar.gz",
-#     #          "final_product/devil/update.tar.gz")
-#     # os.makedirs("final_product/bin")    # test no.160用
-#     # copyfile("develop_repository/bin/update.out",
-#     #          "final_product/bin/update.out")    # test no.160用
-#     # copyfile("develop_repository/link_metadata/build.be06db20.link",
-#     #          "final_product/build.be06db20.link")  # test no.160用
-#     copyfile("develop_repository/layout_file/root.layout",
-#              "final_product/root.layout")
-#     copyfile("develop_repository/link_metadata/package.e5619639.link",
-#              "final_product/package.e5619639.link")  # test no160でコメントアウト
-#     copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
-#     print("final_products作成完了")
+    # packageのStep実行
+    # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
+    # ▲print("package Step開始")
+    os.chdir("develop_repository")
 
-#     print(os.getcwd())
+    # ▲2025.02.19 nosho Functionaryクラス解体
+    functionary.execute_step(
+        "package",
+        layoutfile_path=layoutfile_path,
+        owner_pubkey_path=owner_pub_key,
+        func_privkey_path="../functionary_package/package",
+        link_dir_path="link_metadata",
+    )
 
-#     print("Final_products検証(Inspection開始)")
-#     os.chdir("final_product")
-#     step.set_step(
-#         name="untar",
-#         priv_key_path=None,
-#         inspect=True
-#     )
-#     step.set_layout(
-#         layoutfile_path="root.layout",
-#         owner_pubkey_path="ecu01.pub",
-#     )
-#     step.set_linkdir(
-#         link_dir_path="."
-#     )
+    # ▲step.set_step(
+    # ▲    name="package",
+    # ▲    priv_key_path="../functionary_package/package",
+    # ▲)
+    # #▲ 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
+    # ▲step.in_toto_run_step()
+    os.chdir("..")
 
-#     # 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
-#     step.in_toto_run_step()
+    # 2024.10.07 nosho timingのデータにより処理を分割
+    if timing == "pack":
+        print("packのif文の中")
+        if ch_layout:
+            create_layout(ch_layout)
+        if ch_script:
+            print(ch_script)
+            os.chdir("test")
+            script_cmd = ["bash", ch_script]
+            subprocess.run(script_cmd, timeout=1)
+            os.chdir("..")
 
+# ▲2024.12.2 l142~178までリファクタリングの動作確認により一時的にコメントアウト
+    # ★以下final_product作成とinspect検証
+    print("final products作成")
+    copyfile("develop_repository/update.tar.gz",
+             "final_product/update.tar.gz")  # test no160でコメントアウト
+    # os.makedirs("final_product/devil")    # test no.13用
+    # copyfile("develop_repository/update.tar.gz",
+    #          "final_product/devil/update.tar.gz")
+    # os.makedirs("final_product/bin")    # test no.160用
+    # copyfile("develop_repository/bin/update.out",
+    #          "final_product/bin/update.out")    # test no.160用
+    # copyfile("develop_repository/link_metadata/build.be06db20.link",
+    #          "final_product/build.be06db20.link")  # test no.160用
+    copyfile("develop_repository/layout_file/root.layout",
+             "final_product/root.layout")
+    copyfile("develop_repository/link_metadata/package.e5619639.link",
+             "final_product/package.e5619639.link")  # test no160でコメントアウト
+    copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
+    print("final_products作成完了")
+
+    print(os.getcwd())
+
+    print("Final_products検証(Inspection開始)")
+    os.chdir("final_product")
+    # step.set_step(
+    #     name="untar",
+    #     priv_key_path=None,
+    #     inspect=True
+    # )
+    # step.set_layout(
+    #     layoutfile_path="root.layout",
+    #     owner_pubkey_path="ecu01.pub",
+    # )
+    # step.set_linkdir(
+    #     link_dir_path="."
+    # )
+
+    # 2025.01.30 nosho リファクタリングに伴いStep実行関数変更
+    # step.in_toto_run_step()
+
+    # ▲2025.02.19 nosho Functionaryクラス解体
+    functionary.execute_step(
+        "untar",
+        layoutfile_path=layoutfile_path,
+        owner_pubkey_path=owner_pub_key,
+        # func_privkey_path=None,
+        # link_dir_path="link_metadata",
+        inspect=True,
+    )
+    
     return "検証完了"
 
 

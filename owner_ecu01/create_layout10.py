@@ -102,7 +102,10 @@ def main():
                      "WITH", "PRODUCTS", "FROM", "import"],
                     # ["MATCH", "makefile", "WITH", "PRODUCTS",
                     #  "FROM", "makefile"],
-                    ["ALLOW", "makefile"],
+
+                    # 2025.02.19 nosho リファクタリング時の仕様追加により、
+                    # 　materialsに記載できるルールを変更したためコメントアウト
+                    # ["ALLOW", "makefile"],
                     ["DISALLOW", "*"]
                     ],
                 "expected_products": [
@@ -142,8 +145,10 @@ def main():
             "expected_materials": [
                 ["MATCH", "update.tar.gz", "WITH", "PRODUCTS",
                  "FROM", "package"],
-                ["ALLOW", "ecu01.pub"],
-                ["ALLOW", "root.layout"],
+                # 2025.02.19 nosho リファクタリング時の仕様追加により、
+                # 　materialsに記載できるルールを変更したためコメントアウト
+                # ["ALLOW", "ecu01.pub"],
+                # ["ALLOW", "root.layout"],
                 ["DISALLOW", "*"]
             ],
             "expected_products": [

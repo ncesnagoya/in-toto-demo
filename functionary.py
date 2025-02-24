@@ -420,8 +420,9 @@ def execute_step(
     """
     Stepを実行する
     """
-    msg = " Step" + step_name
-    print(msg, "を実行")
+    # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
+    msg = "Step " + step_name
+    print(msg, "開始")
 
     # Layout file検証
     print("Laytout fileを検証する")
@@ -789,6 +790,7 @@ def verify_step_products(
     products_item_list = set(step_verify.get_item_list(products_rule_list))
 
     # ▲All other rules only require materials or products paths(without hashes
+    # 2025.02.20 nosho materialsのファイル名のみの情報を取得
     materials_paths = set(materials_dict.keys())
     # ▲products_paths = set(products_dict.keys())
 
@@ -821,6 +823,9 @@ def verify_step_products(
         # ▲Initialize empty consumed set as fallback for rules thatdonotconsume
         # ▲artifacts.All rules except "disallow" and "require" consume artifact
         consumed = set()
+
+        # 2025.02.21 nosho artifacts_listを初期化
+        artifacts_list.clear()
 
         if _type == "match":
             # ▲consumed = verify_match_rule(
@@ -967,6 +972,9 @@ def create_link(
         )
         # ▲2025.02.14 nosho in_toto_run()で初めに実行していた文法チェック実施
         runlib._check_signer(signer)
+    # ▲2025.02.20 nosho keyがない(Inspection)場合の処理が抜けていたため追記
+    else:
+        signer = None
 
     # ▲elif func_gpg_keyid:
     # ▲    signer = GPGSigner(keyid=gpg_keyid, homedir=func_gpg_home)

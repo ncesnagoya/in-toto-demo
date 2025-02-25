@@ -18,12 +18,13 @@ from in_toto.models._signer import (
 from in_toto import verifylib, runlib
 import step_verify
 import os
+import sys
 # import shlex
 # import subprocess
 # from shutil import copyfile
 from in_toto.models.link import FILENAME_FORMAT
 import in_toto.settings
-# from securesystemslib._gpg import functions as gpg_interface
+from securesystemslib._gpg import functions as gpg_interface
 # import in_toto_run_step
 from in_toto.exceptions import BadReturnValueError
 from securesystemslib.exceptions import FormatError
@@ -402,17 +403,17 @@ def execute_step(
     step_name,
     layout_path,
     record_streams=False,
-    layout_gpg_keyid=None,
-    layout_gpg_use_default=False,
-    layout_gpg_home=None,
+    layout_gpg_keyid=None,  # 追記Ok
+    # layout_gpg_use_default=False, 不要
+    layout_gpg_home=None,  # 追記Ok
     exclude_patterns=None,
     base_path=None,
     compact_json=False,
     record_environment=False,
     normalize_line_endings=False,
     lstrip_paths=None,
-    metadata_directory=None,
-    link_dir_path=".",  # metadata_directory or link dir_path?
+    metadata_directory=None,  # 作成するメタデータの格納先パス
+    link_dir_path=".",  # 取得するメタデータの格納先パス
     use_dsse=True,
     timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
     verification_keys=None,
@@ -433,9 +434,18 @@ def execute_step(
 
     # Layout file検証
     print(">>    Laytout file検証開始")
+
+    # 2025.02.24 nosho 引数チェック（in_toto_verify.py > main()より layoutの署名検証鍵）
+    if not (layout_gpg_keyid or verification_keys):
+        sys.exit(
+            "検証中止: Layout fileの署名検証鍵が指定されていない"
+        )
+    # 2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
     layout = _verify_layout(
         layout_path,
-        verification_keys,
+        verification_keys=verification_keys,
+        gpg_keyid=layout_gpg_keyid,
+        gpg_home=layout_gpg_home,
         )
 
     # # ▲確認用2025.01.30 nosho layout file検証のチェック
@@ -506,6 +516,8 @@ def execute_step(
 def _verify_layout(
     layout_path,
     verification_keys=None,
+    gpg_keyid=None,
+    gpg_home=None,
 ):
     """
     Layout fileを検証する
@@ -536,12 +548,20 @@ def _verify_layout(
     # ▲print("Layout fileの公開鍵をロード")
     layout_key_dict = {}
 
-    # ▲layout_key_dict.update(
-    signer = load_public_key_from_file(
-        # ▲[self.verification_keys]   # 鍵のfile pathはlist型 →str型
-        verification_keys
-    )
-    layout_key_dict[signer["keyid"]] = signer
+    # 2025.02.24 nosho 公式オプション引数の機能は保持　gpg鍵用の処理
+    if gpg_keyid is not None:
+        layout_key_dict.update(
+            gpg_interface.export_pubkeys(gpg_keyid, homedir=gpg_home)
+        )
+    # 2025.02.24 nosho 公式オプション引数の機能は保持　gpg以外の鍵用の処理
+    if verification_keys:
+        for path in verification_keys:
+            # ▲layout_key_dict.update(
+            key = load_public_key_from_file(path)
+            # ▲[self.verification_keys]   # 鍵のfile pathはlist型 →str型
+            #     ▲verification_keys
+            # ▲)
+            layout_key_dict[key["keyid"]] = key
 
     # Layout fileの署名検証
     # ▲2024.10.10 nosho 検証メッセージ追加

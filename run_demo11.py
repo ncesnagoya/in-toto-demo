@@ -21,8 +21,8 @@ import functionary
 
 NO_PROMPT = False
 create_layout_path = "create_layout10.py"
-layoutfile_path = "../owner_ecu01/root.layout"
-owner_pub_key = "../owner_ecu01/ecu01.pub"
+layout_path = "../owner_ecu01/root.layout"
+verification_keys = ["../owner_ecu01/ecu01.pub"]
 
 
 # 2024.10.02 nosho キーワード引数をもたせられるように変更
@@ -55,9 +55,9 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     # ▲2025.01.30 nosho Functionaryクラス解体
     functionary.execute_step(
         "code",
-        layoutfile_path=layoutfile_path,
-        owner_pubkey_path=owner_pub_key,
-        func_privkey_path="../functionary_code/code",
+        layout_path=layout_path,
+        verification_keys=verification_keys,
+        signing_key="../functionary_code/code",
         link_dir_path="link_metadata",
     )
     # ▲step = Functionary(
@@ -90,9 +90,9 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     # 2025.02.19 nosho Functionaryクラス解体
     functionary.execute_step(
         "build",
-        layoutfile_path=layoutfile_path,
-        owner_pubkey_path=owner_pub_key,
-        func_privkey_path="../functionary_build/build",
+        layout_path=layout_path,
+        verification_keys=verification_keys,
+        signing_key="../functionary_build/build",
         link_dir_path="link_metadata",
     )
 
@@ -126,9 +126,9 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     # ▲2025.02.19 nosho Functionaryクラス解体
     functionary.execute_step(
         "package",
-        layoutfile_path=layoutfile_path,
-        owner_pubkey_path=owner_pub_key,
-        func_privkey_path="../functionary_package/package",
+        layout_path=layout_path,
+        verification_keys=verification_keys,
+        signing_key="../functionary_package/package",
         link_dir_path="link_metadata",
     )
 
@@ -182,8 +182,8 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     #     inspect=True
     # )
     # step.set_layout(
-    #     layoutfile_path="root.layout",
-    #     owner_pubkey_path="ecu01.pub",
+    #     layout_path="root.layout",
+    #     verification_keys="ecu01.pub",
     # )
     # step.set_linkdir(
     #     link_dir_path="."
@@ -195,9 +195,9 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     # ▲2025.02.19 nosho Functionaryクラス解体
     functionary.execute_step(
         "untar",
-        layoutfile_path=layoutfile_path,
-        owner_pubkey_path=owner_pub_key,
-        # func_privkey_path=None,
+        layout_path=layout_path,
+        verification_keys=verification_keys,
+        # signing_key=None,
         # link_dir_path="link_metadata",
         inspect=True,
     )

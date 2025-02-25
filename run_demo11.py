@@ -170,11 +170,11 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
     copyfile("develop_repository/link_metadata/package.e5619639.link",
              "final_product/package.e5619639.link")  # test no160でコメントアウト
     copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
-    print("final_products作成完了")
+    print("final products作成完了")
 
-    print(os.getcwd())
+    # print(os.getcwd())
 
-    print("Final_products検証(Inspection開始)")
+    # print("Final_products検証(Inspection開始)")
     os.chdir("final_product")
     # step.set_step(
     #     name="untar",
@@ -201,7 +201,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
         # link_dir_path="link_metadata",
         inspect=True,
     )
-    
+
     return "検証完了"
 
 

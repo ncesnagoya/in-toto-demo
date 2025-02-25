@@ -422,10 +422,10 @@ def execute_step(
     """
     # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
     msg = "Step " + step_name
-    print(msg, "開始")
+    print(">>「", msg, "」開始")
 
     # Layout file検証
-    print("Laytout fileを検証する")
+    print(">>    Laytout file検証開始")
     layout = verify_layout(
         layoutfile_path,
         owner_pubkey_path,
@@ -436,7 +436,7 @@ def execute_step(
     # ▲return 0
 
     # materials検証
-    print("materialsを検証する")
+    print(">>    materials検証開始")
     layout_step, materials_dict = verify_step_materials(
         step_name,
         layout,
@@ -451,7 +451,7 @@ def execute_step(
 
     # command実行
     # 対象のStep情報からcommandの情報を取得する
-    print("commandを実行する")
+    print(">>    command実行開始")
     command, byproducts = exeute_command(
         layout_step,
         timeout,
@@ -463,7 +463,7 @@ def execute_step(
     # ▲return 0
 
     # products検証
-    print("productsを検証する")
+    print(">>    products検証開始")
     products_dict = verify_step_products(
         layout_step,
         materials_dict,
@@ -475,7 +475,7 @@ def execute_step(
     # ▲return 0
 
     # Link metadata作成
-    print("Link metadataを作成する")
+    print(">>    Link metadata作成開始")
     create_link(
         step_name,
         materials_dict,
@@ -492,7 +492,7 @@ def execute_step(
     # ▲確認用2025.02.03 nosho Link metadata作成のチェック
     # ▲print("Link metadata作成が正常に実行できました")
     # msg追加
-    print(msg, "完了")
+    print(">>「", msg, "」完了")
     return 0
 
 
@@ -549,7 +549,7 @@ def verify_layout(
     verifylib.verify_layout_expiration(layout)
     # ▲2024.10.10 nosho 検証メッセージ追加
     # ▲print("Layout fileの有効期限検証OK")
-    print("Layout file検証完了")
+    print(">>    Layout file検証完了")
 
     return layout
 
@@ -583,16 +583,16 @@ def verify_step_materials(
             exit("署名鍵を指定してください")
 
         # ★Test★　指定したStepがLayout fileにない場合の挙動確認
-        # ▲2024.10.10 nosho 検証メッセージ追加
-        msg = step_name + " Step"
+        # ▲2024.10.10 nosho 検証メッセージ追加 →利用しない2025.02.24 nosho
+        # msg = step_name + " Step"
         # ▲print(msg, "情報を取得")
         name_list = list(step.name for step in layout.steps)
         index = name_list.index(step_name)
         layout_step = layout.steps[index]
 
     else:
-        # ▲2024.10.10 nosho 検証メッセージ追加
-        msg = step_name + " Inspection"
+        # ▲2024.10.10 nosho 検証メッセージ追加 →利用しない2025.02.24 nosho
+        # msg = step_name + " Inspection"
         # ▲print(msg, "情報を取得")
         name_list = list(step.name for step in layout.inspect)
         index = name_list.index(step_name)
@@ -677,7 +677,7 @@ def verify_step_materials(
             )
 
             # 計算したハッシュとLink metadataのハッシュを比較
-            consumed = step_verify.verify_match_rule(
+            consumed = step_verify.verify_match_artifacts_rule(
                 rule,
                 artifacts_dict,
                 match_link_dict,
@@ -729,7 +729,7 @@ def verify_step_materials(
         materials_item_list -= consumed
     # ▲print("step_verify.materials検証OK")
     # ▲2024.10.10 nosho 検証メッセージ追加
-    print(msg, "のmaterials検証完了")
+    print(">>    materials検証完了")
 
     return layout_step, materials_dict
 
@@ -757,7 +757,7 @@ def exeute_command(
 
     if byproducts["stderr"]:
         raise BadReturnValueError("")
-    print("commandの実行完了")
+    print(">>    command実行完了")
 
     return command, byproducts
 
@@ -909,7 +909,7 @@ def verify_step_products(
         # RULE_TRACE["trace"].append(
         #     {"rule": rule, "queue": list(artifacts_queue)}
         # )
-    print("products検証完了")
+    print(">>    products検証完了")
 
     return products_dict
 
@@ -997,6 +997,6 @@ def create_link(
         # ▲LOG.info("Storing link metadata to '%s'...", filename)
         # ▲print("Storing link metadata to ...", filename)
         link_metadata.dump(filename)
-        print("Link metadata作成完了")
+        print(">>    Link metadata作成完了")
 
     return link_metadata

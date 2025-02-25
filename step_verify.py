@@ -899,20 +899,22 @@ def verify_command(command, expected_command):
     # ▲7.11 nosho list型からset型へ変換して比較する
     # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
     # ▲→に伴う変更（msg削除するとif文の中の処理がなくなる）
-    # ▲if set(command) == set(expected_command):
-    if set(command) != set(expected_command):
+    if set(command) == set(expected_command):
+        # if set(command) != set(expected_command):
         # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
-        # ▲print("commandの一致")
-        # ▲else:
+        # print("commandの一致")
+        pass
+    else:
         # ▲2024.10.23 nosho コメントを日本語に変更
-        raise ExecutingDiffCommandError(
+        raise ExecutingDiffCommandError(  # ★→「Layout fileで指定された通りの」
             " 実行したcommand '{0}' とLayout fileで指定されたcommand '{1}'が異なる".format(
                 command, expected_command
             )
         )
 
 
-def verify_match_rule(
+def verify_match_artifacts_rule(
+    # 2025.02.21 nosho 関数名変更(関数名がかぶっていたため)
         rule,
         artifacts_dict,
         match_link_dict,
@@ -951,6 +953,7 @@ def verify_match_rule(
     # ▲The rule can only consume artifacts if the destination link exists
     # ▲dest_link = links.get(rule_data["dest_name"])
     # ▲if not dest_link:
+    # 2025.02.10 nosho matchルールに紐づくLink metadataがなければ検証不可
     if not match_link_dict:
         return consumed
 

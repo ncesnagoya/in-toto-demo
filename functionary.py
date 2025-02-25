@@ -459,6 +459,7 @@ def execute_step(
         inspect,
         link_dir_path,
         signing_key=signing_key,
+        gpg_keyid=link_gpg_keyid,
         )
 
     # # ▲確認用2025.01.30 nosho materials検証のチェック
@@ -584,9 +585,9 @@ def _verify_step_materials(
         step_name,
         layout,
         inspect=False,
-        link_dir_path=".",        
+        link_dir_path=".",
         signing_key=None,
-        link_gpg_keyid=None
+        gpg_keyid=None
 ):
 
     """
@@ -609,7 +610,7 @@ def _verify_step_materials(
         # 2025.02.24 nosho 引数チェック（in_toto_run.py > main()より layoutの署名検証鍵）
         # if not signing_key:
         #     exit("署名鍵を指定してください")
-        if sum([bool(link_gpg_keyid), bool(signing_key)]) != 1:
+        if sum([bool(gpg_keyid), bool(signing_key)]) != 1:
             sys.exit("検証中止: Link metadataの署名鍵を指定してください")
 
         # ★Test★　指定したStepがLayout fileにない場合の挙動確認

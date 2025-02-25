@@ -419,7 +419,7 @@ def execute_step(
     verification_keys=None,
     inspect=False,
     signing_key=None,
-    link_gpg_keyid=None,
+    link_gpg_keyid=None,  # 追記Ok
     link_gpg_use_default=False,
     link_gpg_home=None,
     substitution_parameters=None,  # ??
@@ -437,9 +437,7 @@ def execute_step(
 
     # 2025.02.24 nosho 引数チェック（in_toto_verify.py > main()より layoutの署名検証鍵）
     if not (layout_gpg_keyid or verification_keys):
-        sys.exit(
-            "検証中止: Layout fileの署名検証鍵が指定されていない"
-        )
+        sys.exit("検証中止: Layout fileの署名検証鍵が指定されていない")
     # 2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
     layout = _verify_layout(
         layout_path,
@@ -454,12 +452,13 @@ def execute_step(
 
     # materials検証
     print(">>    materials検証開始")
+    # 2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
     layout_step, materials_dict = _verify_step_materials(
         step_name,
         layout,
         inspect,
-        signing_key,
-        link_dir_path
+        link_dir_path,
+        signing_key=signing_key,
         )
 
     # # ▲確認用2025.01.30 nosho materials検証のチェック
@@ -585,8 +584,9 @@ def _verify_step_materials(
         step_name,
         layout,
         inspect=False,
+        link_dir_path=".",        
         signing_key=None,
-        link_dir_path=".",
+        link_gpg_keyid=None
 ):
 
     """
@@ -606,8 +606,11 @@ def _verify_step_materials(
     if not inspect:
         # ▲Layout file/Step実行の場合、functionaryの秘密鍵が必須。
         # ▲一方、Layout file/Inspection実行の場合、Link metadataへの署名は必須ではない
-        if not signing_key:
-            exit("署名鍵を指定してください")
+        # 2025.02.24 nosho 引数チェック（in_toto_run.py > main()より layoutの署名検証鍵）
+        # if not signing_key:
+        #     exit("署名鍵を指定してください")
+        if sum([bool(link_gpg_keyid), bool(signing_key)]) != 1:
+            sys.exit("検証中止: Link metadataの署名鍵を指定してください")
 
         # ★Test★　指定したStepがLayout fileにない場合の挙動確認
         # ▲2024.10.10 nosho 検証メッセージ追加 →利用しない2025.02.24 nosho

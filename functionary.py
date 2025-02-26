@@ -447,6 +447,13 @@ def execute_step(
     if not inspect:
         # msg文作成
         msg = "Step " + step_name
+
+        # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
+        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
+        # ▲（in_toto_run.py > main()より layoutの署名検証鍵）
+        if sum([bool(gpg), bool(signing_key)]) != 1:
+            # ▲error()は最終的にexit()でエラーメッセージを吐く
+            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")        
     else:
         msg = "Inspection " + step_name
     print(">>「", msg, "」開始")
@@ -465,21 +472,6 @@ def execute_step(
         layout_gpg_keyid,
         layout_gpg_home,
     )
-
-    if not inspect:
-        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-6）
-        # Stepのcommand情報取得
-        link_cmd_args = layout.expected_command
-
-        # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
-        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
-        # ▲（in_toto_run.py > main()より layoutの署名検証鍵）
-        if sum([bool(gpg), bool(signing_key)]) != 1:
-            # ▲error()は最終的にexit()でエラーメッセージを吐く
-            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
-    else:
-        # Inspectionのcommand情報取得
-        link_cmd_args = layout.run
 
     # 秘密鍵のパスワード をコマンドライン引数として受け取るための設定を定義
     password, prompt = parse_password_and_prompt_args(args_dict)
@@ -552,10 +544,19 @@ def execute_step(
         )
 
         # command実行
+        print(">>    command実行開始")
         # 対象のStep情報からcommandの情報を取得する
         # ▲2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
+        # Layout.step/Inspect情報を取得した後にcommand情報取得
+        if not inspect:
+            # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-6）
+            # Stepのcommand情報取得
+            link_cmd_args = layout_step.expected_command
+        else:
+            # Inspectionのcommand情報取得
+            link_cmd_args = layout_step.run
+
         # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-5）
-        print(">>    command実行開始")
         byproducts = _exeute_cmd(
             link_cmd_args,
             # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-5）

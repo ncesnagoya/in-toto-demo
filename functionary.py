@@ -417,12 +417,8 @@ def execute_step(
     layout_gpg_home=None,
     verification_keys=None,
     link_dir_path=".",  # 取得するメタデータの格納先パス
-    # substitution_parameters=None, # アーティファクトルールやコマンドの置換パラメータ
-    # persist_inspection_links=True,    # 検査用リンクメタデータはすべて保存する
-    # inspect_timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,cmd実行はStep/Inspectで同じ
     record_streams=True,   # in_toto_runの引数↓
     gpg=None,  # 追記Ok # layoutと変数名が被るためlink_から始める
-    # link_gpg_use_default=False,
     gpg_home=None,
     exclude_patterns=None,
     base_path=None,
@@ -443,16 +439,13 @@ def execute_step(
 
     """
     # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
-    # ▲Step/Inspectionで条件分岐（1.メッセージが異なる、2.Link署名鍵の有無が異なる）
     if not inspect:
         # msg文作成
         msg = "Step " + step_name
 
         # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
         # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
-        # ▲（in_toto_run.py > main()より layoutの署名検証鍵）
         if sum([bool(gpg), bool(signing_key)]) != 1:
-            # ▲error()は最終的にexit()でエラーメッセージを吐く
             sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
     else:
         msg = "Inspection " + step_name
@@ -461,7 +454,6 @@ def execute_step(
     # Layout file検証
     print(">>    Laytout file検証開始")
     # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
-    # ▲（in_toto_verify.py > main()より layoutの署名検証鍵）
     if not (layout_gpg_keyid or verification_keys):
         sys.exit(">>    検証中止: Layout fileの署名検証鍵が指定されていない")
 
@@ -474,7 +466,7 @@ def execute_step(
     )
 
     # 署名鍵が暗号化されている場合のパスワードをプロンプトから受け取るための設定
-    # arg_passwordは3つの型（str, bool, NoneType）を持つため条件分岐を実装
+    # ▲arg_passwordは3つの型（str, bool, NoneType）を持つため条件分岐を実装
     if arg_password is not None:
         password, prompt = parse_password_and_prompt_args(arg_password)
     else:
@@ -552,9 +544,8 @@ def execute_step(
         print(">>    command実行開始")
         # 対象のStep情報からcommandの情報を取得する
         # ▲2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
-        # Layout.step/Inspect情報を取得した後にcommand情報取得
+        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-6）
         if not inspect:
-            # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-6）
             # Stepのcommand情報取得
             link_cmd_args = layout_step.expected_command
         else:
@@ -603,11 +594,11 @@ def execute_step(
         )
 
     except Exception as e:  # pylint: disable=broad-exception-caught
-        # LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
+        # ▲LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
         print(">>    ", e, " : ", msg, " の失敗")
         sys.exit(1)
 
-    # msg追加
+    # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
     print(">>「", msg, "」完了")
     return 0
 
@@ -629,31 +620,21 @@ def _verify_layout(
         TimeExpirationError
 
     """
-    # ▲2024.10.4 nosho ディレクトリ移動は最上位の関数へ移動
-    # ▲Stepを実行するディレクトリへ移動（demo2/develop_repository/)
-    # ▲os.chdir("develop_repository")
-
-    # ▲Layout fileを取得(シーケンス図2.1)
-    # ▲2024.10.10 nosho 検証メッセージ追加
-    # Layout fileのロード
-    # ▲print("Layout fileを取得")
+    # Layout fileのロード    
     metadata = Metadata.load(layout_path)
 
-    # ▲Layout fileの検証(シーケンス図2.2)
-    # ▲Layout fileの署名検証に必要な公開鍵を取得
+    # Layout fileの公開鍵をロード
     # ▲2024.6.21 nosho Layout file検証の関数を使わないように変更
     # ▲2024.11.06 in-totov3.0.0に合わせて変更
-    # Layout fileの公開鍵をロード
-    # ▲print("Layout fileの公開鍵をロード")
     layout_key_dict = {}
 
-    # 2025.02.24 nosho 公式オプション引数の機能は保持（レビュー記録表_20250218.xlsx L70-2）
+    # ▲2025.02.24 nosho 公式オプション引数の機能は保持（レビュー記録表_20250218.xlsx L70-2）
     #  gpg鍵用の処理
     if gpg_keyid is not None:
         layout_key_dict.update(
             gpg_interface.export_pubkeys(gpg_keyid, homedir=gpg_home)
         )
-    # 2025.02.24 nosho 公式オプション引数の機能は保持（レビュー記録表_20250218.xlsx L70-2）
+    # ▲2025.02.24 nosho 公式オプション引数の機能は保持（レビュー記録表_20250218.xlsx L70-2）
     # gpg以外の鍵用の処理
     if verification_keys:
         for path in verification_keys:
@@ -665,18 +646,12 @@ def _verify_layout(
             layout_key_dict[key["keyid"]] = key
 
     # Layout fileの署名検証
-    # ▲2024.10.10 nosho 検証メッセージ追加
-    # ▲print("Layout fileの署名を検証中")
     verifylib.verify_metadata_signatures(metadata, layout_key_dict)
-    # ▲2024.10.10 nosho 検証メッセージ追加
-    # ▲print("Layout fileの署名検証OK")
 
     # Layout fileの有効期限検証
-    # ▲print("Layout fileの有効期限を検証中")
     layout = metadata.get_payload()
     verifylib.verify_layout_expiration(layout)
-    # ▲2024.10.10 nosho 検証メッセージ追加
-    # ▲print("Layout fileの有効期限検証OK")
+
     print(">>    Layout file検証完了")
 
     return layout
@@ -691,6 +666,7 @@ def _verify_step_materials(
         base_path=None,
         normalize_line_endings=False,
         lstrip_paths=None,
+        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
         # signing_key=None,
         # gpg_keyid=None
 ):
@@ -701,8 +677,8 @@ def _verify_step_materials(
     """
     # ▲2025.2.10 nosho Option引数のデータ型チェック
     # ▲2025.02.19 nosho 引数の無効値判定はしない（レビュー記録表_20250218.xlsx L62）
-    # if link_dir_path:
-    #     runlib._check_str(link_dir_path)
+    # ▲if link_dir_path:
+    # ▲    runlib._check_str(link_dir_path)
 
     # layout fileからStep/Inspectionの情報を取得する
     # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
@@ -710,62 +686,38 @@ def _verify_step_materials(
     # ▲print(msg, "情報をLayout fileから取得")
 
     if not inspect:
-        # ▲Layout file/Step実行の場合、functionaryの秘密鍵が必須。
-        # ▲一方、Layout file/Inspection実行の場合、Link metadataへの署名は必須ではない
-        # 2025.02.24 nosho 引数チェック（レビュー記録表_20250218.xlsx L70-3）
-        # （in_toto_run.py > main()より layoutの署名検証鍵）
-        # if not signing_key:
-        #     exit("署名鍵を指定してください")
-        # if sum([bool(gpg_keyid), bool(signing_key)]) != 1:
-        #     sys.exit("検証中止: Link metadataの署名鍵を指定してください")
+        # ▲2025.02.24 nosho 引数チェック（レビュー記録表_20250218.xlsx L70-3）
+        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
+        # ▲if not signing_key:
+        # ▲    exit("署名鍵を指定してください")
+        # ▲if sum([bool(gpg_keyid), bool(signing_key)]) != 1:
+        # ▲    sys.exit("検証中止: Link metadataの署名鍵を指定してください")
 
         # ★Test★　指定したStepがLayout fileにない場合の挙動確認
-        # ▲2024.10.10 nosho 検証メッセージ追加 →利用しない2025.02.24 nosho
-        # msg = step_name + " Step"
-        # ▲print(msg, "情報を取得")
         name_list = list(step.name for step in layout.steps)
         index = name_list.index(step_name)
         layout_step = layout.steps[index]
 
     else:
-        # ▲2024.10.10 nosho 検証メッセージ追加 →利用しない2025.02.24 nosho
-        # msg = step_name + " Inspection"
-        # ▲print(msg, "情報を取得")
         name_list = list(step.name for step in layout.inspect)
         index = name_list.index(step_name)
         layout_step = layout.inspect[index]
 
     # Stepの処理(シーケンス図2.4)
-    # ▲2024.7.4 nosho 追記 仮のLink metadataを取得するためにitem_listを取得
-    # ▲2024.10.10 nosho 検証メッセージ追加
-    # ▲print(msg, "のmaterials情報を取得")
     # materials情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     materials_rule_list = step_verify.get_rule_list(layout_step, "materials")
     materials_item_list = set(step_verify.get_item_list(materials_rule_list))
 
-    # materials検証
-    # ▲2024.6.24 nosho
-    # ▲materials情報がない場合はmaterials検証を行わないようにする処理はverify_step_materials内に記載
-    # ▲2024.7.4 nosho 変更 追記した仮link metadataとrule_listを引数に持たせる
-    # ▲2024.7.11 nosho MATCHルールのStep名に紐づくLink metadataのデータを取得
-    # ▲データ取得とともにLink metadataの検証も行う
-    # ▲2024.10.10 nosho 検証メッセージ追加
-    # ▲print(msg, "のmaterials検証中")
-    # ▲chain_link_dict = step_verify.verify_step_materials(
-    # ▲    # step_data,
-    # ▲    materials_rule_list,
-    # ▲    materials_item_list,
-    # ▲    # unfinished_link,
-    # ▲    layout,
-    # ▲    self.link_dir_path
-    # ▲)
-
     # ▲2025.02.10 nosho materials情報を格納するための辞書
     materials_dict = {}
+    # ▲2025.02.26 nosho products検証と処理の流れを統一させる（レビュー記録表_20250218.xlsx L64）
+    artifacts_list = []
+
     # ▲2025.2.10 nosho 以下step_verify.verify_step_materials()の中身
     # ▲2024.7.30 in_toto_match_products()を利用する方向で修正
-    chain_link_dict = {}
-    consumed = set()
+    # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
+    # ▲chain_link_dict = {}
+
     # ▲items = set(item_list)
     # # ▲print("items", items)
     # ▲verifylib.RULE_TRACE["source_type"] = "materials"
@@ -774,6 +726,11 @@ def _verify_step_materials(
         # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
         _type = rule["rule_type"]
         pattern = rule["pattern"]
+
+        # ▲2025.02.26 nosho products検証と処理の流れを統一させる
+        consumed = set()
+        # 2025.02.21 nosho artifacts_listを初期化（レビュー記録表_20250218.xlsx L64）
+        artifacts_list.clear()
 
         # ▲if rule["rule_type"] == "match":
         if _type == "match":
@@ -790,10 +747,7 @@ def _verify_step_materials(
             authorized_keyid = str(match_step_data.pubkeys[0])
             authorized_key = layout.keys.get(authorized_keyid)
 
-            # ▲2024.7.11 chain_link_dictを取得
             # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
-            # ▲2024.10.10 nosho 検証メッセージ追加
-            # ▲print("MATCHルールで指定された", match_step_name, "のLink metadata検証中")
             match_link_dict = step_verify.verify_chain_link(
                 match_step_data,
                 # layout,
@@ -801,11 +755,12 @@ def _verify_step_materials(
                 link_dir_path
                 )
 
-            # Step名に紐づくLink metadataデータ（辞書）
-            chain_link_dict[match_step_name] = match_link_dict
+            # ▲Step名に紐づくLink metadataデータ（辞書）
+            # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
+            # ▲chain_link_dict[match_step_name] = match_link_dict
 
             # ▲2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
-            # ▲2025.2.17 noshoハッシュ計算どっち使う？
+            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
             # ▲products_hash = step_verify.hash_artifact(pattern)
             artifacts_list = []
             artifacts_list.append(pattern)
@@ -860,17 +815,14 @@ def _verify_step_materials(
             # ▲        "materialsのファイルリストに意図しないファイルが存在する"
             # ▲    )
 
-        else:
-            print("ERROR", _type, "はmaterials検証の指定ルールではない")
-            # ▲2025.2.10 nosho ルールタイプは検証前にチェック済み
-            # ▲raise FormatError(
-            # ▲    "Invaldid rule type '{}'.".format(_type)
-            # ▲)
+        # ▲2025.02.26 nosho products検証と処理の流れを統一させる
+        else:   # pragma: no cover (unreachable)
+            raise securesystemslib.exceptions.FormatError(
+                "Invaldid rule type '{}'.".format(_type)
+            )
 
-        # ▲items -= consumed
         materials_item_list -= consumed
-    # ▲print("step_verify.materials検証OK")
-    # ▲2024.10.10 nosho 検証メッセージ追加
+
     print(">>    materials検証完了")
 
     return layout_step, materials_dict
@@ -890,7 +842,7 @@ def _exeute_cmd(
     else:
         byproducts = {}
 
-    # 仕様追加：command実行時のエラー
+    # ▲仕様追加：command実行時のエラー
     if byproducts["stderr"]:
         raise BadReturnValueError("")
     print(">>    command実行完了")
@@ -907,65 +859,32 @@ def _verify_step_products(
         normalize_line_endings,
         lstrip_paths,
 ):
-
     """
     products検証を実行する
     verifylib.py > verify_item_rules()をベースに作成
     """
-    # ▲if source_type not in ["materials", "products"]:
-    # ▲raise securesystemslib.exceptions.FormatError(
-    # ▲    "Argument 'source_type' of function 'verify_item_rules' has to be "
-    # ▲    "one of 'materials' or 'products'. Got: '{}'".format(source_type)
-    # ▲)
-
-    # #▲ Create shortcuts to item's materials and products (including hashes),
-    # #▲ required to verify "modify" and "match" rules.
-    # ▲materials_dict = links[source_name].materials
-    # ▲products_dict = links[source_name].products
-
     # products情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     products_rule_list = step_verify.get_rule_list(layout_step, "products")
-
-    # ▲products_item_list：(Linkに書き込むデータlist = disallow, delete除く)
     # ★Test★　deleteを指定した場合の挙動のテスト必要
     products_item_list = set(step_verify.get_item_list(products_rule_list))
 
-    # ▲All other rules only require materials or products paths(without hashes
-    # 2025.02.20 nosho materialsのファイル名のみの情報を取得
+    # ▲2025.02.20 nosho materialsのファイル名のみの情報を取得
+    # materials情報との比較検証が必要なためmaterialsデータを設定
     materials_paths = set(materials_dict.keys())
     # ▲products_paths = set(products_dict.keys())
-
-    # ▲Depending on the source type we create the artifact queue from theitem's
-    # ▲materials or products and use it to keep track of(not)consumed artifacts
-    # ▲The queue also only contains aritfact keys (without hashes)
-    # ▲artifacts = getattr(links[source_name], source_type)
-    # ▲artifacts_queue = set(artifacts.keys())
-
-    # ▲Reset and re-populate rule traceback info dict for a rich errormessage
-    # ▲RULE_TRACE.clear()
-    # ▲RULE_TRACE["source_name"] = source_name
-    # ▲RULE_TRACE["source_type"] = source_type
-    # ▲RULE_TRACE["materials"] = list(materials_dict)
-    # ▲RULE_TRACE["products"] = list(products_dict)
-    # ▲RULE_TRACE["trace"] = []
 
     products_dict = {}
     # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
     artifacts_list = []
 
     for rule in products_rule_list:
-        # ▲LOG.info("Verifying '%s'...", " ".join(rule))
-
-        # ▲Parse the rule and create two shortcuts to contained rule data
-        # ▲rule_data = in_toto.rulelib.unpack_rule(rule)
+        # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
         _type = rule["rule_type"]
         pattern = rule["pattern"]
 
-        # ▲Initialize empty consumed set as fallback for rules thatdonotconsume
-        # ▲artifacts.All rules except "disallow" and "require" consume artifact
         consumed = set()
 
-        # 2025.02.21 nosho artifacts_listを初期化
+        # ▲2025.02.21 nosho artifacts_listを初期化（レビュー記録表_20250218.xlsx L64）
         artifacts_list.clear()
 
         if _type == "match":
@@ -1065,10 +984,7 @@ def _verify_step_products(
             )
 
         products_item_list -= consumed
-        # ▲Append rule and copy of queue to global info for a rich errormessage
-        # ▲RULE_TRACE["trace"].append(
-        #  ▲   {"rule": rule, "queue": list(artifacts_queue)}
-        # ▲)
+
     print(">>    products検証完了")
 
     return products_dict
@@ -1097,12 +1013,8 @@ def _create_link(
         ):
     """
     Link metadataを作成する
+    runlib.py > in_toto_run()L576以降の処理をそのまま移植
     """
-    # ▲2025.02.19 nosho 引数の無効値判定はしない（レビュー記録表_20250218.xlsx L62）
-    # ▲2025.02.17 nosho materials検証時にもチェックしているため不要？
-    # if link_dir_path:
-    #     runlib._check_str(link_dir_path)
-
     environment = {}
     if record_environment:
         environment["workdir"] = os.getcwd().replace("\\", "/")
@@ -1124,7 +1036,7 @@ def _create_link(
         link_metadata = Metablock(signed=link, compact_json=compact_json)
 
     if signer:
-        # LOG.info("Signing link metadata using passed signer...")
+        # ▲LOG.info("Signing link metadata using passed signer...")
         pass
 
     elif gpg_keyid:

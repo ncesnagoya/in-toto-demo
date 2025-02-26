@@ -498,10 +498,6 @@ def execute_step(
         layout_gpg_home,
     )
 
-    # # ▲確認用2025.01.30 nosho layout file検証のチェック
-    # ▲print("layout file検証が正常に実行できました")
-    # ▲return 0
-
     # materials検証
     print(">>    materials検証開始")
     # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-3）
@@ -530,10 +526,6 @@ def execute_step(
         # gpg_keyid=link_gpg,
     )
 
-    # # ▲確認用2025.01.30 nosho materials検証のチェック
-    # ▲print("materials検証が正常に実行できました")
-    # ▲return 0
-
     # command実行
     # 対象のStep情報からcommandの情報を取得する
     # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
@@ -546,10 +538,6 @@ def execute_step(
         inspect
     )
 
-    # #▲ 確認用2025.01.30 nosho command実行のチェック
-    # ▲print("command実行が正常に実行できました")
-    # ▲return 0
-
     # products検証
     print(">>    products検証開始")
     products_dict = _verify_step_products(
@@ -561,11 +549,6 @@ def execute_step(
         normalize_line_endings,
         lstrip_paths,
     )
-    # ▲ print("products_dict: ", products_dict)
-
-    # #▲ 確認用2025.02.03 nosho products検証のチェック
-    # ▲print("products検証が正常に実行できました")
-    # ▲return 0
 
     # Link metadata作成
     # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）

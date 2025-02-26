@@ -59,6 +59,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
         verification_keys=verification_keys,
         signing_key="../functionary_code/code",
         link_dir_path="link_metadata",
+        metadata_directory="link_metadata",
     )
     # ▲step = Functionary(
     # ▲    name="code",
@@ -94,6 +95,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
         verification_keys=verification_keys,
         signing_key="../functionary_build/build",
         link_dir_path="link_metadata",
+        metadata_directory="link_metadata",
     )
 
     # #▲ 2024.10.10 nosho no156のテスト用
@@ -130,6 +132,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
         verification_keys=verification_keys,
         signing_key="../functionary_package/package",
         link_dir_path="link_metadata",
+        metadata_directory="link_metadata",
     )
 
     # ▲step.set_step(
@@ -199,6 +202,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
         verification_keys=verification_keys,
         # signing_key=None,
         # link_dir_path="link_metadata",
+        metadata_directory="link_metadata",
         inspect=True,
     )
 

@@ -22,6 +22,7 @@ import sys
 # import shlex
 # import subprocess
 # from shutil import copyfile
+from getpass import getpass
 from in_toto.models.link import FILENAME_FORMAT
 import in_toto.settings
 from securesystemslib._gpg import functions as gpg_interface
@@ -29,9 +30,9 @@ from securesystemslib._gpg import functions as gpg_interface
 from in_toto.exceptions import BadReturnValueError
 import securesystemslib.exceptions
 # from in_toto.resolver import Resolver
-from in_toto.formats import _check_str, _check_str_list  # _check_hex,
+from in_toto.formats import _check_hex, _check_str, _check_str_list  
 from in_toto.models._signer import GPGSigner
-
+from in_toto.common_args import parse_password_and_prompt_args
 
 class Functionary():
     """
@@ -413,9 +414,9 @@ def execute_step(
     # persist_inspection_links=True,    # 検査用リンクメタデータはすべて保存する
     # inspect_timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT, # cmd実行はStep/Inspectで同じため削除
     record_streams=True,   # in_toto_runの引数↓
-    link_gpg=None,  # 追記Ok # layoutと変数名が被るためlink_から始める
-    link_gpg_use_default=False,
-    link_gpg_home=None,
+    gpg=None,  # 追記Ok # layoutと変数名が被るためlink_から始める
+    # link_gpg_use_default=False,
+    gpg_home=None,
     exclude_patterns=None,
     base_path=None,
     compact_json=False,
@@ -427,17 +428,56 @@ def execute_step(
     timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
     signing_key=None,   # path状態の署名鍵情報
     inspect=False,
+    args_dict=None,
 ):
     """
     Stepを実行する
+        **comment**  runlib.in_toto_run()
+
     """
     # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
+    # Step/Inspectionで条件分岐（1.メッセージが異なる、2.Link署名鍵の有無が異なる）
     if not inspect:
+        # msg文作成
         msg = "Step " + step_name
+        # 署名鍵のチェックとロード
         # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
         # （in_toto_run.py > main()より layoutの署名検証鍵）
-        if sum([bool(link_gpg), bool(signing_key)]) != 1:
-            sys.exit("検証中止: Link metadataの署名鍵を指定してください")
+        if sum([bool(gpg), bool(signing_key)]) != 1:
+            # ▲error()は最終的にexit()でエラーメッセージを吐く
+            # ▲parser.print_usage()
+            # ▲parser.error(
+            # ▲    "Specify either '--signing-key <path>' or '--gpg [<keyid>]'"
+            # ▲)
+            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
+
+        # 秘密鍵のパスワード をコマンドライン引数として受け取るための設定を定義
+        password, prompt = parse_password_and_prompt_args(args_dict)
+
+        # If `--gpg` was set without argument it has the value `True` and
+        # we will try to sign with the default key
+        gpg_use_default = gpg is True
+
+        # Otherwise we interpret it as actual keyid
+        gpg_keyid = None
+        if gpg is not True:
+            gpg_keyid = gpg
+        try:
+            signer = None
+            if signing_key:
+                if prompt:
+                    password = getpass()
+
+                if password is not None:
+                    password = password.encode()
+
+                signer = load_crypto_signer_from_pkcs8_file(
+                    signing_key, password
+                )
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            # LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
+            sys.exit(1)
+
     else:
         msg = "Inspection " + step_name
 
@@ -445,11 +485,10 @@ def execute_step(
 
     # Layout file検証
     print(">>    Laytout file検証開始")
-
     # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
     # （in_toto_verify.py > main()より layoutの署名検証鍵）
     if not (layout_gpg_keyid or verification_keys):
-        sys.exit("検証中止: Layout fileの署名検証鍵が指定されていない")
+        sys.exit(">>    検証中止: Layout fileの署名検証鍵が指定されていない")
 
     # 2025.02.24 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-2）
     layout = _verify_layout(
@@ -532,20 +571,30 @@ def execute_step(
     # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
     print(">>    Link metadata作成開始")
     # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
+    if signer:
+        runlib._check_signer(signer)
+
+    if gpg_keyid:
+        _check_hex(gpg_keyid)
+
     if metadata_directory:
         _check_str(metadata_directory)
 
+    # **comment**  runlib.in_toto_run()
     _create_link(
         step_name,
         materials_dict,
         products_dict,
         link_cmd_args,
+        gpg_keyid=gpg_keyid,
+        gpg_use_default=gpg_use_default,
+        gpg_home=gpg_home,
+        compact_json=compact_json,
         record_environment=record_environment,
+        metadata_directory=metadata_directory,
+        use_dsse=use_dsse,
         signing_key=signing_key,
         byproducts=byproducts,
-        compact_json=compact_json,
-        use_dsse=use_dsse,
-        metadata_directory=metadata_directory,
     )
 
     # ▲確認用2025.02.03 nosho Link metadata作成のチェック
@@ -1029,7 +1078,7 @@ def _create_link(
         products_dict,
         link_cmd_args,
         # record_streams=False,
-        gpg_keyid=None,  # gpgで渡す
+        gpg_keyid=None,
         gpg_use_default=False,
         gpg_home=None,
         # exclude_patterns=None,
@@ -1040,11 +1089,9 @@ def _create_link(
         # lstrip_paths=None,
         metadata_directory=None,
         use_dsse=True,
-        # signer=None,
-        signing_key=None,
-        # gpg=None,
+        signer=None,
+        # timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
         byproducts=None,
-        # link_dir_path=".",  # ??
         ):
     """
     Link metadataを作成する
@@ -1074,26 +1121,9 @@ def _create_link(
         # ▲LOG.info("Generating link metadata using Metablock...")
         link_metadata = Metablock(signed=link, compact_json=compact_json)
 
-    # ▲2025.02.14 nosho gpg鍵は使用しないため関連処理コメントアウト
-    # 2025.02.25 nosho 公式オプション引数の機能は保持 引数変更
-    # gpg_use_default = gpg is True
-    # gpg_keyid = None
-    # if gpg is not True:
-    #     gpg_keyid = gpg
-
-    # ▲2025.02.14 nosho signer取得処理（in-toto-run.py.main()）
-    # ※ 鍵が暗号化されている場合は考慮しない
-    signer = None
-    if signing_key:
-        password = None
-        signer = load_crypto_signer_from_pkcs8_file(
-            signing_key, password
-        )
-        # ▲2025.02.14 nosho in_toto_run()で初めに実行していた文法チェック実施
-        runlib._check_signer(signer)
-    # # ▲2025.02.20 nosho keyがない(Inspection)場合の処理が抜けていたため追記
-    # else:
-    #     signer = None
+    if signer:
+        # LOG.info("Signing link metadata using passed signer...")
+        pass
 
     elif gpg_keyid:
         signer = GPGSigner(keyid=gpg_keyid, homedir=gpg_home)
@@ -1101,6 +1131,7 @@ def _create_link(
     elif gpg_use_default:
         signer = GPGSigner(keyid=None, homedir=gpg_home)
 
+    # We need the signature's keyid to write the link to keyid infix'ed filename
     if signer:
         signature = link_metadata.create_signature(signer)
         signing_keyid = signature.keyid
@@ -1111,7 +1142,6 @@ def _create_link(
             filename = os.path.join(metadata_directory, filename)
 
         # ▲LOG.info("Storing link metadata to '%s'...", filename)
-        # ▲print("Storing link metadata to ...", filename)
         link_metadata.dump(filename)
         print(">>    Link metadata作成完了")
 

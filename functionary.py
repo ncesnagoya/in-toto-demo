@@ -435,7 +435,7 @@ def execute_step(
     timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
     signing_key=None,   # path状態の署名鍵情報
     inspect=False,
-    args_dict=None,
+    arg_password=None,
 ):
     """
     Stepを実行する
@@ -453,7 +453,7 @@ def execute_step(
         # ▲（in_toto_run.py > main()より layoutの署名検証鍵）
         if sum([bool(gpg), bool(signing_key)]) != 1:
             # ▲error()は最終的にexit()でエラーメッセージを吐く
-            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")        
+            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
     else:
         msg = "Inspection " + step_name
     print(">>「", msg, "」開始")
@@ -473,8 +473,13 @@ def execute_step(
         layout_gpg_home,
     )
 
-    # 秘密鍵のパスワード をコマンドライン引数として受け取るための設定を定義
-    password, prompt = parse_password_and_prompt_args(args_dict)
+    # 署名鍵が暗号化されている場合のパスワードをプロンプトから受け取るための設定
+    # arg_passwordは3つの型（str, bool, NoneType）を持つため条件分岐を実装
+    if arg_password is not None:
+        password, prompt = parse_password_and_prompt_args(arg_password)
+    else:
+        password = None
+        prompt = False
 
     # If `--gpg` was set without argument it has the value `True` and
     # we will try to sign with the default key

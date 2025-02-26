@@ -440,47 +440,8 @@ def execute_step(
     if not inspect:
         # msg文作成
         msg = "Step " + step_name
-        # 署名鍵のチェックとロード
-        # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
-        # （in_toto_run.py > main()より layoutの署名検証鍵）
-        if sum([bool(gpg), bool(signing_key)]) != 1:
-            # ▲error()は最終的にexit()でエラーメッセージを吐く
-            # ▲parser.print_usage()
-            # ▲parser.error(
-            # ▲    "Specify either '--signing-key <path>' or '--gpg [<keyid>]'"
-            # ▲)
-            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
-
-        # 秘密鍵のパスワード をコマンドライン引数として受け取るための設定を定義
-        password, prompt = parse_password_and_prompt_args(args_dict)
-
-        # If `--gpg` was set without argument it has the value `True` and
-        # we will try to sign with the default key
-        gpg_use_default = gpg is True
-
-        # Otherwise we interpret it as actual keyid
-        gpg_keyid = None
-        if gpg is not True:
-            gpg_keyid = gpg
-        try:
-            signer = None
-            if signing_key:
-                if prompt:
-                    password = getpass()
-
-                if password is not None:
-                    password = password.encode()
-
-                signer = load_crypto_signer_from_pkcs8_file(
-                    signing_key, password
-                )
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            # LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
-            sys.exit(1)
-
     else:
         msg = "Inspection " + step_name
-
     print(">>「", msg, "」開始")
 
     # Layout file検証
@@ -498,90 +459,142 @@ def execute_step(
         layout_gpg_home,
     )
 
-    # materials検証
-    print(">>    materials検証開始")
-    # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-3）
-    if exclude_patterns:
-        _check_str_list(exclude_patterns)
+    if not inspect:
+        # Stepのcommand情報取得
+        link_cmd_args = layout.expected_command
 
-    if base_path:
-        _check_str(base_path)
+        # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
+        # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
+        # （in_toto_run.py > main()より layoutの署名検証鍵）
+        if sum([bool(gpg), bool(signing_key)]) != 1:
+            # ▲error()は最終的にexit()でエラーメッセージを吐く
+            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
+    else:
+        # Inspectionのcommand情報取得
+        link_cmd_args = layout.run
 
-    if lstrip_paths:
-        _check_str_list(lstrip_paths)
+    # 秘密鍵のパスワード をコマンドライン引数として受け取るための設定を定義
+    password, prompt = parse_password_and_prompt_args(args_dict)
 
-    # 2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
-    layout_step, materials_dict = _verify_step_materials(
-        step_name,
-        layout,
-        inspect,
-        link_dir_path,
-        # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
-        exclude_patterns,
-        base_path,
-        normalize_line_endings,
-        lstrip_paths,
-        # 2025.02.24 nosho 署名鍵チェックはexecute_step()内で実施するため不要
-        # signing_key=signing_key,
-        # gpg_keyid=link_gpg,
-    )
+    # If `--gpg` was set without argument it has the value `True` and
+    # we will try to sign with the default key
+    gpg_use_default = gpg is True
 
-    # command実行
-    # 対象のStep情報からcommandの情報を取得する
-    # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
-    print(">>    command実行開始")
-    link_cmd_args, byproducts = _exeute_cmd(
-        layout_step,
-        # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-5）
-        record_streams,
-        timeout,
-        inspect
-    )
+    # Otherwise we interpret it as actual keyid
+    gpg_keyid = None
+    if gpg is not True:
+        gpg_keyid = gpg
 
-    # products検証
-    print(">>    products検証開始")
-    products_dict = _verify_step_products(
-        layout_step,
-        materials_dict,
-        # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
-        exclude_patterns,
-        base_path,
-        normalize_line_endings,
-        lstrip_paths,
-    )
+    # 今回Layoutからcommand情報を直接取得するため、command情報がない場合の処理は不要
+    # # If no_command is specified run in_toto_run without executing a command
+    # if args.no_command:
+    #     args.link_cmd = []
 
-    # Link metadata作成
-    # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
-    print(">>    Link metadata作成開始")
-    # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
-    if signer:
-        runlib._check_signer(signer)
+    # elif not args.link_cmd:  # pragma: no branch
+    #     parser.print_usage()
+    #     parser.error(
+    #         "No command specified."
+    #         " Please specify (or use the --no-command option)"
+    #     )
 
-    if gpg_keyid:
-        _check_hex(gpg_keyid)
+    try:
+        signer = None
+        if signing_key:
+            if prompt:
+                password = getpass()
 
-    if metadata_directory:
-        _check_str(metadata_directory)
+            if password is not None:
+                password = password.encode()
 
-    # **comment**  runlib.in_toto_run()
-    _create_link(
-        step_name,
-        materials_dict,
-        products_dict,
-        link_cmd_args,
-        gpg_keyid=gpg_keyid,
-        gpg_use_default=gpg_use_default,
-        gpg_home=gpg_home,
-        compact_json=compact_json,
-        record_environment=record_environment,
-        metadata_directory=metadata_directory,
-        use_dsse=use_dsse,
-        signing_key=signing_key,
-        byproducts=byproducts,
-    )
+            signer = load_crypto_signer_from_pkcs8_file(
+                signing_key, password
+            )
 
-    # ▲確認用2025.02.03 nosho Link metadata作成のチェック
-    # ▲print("Link metadata作成が正常に実行できました")
+        # 以下in_toto_run.py > main()のL301以降, runlib.in_toto_run()に相当する
+        # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-5）
+        if signer:
+            runlib._check_signer(signer)
+
+        if gpg_keyid:
+            _check_hex(gpg_keyid)
+
+        # 2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-3）
+        if exclude_patterns:
+            _check_str_list(exclude_patterns)
+
+        if base_path:
+            _check_str(base_path)
+
+        if metadata_directory:
+            _check_str(metadata_directory)
+
+        # materials検証
+        print(">>    materials検証開始")
+        # 2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
+        layout_step, materials_dict = _verify_step_materials(
+            step_name,
+            layout,
+            inspect,
+            link_dir_path,
+            # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
+            exclude_patterns,
+            base_path,
+            normalize_line_endings,
+            lstrip_paths,
+            # 2025.02.24 nosho 署名鍵チェックはexecute_step()内で実施するため不要
+            # signing_key=signing_key,
+            # gpg_keyid=link_gpg,
+        )
+
+        # command実行
+        # 対象のStep情報からcommandの情報を取得する
+        # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
+        print(">>    command実行開始")
+        link_cmd_args, byproducts = _exeute_cmd(
+            layout_step,
+            # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-5）
+            record_streams,
+            timeout,
+            inspect
+        )
+
+        # products検証
+        print(">>    products検証開始")
+        products_dict = _verify_step_products(
+            layout_step,
+            materials_dict,
+            # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
+            exclude_patterns,
+            base_path,
+            normalize_line_endings,
+            lstrip_paths,
+        )
+
+        # Link metadata作成
+        print(">>    Link metadata作成開始")
+        # 2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
+        # runlib.in_toto_run() L576以降同じ処理（レビュー記録表_20250218.xlsx L55-4）
+        _create_link(
+            step_name,
+            materials_dict,
+            products_dict,
+            link_cmd_args,
+            gpg_keyid=gpg_keyid,
+            gpg_use_default=gpg_use_default,
+            gpg_home=gpg_home,
+            compact_json=compact_json,
+            record_environment=record_environment,
+            metadata_directory=metadata_directory,
+            use_dsse=use_dsse,
+            signer=signer,
+            byproducts=byproducts,
+        )
+
+    except Exception as e:  # pylint: disable=broad-exception-caught
+        # LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
+        print(">>    ", e, " : ", msg, " の失敗")
+        sys.exit(1)
+
     # msg追加
     print(">>「", msg, "」完了")
     return 0

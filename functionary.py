@@ -437,6 +437,76 @@ def execute_step(
     Stepを実行する
         **comment**  runlib.in_toto_run()
 
+    Arguments:
+        step_name
+            検証対象のStep名 or Inspectionのユニークな名前
+        layout path
+            layout fileのパス
+        layout_gpg_keyid=None,(Option)
+            Layout fileの署名検証に使用されるローカルの gpg 鍵を識別するための keyid
+        layout_gpg_home=None,(Option)
+            gpg のホームディレクトリへのパス
+        verification_keys
+            Layout fileの署名検証をするための securesystemslib用の鍵
+        link_dir_path
+            取得するメタデータの格納先パス
+        record_streams=False,(Option)
+            リンクコマンドの標準出力と標準エラーを、コマンドの実行中に表示するだけでなく、リンクメタデータに記録するかどうかを示すbool値
+        gpg=None,(Option)
+            結果のリンクメタデータに署名するために gpg 鍵を利用するための鍵情報
+        gpg_home=None,(Option)
+            gpg のホームディレクトリへのパス
+        exclude_patterns=None,(Option)
+            アーティファクトとして記録される特定のファイルを除外するためのファイル名パターンのリスト
+            ["*.link*", ".git", "*.pyc", "*~"]
+        base_path=None,(Option)
+            アーティファクトを記録する相対パス
+        compact_json=False,(Option)
+            結果のリンクメタデータを メタデータを最もコンパクトな JSON 表現で記述するかどうかを示すboolean
+        record_environment=False,(Option)
+            結果のリンクメタデータに環境に関する情報を追加するかどうかを示す boolean
+        normalize_line_endings=False,(Option)
+            クロスプラットフォーム対応のために、ハッシュ化する前にアーティファクトの行末を正規化するかどうかを示す boolean
+        lstrip_paths=None,(Option)
+            結果のリンクメタデータに格納する前に、アーティファクトのパスの左側を削除するために使用するパスのリスト
+        metadata_directory=None,(Option)
+            結果のリンクメタデータ・ファイルを書き込むディレクトリ・パス
+        use_dsse=False,(Option)
+            メタデータの生成に DSSE を使用するかどうかを示すboolean
+        timeout
+            コマンドの最大タイムアウトを秒単位で示す整数
+        signing_key
+            結果のリンクメタデータに署名するための securesystemslib用の鍵のパス
+        inspect
+            Step or Inspectionのどちらを実行するかのbool値
+        arg_password
+            結果のリンクメタデータに署名するための鍵（signing_key）が暗号化されている場合のパスワード情報
+
+    Raises:
+        securesystemslib.exceptions.FormatError:
+            Passed arguments are malformed.
+
+        OSError: Cannot change to base path directory.
+
+        securesystemslib.exceptions.StorageError: Cannot hash artifacts.
+
+        PrefixError:
+            Left-stripping artifact paths results in non-unique dict keys.
+
+        subprocess.TimeoutExpired: Link command times out.
+
+        IOError, FileNotFoundError, NotADirectoryError, PermissionError:
+        Cannot write link metadata.
+
+        securesystemslib.exceptions.CryptoError, \
+            securesystemslib.exceptions.UnsupportedAlgorithmError:
+            Signing errors.
+
+        ValueError, OSError, securesystemslib._gpg.exceptions.CommandError, \
+            securesystemslib._gpg.exceptions.KeyNotFoundError:
+            gpg signing errors.
+    Returns:
+        結果の値（0）
     """
     # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
     if not inspect:
@@ -612,15 +682,22 @@ def _verify_layout(
     """
     Layout fileを検証する
 
-    return:
-        Layout file(layout型)
-
-    exception:
+    Arguments:
+        layout path
+            layout fileのパス
+        layout_gpg_keyid=None,(Option)
+            Layout fileの署名検証に使用されるローカルの gpg 鍵を識別するための keyid
+        layout_gpg_home=None,(Option)
+            gpg のホームディレクトリへのパス
+    Raises:
         SignatureVerificationError
         TimeExpirationError
 
+    Returns:
+        Layout file(layout型)
+
     """
-    # Layout fileのロード    
+    # Layout fileのロード
     metadata = Metadata.load(layout_path)
 
     # Layout fileの公開鍵をロード
@@ -673,6 +750,33 @@ def _verify_step_materials(
 
     """
     materials検証を実行する
+
+    Arguments:
+        step_name
+            実行するStepの名前
+        layout
+            Layout fileデータ（Layout型）
+        inspect
+            Step or Inspectionのどちらを実行するかのbool値
+        exclude_patterns=None,(Option)
+            アーティファクトとして記録される特定のファイルを除外するためのファイル名パターンのリスト
+            ["*.link*", ".git", "*.pyc", "*~"]
+        base_path=None,(Option)
+            アーティファクトを記録する相対パス
+        normalize_line_endings=False,(Option)
+            クロスプラットフォーム対応のために、ハッシュ化する前にアーティファクトの行末を正規化するかどうかを示す boolean
+        lstrip_paths=None,(Option)
+            結果のリンクメタデータに格納する前に、アーティファクトのパスの左側を削除するために使用するパスのリスト
+        link_dir_path
+            取得するメタデータの格納先パス
+
+    Raises:
+        RuleVerificationError
+        FormatError
+    Returns:
+        materials_dict
+            検証済みmaterials情報（ファイル名とハッシュの辞書）
+
 
     """
     # ▲2025.2.10 nosho Option引数のデータ型チェック
@@ -835,6 +939,23 @@ def _exeute_cmd(
 ):
     """
     commandを実行する
+
+    Arguments:
+        link_cmd_args
+            command情報（list）
+        record_environment=False,(Option)
+            結果のリンクメタデータに環境に関する情報を追加するかどうかを示す boolean
+        timeout
+            コマンドの最大タイムアウトを秒単位で示す整数
+
+    Raises:
+        subprocess.TimeoutExpired: Link command times out.
+        BadReturnValueError: コマンド実行が失敗した場合のエラー
+
+    Returns:
+        byproducts
+            実行結果の副産物（stdout,etderr,return-value）
+
     """
     if link_cmd_args:
         _check_str_list(link_cmd_args)
@@ -862,6 +983,29 @@ def _verify_step_products(
     """
     products検証を実行する
     verifylib.py > verify_item_rules()をベースに作成
+
+    Arguments:
+        layout_step
+            実行するStepのLayout file情報
+        materials_dict
+            実行するStepのmaterials情報（ファイル名とハッシュの辞書）
+        exclude_patterns=None,(Option)
+            アーティファクトとして記録される特定のファイルを除外するためのファイル名パターンのリスト
+            ["*.link*", ".git", "*.pyc", "*~"]
+        base_path=None,(Option)
+            アーティファクトを記録する相対パス
+        normalize_line_endings=False,(Option)
+            クロスプラットフォーム対応のために、ハッシュ化する前にアーティファクトの行末を正規化するかどうかを示す boolean
+        lstrip_paths=None,(Option)
+            結果のリンクメタデータに格納する前に、アーティファクトのパスの左側を削除するために使用するパスのリスト
+
+    Raises:
+        RuleVerificationError
+        FormatError
+    Returns:
+        products_dict
+            検証済みProducts情報（ファイル名とハッシュの辞書）
+
     """
     # products情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
     products_rule_list = step_verify.get_rule_list(layout_step, "products")
@@ -1014,6 +1158,49 @@ def _create_link(
     """
     Link metadataを作成する
     runlib.py > in_toto_run()L576以降の処理をそのまま移植
+
+    Arguments:
+        name
+            検証対象のStep名
+        materials_dict,
+            Link metadataに書き込むmaterials情報
+        products_dict,
+            Link metadataに書き込むproducts情報
+        link_cmd_args,
+            Link metadataに書き込むcommand情報
+        gpg_keyid=None,(Option)
+            結果のリンクメタデータに署名するために使用されるローカルの gpg 鍵を識別するための keyid
+        gpg_use_default=False,(Option)
+            結果のリンクメタデータへの署名にデフォルトの gpg 鍵を使うかどうかを示す boolean
+        gpg_home=None,(Option)
+            gpg のホームディレクトリへのパス
+        compact_json=False,(Option)
+            結果のリンクメタデータを メタデータを最もコンパクトな JSON 表現で記述するかどうかを示すboolean
+        record_environment=False,(Option)
+            結果のリンクメタデータに環境に関する情報を追加するかどうかを示す boolean
+        metadata_directory=None,(Option)
+            結果のリンクメタデータ・ファイルを書き込むディレクトリ・パス
+        use_dsse=False,(Option)
+            メタデータの生成に DSSE を使用するかどうかを示すboolean
+        signer=None
+            結果のリンクメタデータに署名するための securesystemslib Signer インスタンス
+        byproducts
+            実行結果の副産物（stdout,etderr,return-value）
+
+    Raises:
+        IOError, FileNotFoundError, NotADirectoryError, PermissionError:
+        Cannot write link metadata.
+
+        securesystemslib.exceptions.CryptoError, \
+            securesystemslib.exceptions.UnsupportedAlgorithmError:
+            Signing errors.
+
+        ValueError, OSError, securesystemslib._gpg.exceptions.CommandError, \
+            securesystemslib._gpg.exceptions.KeyNotFoundError:
+            gpg signing errors.
+    Returns:
+        結果のLink metadata
+
     """
     environment = {}
     if record_environment:

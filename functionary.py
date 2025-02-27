@@ -435,7 +435,6 @@ def execute_step(
 ):
     """
     Stepを実行する
-        **comment**  runlib.in_toto_run()
 
     Arguments:
         step_name
@@ -507,6 +506,7 @@ def execute_step(
             gpg signing errors.
     Returns:
         結果の値（0）
+
     """
     # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
     if not inspect:
@@ -565,6 +565,8 @@ def execute_step(
     # ▲    )
 
     try:
+        # We load the key here because it might prompt the user for a password in
+        # case the key is encrypted.Something that should not happen in the lib
         signer = None
         if signing_key:
             if prompt:

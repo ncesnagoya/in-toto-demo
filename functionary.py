@@ -28,17 +28,25 @@ import sys
 # import shlex
 # import subprocess
 # from shutil import copyfile
+from collections import defaultdict
 from getpass import getpass
 from in_toto.models.link import FILENAME_FORMAT
 import in_toto.settings
 from securesystemslib._gpg import functions as gpg_interface
 # import in_toto_run_step
-from in_toto.exceptions import BadReturnValueError
+from in_toto.exceptions import (
+    BadReturnValueError,
+    RuleVerificationError,
+    SignatureVerificationError,
+    LayoutExpiredError,
+)
 import securesystemslib.exceptions
 # from in_toto.resolver import Resolver
 from in_toto.formats import _check_hex, _check_str, _check_str_list
 from in_toto.models._signer import GPGSigner
 from in_toto.common_args import parse_password_and_prompt_args
+from in_toto.resolver import Resolver
+import param_msg
 
 
 class Functionary():
@@ -516,16 +524,16 @@ def execute_step(
         # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
         # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
         if sum([bool(gpg), bool(signing_key)]) != 1:
-            sys.exit(">>    検証中止: Link metadataの署名鍵を指定してください")
+            sys.exit(param_msg.ER_LINK_KEY)
     else:
         msg = "Inspection " + step_name
     print(">>「", msg, "」開始")
 
     # Layout file検証
-    print(">>    Laytout file検証開始")
+    print(param_msg.LAYOUT_START)
     # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
     if not (layout_gpg_keyid or verification_keys):
-        sys.exit(">>    検証中止: Layout fileの署名検証鍵が指定されていない")
+        sys.exit(param_msg.ER_LAYOUT_KEY)
 
     # ▲2025.02.24 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-2）
     layout = _verify_layout(
@@ -564,111 +572,111 @@ def execute_step(
     # ▲        " Please specify (or use the --no-command option)"
     # ▲    )
 
-    try:
-        # We load the key here because it might prompt the user for a password in
-        # case the key is encrypted.Something that should not happen in the lib
-        signer = None
-        if signing_key:
-            if prompt:
-                password = getpass()
+    # try:
+    # We load the key here because it might prompt the user for a password in
+    # case the key is encrypted.Something that should not happen in the lib
+    signer = None
+    if signing_key:
+        if prompt:
+            password = getpass()
 
-            if password is not None:
-                password = password.encode()
+        if password is not None:
+            password = password.encode()
 
-            signer = load_crypto_signer_from_pkcs8_file(
-                signing_key, password
-            )
-
-        # ▲以下in_toto_run.py > main()のL301以降, runlib.in_toto_run()に相当する
-        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-3）
-        if signer:
-            _check_signer(signer)
-
-        if gpg_keyid:
-            _check_hex(gpg_keyid)
-
-        if exclude_patterns:
-            _check_str_list(exclude_patterns)
-
-        if base_path:
-            _check_str(base_path)
-
-        if metadata_directory:
-            _check_str(metadata_directory)
-
-        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-4）
-        # materials検証
-        print(">>    materials検証開始")
-        # ▲2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
-        layout_step, materials_dict = _verify_step_materials(
-            step_name,
-            layout,
-            inspect,
-            link_dir_path,
-            # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
-            exclude_patterns,
-            base_path,
-            normalize_line_endings,
-            lstrip_paths,
+        signer = load_crypto_signer_from_pkcs8_file(
+            signing_key, password
         )
 
-        # command実行
-        print(">>    command実行開始")
-        # 対象のStep情報からcommandの情報を取得する
-        # ▲2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
-        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-6）
-        if not inspect:
-            # Stepのcommand情報取得
-            link_cmd_args = layout_step.expected_command
-        else:
-            # Inspectionのcommand情報取得
-            link_cmd_args = layout_step.run
+    # ▲以下in_toto_run.py > main()のL301以降, runlib.in_toto_run()に相当する
+    # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-3）
+    if signer:
+        _check_signer(signer)
 
-        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-5）
-        byproducts = _exeute_cmd(
-            link_cmd_args,
-            # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-5）
-            record_streams,
-            timeout,
-        )
+    if gpg_keyid:
+        _check_hex(gpg_keyid)
 
-        # products検証
-        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-7）
-        print(">>    products検証開始")
-        products_dict = _verify_step_products(
-            layout_step,
-            materials_dict,
-            # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
-            exclude_patterns,
-            base_path,
-            normalize_line_endings,
-            lstrip_paths,
-        )
+    if exclude_patterns:
+        _check_str_list(exclude_patterns)
 
-        # Link metadata作成
-        print(">>    Link metadata作成開始")
-        # ▲2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
-        # ▲runlib.in_toto_run() L576以降同じ処理（レビュー記録表_20250218.xlsx L55-8）
-        _create_link(
-            step_name,
-            materials_dict,
-            products_dict,
-            link_cmd_args,
-            gpg_keyid=gpg_keyid,
-            gpg_use_default=gpg_use_default,
-            gpg_home=gpg_home,
-            compact_json=compact_json,
-            record_environment=record_environment,
-            metadata_directory=metadata_directory,
-            use_dsse=use_dsse,
-            signer=signer,
-            byproducts=byproducts,
-        )
+    if base_path:
+        _check_str(base_path)
 
-    except Exception as e:  # pylint: disable=broad-exception-caught
-        # ▲LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
-        print(">>    ", e, " : ", msg, " の失敗")
-        sys.exit(1)
+    if metadata_directory:
+        _check_str(metadata_directory)
+
+    # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-4）
+    # materials検証
+    print(param_msg.VERIFY_MATERIALS_START)
+    # ▲2025.02.24 nosho 公式オプション引数の機能は保持 引数変更
+    layout_step, materials_dict = _verify_step_materials(
+        step_name,
+        layout,
+        inspect,
+        link_dir_path,
+        # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
+        exclude_patterns,
+        base_path,
+        normalize_line_endings,
+        lstrip_paths,
+    )
+
+    # command実行
+    print(param_msg.COMMAND_START)
+    # 対象のStep情報からcommandの情報を取得する
+    # ▲2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
+    # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-6）
+    if not inspect:
+        # Stepのcommand情報取得
+        link_cmd_args = layout_step.expected_command
+    else:
+        # Inspectionのcommand情報取得
+        link_cmd_args = layout_step.run
+
+    # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-5）
+    byproducts = _exeute_cmd(
+        link_cmd_args,
+        # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-5）
+        record_streams,
+        timeout,
+    )
+
+    # products検証
+    # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-7）
+    print(param_msg.VERIFY_PRODUCTS_START)
+    products_dict = _verify_step_products(
+        layout_step,
+        materials_dict,
+        # ▲2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
+        exclude_patterns,
+        base_path,
+        normalize_line_endings,
+        lstrip_paths,
+    )
+
+    # Link metadata作成
+    print(param_msg.CREATE_LINK_START)
+    # ▲2025.02.25 nosho cmd命名規則を揃える（レビュー記録表_20250218.xlsx L69-③）
+    # ▲runlib.in_toto_run() L576以降同じ処理（レビュー記録表_20250218.xlsx L55-8）
+    _create_link(
+        step_name,
+        materials_dict,
+        products_dict,
+        link_cmd_args,
+        gpg_keyid=gpg_keyid,
+        gpg_use_default=gpg_use_default,
+        gpg_home=gpg_home,
+        compact_json=compact_json,
+        record_environment=record_environment,
+        metadata_directory=metadata_directory,
+        use_dsse=use_dsse,
+        signer=signer,
+        byproducts=byproducts,
+    )
+
+    # except Exception:  # pylint: disable=broad-exception-caught
+    #     # ▲LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
+    #     print(">>   「", msg, "」の失敗")
+    #     sys.exit(1)
 
     # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
     print(">>「", msg, "」完了")
@@ -724,14 +732,24 @@ def _verify_layout(
             # ▲)
             layout_key_dict[key["keyid"]] = key
 
-    # Layout fileの署名検証
-    verifylib.verify_metadata_signatures(metadata, layout_key_dict)
+    try:
+        # Layout fileの署名検証
+        verifylib.verify_metadata_signatures(metadata, layout_key_dict)
 
-    # Layout fileの有効期限検証
-    layout = metadata.get_payload()
-    verifylib.verify_layout_expiration(layout)
+        # Layout fileの有効期限検証
+        layout = metadata.get_payload()
+        verifylib.verify_layout_expiration(layout)
+    except SignatureVerificationError:
+        print(param_msg.ER_LAYOUT_SIG)
+        sys.exit(1)
+    except LayoutExpiredError:
+        print(param_msg.ER_LAYOUT_DATE)
+        sys.exit(1)
+    except Exception as e:
+        print(e, "要確認：なんのエラーかチェック")
+        sys.exit(1)
 
-    print(">>    Layout file検証完了")
+    print(param_msg.LAYOUT_COMPLETED)
 
     return layout
 
@@ -826,117 +844,164 @@ def _verify_step_materials(
 
     # ▲items = set(item_list)
     # # ▲print("items", items)
-    # ▲verifylib.RULE_TRACE["source_type"] = "materials"
+    verifylib.RULE_TRACE.clear()
+    verifylib.RULE_TRACE["source_name"] = layout_step.name
+    verifylib.RULE_TRACE["source_type"] = "materials"
+    verifylib.RULE_TRACE["materials"] = list(materials_dict)
+    verifylib.RULE_TRACE["products"] = []
+    verifylib.RULE_TRACE["trace"] = []
 
-    for rule in materials_rule_list:
-        # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
-        _type = rule["rule_type"]
-        pattern = rule["pattern"]
+    try:
+        for rule_data in materials_rule_list:
+            # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
+            _type = rule_data["rule_type"]
+            pattern = rule_data["pattern"]
 
-        # ▲2025.02.26 nosho products検証と処理の流れを統一させる
-        consumed = set()
-        # 2025.02.21 nosho artifacts_listを初期化（レビュー記録表_20250218.xlsx L64）
-        artifacts_list.clear()
+            # ▲2025.02.26 nosho products検証と処理の流れを統一させる
+            consumed = set()
+            # 2025.02.21 nosho artifacts_listを初期化（レビュー記録表_20250218.xlsx L64）
+            artifacts_list.clear()
 
-        # ▲if rule["rule_type"] == "match":
-        if _type == "match":
-            # matchルールで指定されたStepのLink metadataを取得
-            # ★Test★　指定したStepがLayout fileにない場合の挙動確認
-            match_step_name = rule["dest_name"]
-            # ▲matchのStep名をkeyにLayout fileからStep情報を取得
-            name_list = list(step.name for step in layout.steps)
-            index = name_list.index(match_step_name)
-            match_step_data = layout.steps[index]
+            # ▲if rule["rule_type"] == "match":
+            if _type == "match":
+                # matchルールで指定されたStepのLink metadataを取得
+                # ★Test★　指定したStepがLayout fileにない場合の挙動確認
+                match_step_name = rule_data["dest_name"]
+                # ▲matchのStep名をkeyにLayout fileからStep情報を取得
+                name_list = list(step.name for step in layout.steps)
+                index = name_list.index(match_step_name)
+                match_step_data = layout.steps[index]
 
-            # matchルールで指定されたStepの公開鍵を取得
-            # ▲2024.7.30 公開鍵を取得
-            authorized_keyid = str(match_step_data.pubkeys[0])
-            authorized_key = layout.keys.get(authorized_keyid)
+                # matchルールで指定されたStepの公開鍵を取得
+                # ▲2024.7.30 公開鍵を取得
+                authorized_keyid = str(match_step_data.pubkeys[0])
+                authorized_key = layout.keys.get(authorized_keyid)
 
-            # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
-            match_link_dict = step_verify.verify_chain_link(
-                match_step_data,
-                # layout,
-                authorized_key,
-                link_dir_path
+                # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
+                match_link_dict = step_verify.verify_chain_link(
+                    match_step_data,
+                    # layout,
+                    authorized_key,
+                    link_dir_path
+                    )
+
+                # ▲Step名に紐づくLink metadataデータ（辞書）
+                # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
+                # ▲chain_link_dict[match_step_name] = match_link_dict
+
+                # ▲2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
+                # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+                # ▲product_hash = step_verify.hash_artifact(pattern)
+                artifacts_list.append(pattern)
+                material_hash = record_artifacts_as_dict(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
                 )
 
-            # ▲Step名に紐づくLink metadataデータ（辞書）
-            # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
-            # ▲chain_link_dict[match_step_name] = match_link_dict
+                # 計算したハッシュとLink metadataのハッシュを比較
+                consumed = step_verify.verify_match_artifacts_rule(
+                    rule_data, material_hash, match_link_dict,
+                )
 
-            # ▲2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
-            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
-            # ▲products_hash = step_verify.hash_artifact(pattern)
-            artifacts_list = []
-            artifacts_list.append(pattern)
-            artifacts_dict = record_artifacts_as_dict(
-                artifacts_list,
-                exclude_patterns=exclude_patterns,
-                base_path=base_path,
-                follow_symlink_dirs=True,
-                normalize_line_endings=normalize_line_endings,
-                lstrip_paths=lstrip_paths,
+                # ▲2025.02.10 nosho Link metadata作成用にmaterials情報を作成
+                materials_dict.update(material_hash)
+
+            # ▲2025.2.10 nosho materials検証はmatchとdisallowルールのみ検証
+            # ▲# 7.31 matchルール以外のルールの処理を追記
+            # ▲elif rule["rule_type"]=="create" or rule["rule_type"]=="modify":
+            # ▲    print("materialsに", rule["rule_type"], "は存在しないためスキップ")
+            # ▲    continue
+
+            # ▲elif rule["rule_type"]=="delete"or rule["rule_type"]=="require":
+            # ▲    if os.path.exists(rule["pattern"]):
+            # ▲        consumed = set([rule["pattern"]])
+            # ▲        print("delete.consumed", consumed)
+            # ▲    else:
+            # ▲        raise FileNotFoundError(
+            # ▲            "Step実行に必要なファイルが存在しません"
+            # ▲        )
+            # ▲elif rule["rule_type"] == "allow":
+            # ▲    if os.path.exists(rule["pattern"]):
+            # ▲        consumed = set([rule["pattern"]])
+            # ▲    else:
+            # ▲        print("指定されたファイルが存在しません")
+
+            elif _type == "allow":
+                artifacts_list.append(pattern)
+                # ハッシュ計算なし
+                material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                    )
+
+                consumed = verifylib.verify_allow_rule(pattern, materials_item_list)
+                materials_dict.update(material_no_hash)
+
+            elif _type == "disallow":
+                # ▲2025.2.10 nosho disallowルール検証の関数利用
+                verifylib.verify_disallow_rule(pattern, materials_item_list)
+                # ▲filtered_artifacts = fnmatch.filter(items, rule["pattern"])
+
+                # ▲if filtered_artifacts:
+                # ▲    print("consumed", consumed)
+                # ▲    print("items(item_list)", items)
+                # ▲    raise RuleVerificationError(
+                # ▲        "materialsのファイルリストに意図しないファイルが存在する"
+                # ▲    )
+
+            elif _type == "require":
+                artifacts_list.append(pattern)
+                # ハッシュ計算なし
+                material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                    )
+
+                verifylib.verify_require_rule(pattern, materials_item_list)
+                materials_dict.update(material_no_hash)
+
+            # ▲2025.02.26 nosho products検証と処理の流れを統一させる
+            elif _type in {"create", "delete", "modify"}:
+                raise step_verify.WritingError
+
+            materials_item_list -= consumed
+
+            # Appendrule and copy of queue to global info for aricherrormessage
+            verifylib.RULE_TRACE["trace"].append(
+                {"rule": rule_data, "queue": list(materials_item_list)}
             )
+    except RuleVerificationError:
+        print(param_msg.ERROR, _type, param_msg.ER_RULE)
+        print(param_msg.ER_RULE_MSG, materials_item_list)
+        # raise RuleVerificationError
+        sys.exit(1)
+    except step_verify.WritingError:
+        print(param_msg.ERROR, "materialsに", _type, param_msg.ER_EXIST)
+        sys.exit(1)
+    # except Exception as e:
+    #     print(e, "要確認：なんのエラーかチェック")
+    #     sys.exit(1)
 
-            # 計算したハッシュとLink metadataのハッシュを比較
-            consumed = step_verify.verify_match_artifacts_rule(
-                rule,
-                artifacts_dict,
-                match_link_dict,
-            )
-
-            # ▲2025.02.10 nosho Link metadata作成用にmaterials情報を作成
-            materials_dict.update(artifacts_dict)
-
-        # ▲2025.2.10 nosho materials検証はmatchとdisallowルールのみ検証
-        # ▲# 7.31 matchルール以外のルールの処理を追記
-        # ▲elif rule["rule_type"] == "create" or rule["rule_type"] == "modify":
-        # ▲    print("materialsに", rule["rule_type"], "は存在しないためスキップ")
-        # ▲    continue
-
-        # ▲elif rule["rule_type"] == "delete" or rule["rule_type"]=="require":
-        # ▲    if os.path.exists(rule["pattern"]):
-        # ▲        consumed = set([rule["pattern"]])
-        # ▲        print("delete.consumed", consumed)
-        # ▲    else:
-        # ▲        raise FileNotFoundError(
-        # ▲            "Step実行に必要なファイルが存在しません"
-        # ▲        )
-        # ▲elif rule["rule_type"] == "allow":
-        # ▲    if os.path.exists(rule["pattern"]):
-        # ▲        consumed = set([rule["pattern"]])
-        # ▲    else:
-        # ▲        print("指定されたファイルが存在しません")
-
-        elif _type == "disallow":
-            # ▲2025.2.10 nosho disallowルール検証の関数利用
-            verifylib.verify_disallow_rule(pattern, materials_item_list)
-            # ▲filtered_artifacts = fnmatch.filter(items, rule["pattern"])
-
-            # ▲if filtered_artifacts:
-            # ▲    print("consumed", consumed)
-            # ▲    print("items(item_list)", items)
-            # ▲    raise RuleVerificationError(
-            # ▲        "materialsのファイルリストに意図しないファイルが存在する"
-            # ▲    )
-
-        # ▲2025.02.26 nosho products検証と処理の流れを統一させる
-        else:   # pragma: no cover (unreachable)
-            raise securesystemslib.exceptions.FormatError(
-                "Invaldid rule type '{}'.".format(_type)
-            )
-
-        materials_item_list -= consumed
-
-    print(">>    materials検証完了")
+    print(param_msg.VERIFY_MATERIALS_COMPLETED)
 
     return layout_step, materials_dict
 
 
 def _exeute_cmd(
     link_cmd_args,
-    record_streams,
+    record_streams=True,
     timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
 ):
     """
@@ -959,16 +1024,20 @@ def _exeute_cmd(
             実行結果の副産物（stdout,etderr,return-value）
 
     """
-    if link_cmd_args:
-        _check_str_list(link_cmd_args)
-        byproducts = execute_link(link_cmd_args, record_streams, timeout)
-    else:
-        byproducts = {}
+    try:
+        if link_cmd_args:
+            _check_str_list(link_cmd_args)
+            byproducts = execute_link(link_cmd_args, record_streams, timeout)
+        else:
+            byproducts = {}
 
-    # ▲仕様追加：command実行時のエラー
-    if byproducts["stderr"]:
-        raise BadReturnValueError("")
-    print(">>    command実行完了")
+        # ▲仕様追加：command実行時のエラー
+        if byproducts["stderr"]:
+            raise BadReturnValueError(param_msg.ER_EXCUTE_CMD)
+    except BadReturnValueError as e:
+        print(e)
+        sys.exit(1)
+    print(param_msg.COMMAND_COMPLETED)
 
     return byproducts
 
@@ -977,10 +1046,10 @@ def _verify_step_products(
         layout_step,
         materials_dict,
         # 2025.02.25 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-4）
-        exclude_patterns,
-        base_path,
-        normalize_line_endings,
-        lstrip_paths,
+        exclude_patterns=None,
+        base_path=None,
+        normalize_line_endings=False,
+        lstrip_paths=None,
 ):
     """
     products検証を実行する
@@ -1023,115 +1092,140 @@ def _verify_step_products(
     # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
     artifacts_list = []
 
-    for rule in products_rule_list:
-        # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
-        _type = rule["rule_type"]
-        pattern = rule["pattern"]
+    # 2025.02.27 nosho エラー出力時のメッセージ用の処理
+    # この処理がなければ、verify_disallow_rule()内RuleVerificationErrorのraise文
+    # で呼び出す関数で_get_artifact_rule_traceback()エラーになる
+    # Reset and re-populate rule traceback info dict for a rich error message
+    verifylib.RULE_TRACE.clear()
+    verifylib.RULE_TRACE["source_name"] = layout_step.name
+    verifylib.RULE_TRACE["source_type"] = "products"
+    verifylib.RULE_TRACE["materials"] = list(materials_dict)
+    verifylib.RULE_TRACE["products"] = list(products_dict)
+    verifylib.RULE_TRACE["trace"] = []
 
-        consumed = set()
+    try:
+        for rule in products_rule_list:
+            # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
+            _type = rule["rule_type"]
+            pattern = rule["pattern"]
 
-        # ▲2025.02.21 nosho artifacts_listを初期化（レビュー記録表_20250218.xlsx L64）
-        artifacts_list.clear()
+            consumed = set()
 
-        if _type == "match":
-            # ▲consumed = verify_match_rule(
-            # ▲    rule_data, artifacts_queue, artifacts, links
-            # ▲)
-            print("Error⚠ products検証の指定ルールではない")
+            # ▲2025.02.21 nosho artifacts_listを初期化（レビュー記録表_20250218.xlsx L64）
+            artifacts_list.clear()
 
-        elif _type == "create":
-            # アーティファクトをハッシュ化
-            # ▲products_hash = step_verify.hash_artifact(pattern)
-            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
-            artifacts_list.append(pattern)
-            products_hash = record_artifacts_as_dict(
-                artifacts_list,
-                exclude_patterns=exclude_patterns,
-                base_path=base_path,
-                follow_symlink_dirs=True,
-                normalize_line_endings=normalize_line_endings,
-                lstrip_paths=lstrip_paths,
+            if _type == "create":
+                # アーティファクトをハッシュ化
+                # ▲product_hash = step_verify.hash_artifact(pattern)
+                # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+                artifacts_list.append(pattern)
+                product_hash = record_artifacts_as_dict(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                )
+                products_paths = set(product_hash.keys())
+
+                consumed = verifylib.verify_create_rule(
+                    pattern, products_item_list, materials_paths, products_paths
+                )
+                # productsの辞書にハッシュを追加
+                products_dict.update(product_hash)
+
+            elif _type == "delete":
+                consumed = verifylib.verify_delete_rule(
+                    pattern, products_item_list, materials_paths, products_paths
+                )
+
+            elif _type == "modify":
+                # アーティファクトをハッシュ化
+                # ▲product_hash = step_verify.hash_artifact(pattern)
+                # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+                artifacts_list.append(pattern)
+                product_hash = record_artifacts_as_dict(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                )
+
+                consumed = verifylib.verify_modify_rule(
+                    pattern, products_item_list, materials_dict, product_hash
+                )
+                # productsの辞書にハッシュを追加
+                products_dict.update(product_hash)
+
+            elif _type == "allow":
+                # アーティファクトをハッシュ化
+                # ▲product_hash = step_verify.hash_artifact(pattern)
+                # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+                artifacts_list.append(pattern)
+                product_hash = record_artifacts_as_dict(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                )
+
+                consumed = verifylib.verify_allow_rule(pattern, products_item_list)
+                # productsの辞書にハッシュを追加
+                products_dict.update(product_hash)
+
+            elif _type == "disallow":
+                verifylib.verify_disallow_rule(pattern, products_item_list)
+
+            elif _type == "require":
+                # アーティファクトをハッシュ化
+                # ▲product_hash = step_verify.hash_artifact(pattern)
+                # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
+                artifacts_list.append(pattern)
+                product_hash = record_artifacts_as_dict(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                )
+
+                verifylib.verify_require_rule(pattern, products_item_list)
+                # productsの辞書にハッシュを追加
+                products_dict.update(product_hash)
+
+            else:
+                raise step_verify.WritingError
+
+            # else:   # pragma: no cover (unreachable)
+            #     raise securesystemslib.exceptions.FormatError(
+            #         "Invaldid rule type '{}'.".format(_type)
+            #     )
+
+            products_item_list -= consumed
+
+            # Append rule and copy of queue to global info foraricherrormessage
+            verifylib.RULE_TRACE["trace"].append(
+                {"rule": rule, "queue": list(products_item_list)}
             )
-            products_paths = set(products_hash.keys())
 
-            consumed = verifylib.verify_create_rule(
-                pattern, products_item_list, materials_paths, products_paths
-            )
-            # productsの辞書にハッシュを追加
-            products_dict.update(products_hash)
+    except RuleVerificationError:
+        print(param_msg.ERROR, _type, param_msg.ER_RULE)
+        print(param_msg.ER_RULE_MSG, products_item_list)
+        sys.exit(1)
+    except step_verify.WritingError:
+        print(param_msg.ERROR, "productsに", _type, param_msg.ER_EXIST)
+        sys.exit(1)
+    except Exception as e:
+        print(e, "要確認：なんのエラーかチェック")
+        sys.exit(1)
 
-        elif _type == "delete":
-            consumed = verifylib.verify_delete_rule(
-                pattern, products_item_list, materials_paths, products_paths
-            )
-
-        elif _type == "modify":
-            # アーティファクトをハッシュ化
-            # ▲products_hash = step_verify.hash_artifact(pattern)
-            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
-            artifacts_list.append(pattern)
-            products_hash = record_artifacts_as_dict(
-                artifacts_list,
-                exclude_patterns=exclude_patterns,
-                base_path=base_path,
-                follow_symlink_dirs=True,
-                normalize_line_endings=normalize_line_endings,
-                lstrip_paths=lstrip_paths,
-            )
-
-            consumed = verifylib.verify_modify_rule(
-                pattern, products_item_list, materials_dict, products_hash
-            )
-            # productsの辞書にハッシュを追加
-            products_dict.update(products_hash)
-
-        elif _type == "allow":
-            # アーティファクトをハッシュ化
-            # ▲products_hash = step_verify.hash_artifact(pattern)
-            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
-            artifacts_list.append(pattern)
-            products_hash = record_artifacts_as_dict(
-                artifacts_list,
-                exclude_patterns=exclude_patterns,
-                base_path=base_path,
-                follow_symlink_dirs=True,
-                normalize_line_endings=normalize_line_endings,
-                lstrip_paths=lstrip_paths,
-            )
-
-            consumed = verifylib.verify_allow_rule(pattern, products_item_list)
-            # productsの辞書にハッシュを追加
-            products_dict.update(products_hash)
-
-        elif _type == "disallow":
-            verifylib.verify_disallow_rule(pattern, products_item_list)
-
-        elif _type == "require":
-            # アーティファクトをハッシュ化
-            # ▲products_hash = step_verify.hash_artifact(pattern)
-            # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
-            artifacts_list.append(pattern)
-            products_hash = record_artifacts_as_dict(
-                artifacts_list,
-                exclude_patterns=exclude_patterns,
-                base_path=base_path,
-                follow_symlink_dirs=True,
-                normalize_line_endings=normalize_line_endings,
-                lstrip_paths=lstrip_paths,
-            )
-
-            verifylib.verify_require_rule(pattern, products_item_list)
-            # productsの辞書にハッシュを追加
-            products_dict.update(products_hash)
-
-        else:   # pragma: no cover (unreachable)
-            raise securesystemslib.exceptions.FormatError(
-                "Invaldid rule type '{}'.".format(_type)
-            )
-
-        products_item_list -= consumed
-
-    print(">>    products検証完了")
+    print(param_msg.VERIFY_PRODUCTS_COMPLETED)
 
     return products_dict
 
@@ -1246,6 +1340,6 @@ def _create_link(
 
         # ▲LOG.info("Storing link metadata to '%s'...", filename)
         link_metadata.dump(filename)
-        print(">>    Link metadata作成完了")
+        print(param_msg.CREATE_LINK_COMPLETED)
 
     return link_metadata

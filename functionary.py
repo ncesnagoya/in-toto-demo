@@ -745,9 +745,6 @@ def _verify_layout(
     except LayoutExpiredError:
         print(param_msg.ER_LAYOUT_DATE)
         sys.exit(1)
-    except Exception as e:
-        print(e, "要確認：なんのエラーかチェック")
-        sys.exit(1)
 
     print(param_msg.LAYOUT_COMPLETED)
 
@@ -852,10 +849,10 @@ def _verify_step_materials(
     verifylib.RULE_TRACE["trace"] = []
 
     try:
-        for rule_data in materials_rule_list:
+        for rule in materials_rule_list:
             # ▲2025.2.10 nosho verifylib.verify_item_rules()に倣い変数設定
-            _type = rule_data["rule_type"]
-            pattern = rule_data["pattern"]
+            _type = rule["rule_type"]
+            pattern = rule["pattern"]
 
             # ▲2025.02.26 nosho products検証と処理の流れを統一させる
             consumed = set()
@@ -866,7 +863,7 @@ def _verify_step_materials(
             if _type == "match":
                 # matchルールで指定されたStepのLink metadataを取得
                 # ★Test★　指定したStepがLayout fileにない場合の挙動確認
-                match_step_name = rule_data["dest_name"]
+                match_step_name = rule["dest_name"]
                 # ▲matchのStep名をkeyにLayout fileからStep情報を取得
                 name_list = list(step.name for step in layout.steps)
                 index = name_list.index(match_step_name)
@@ -902,10 +899,12 @@ def _verify_step_materials(
                     lstrip_paths=lstrip_paths,
                 )
 
-                # 計算したハッシュとLink metadataのハッシュを比較
+                # 計算したハッシュとLink metadataのハッシュを比較(Linkオブジェクトを利用しない)
                 consumed = step_verify.verify_match_artifacts_rule(
-                    rule_data, material_hash, match_link_dict,
+                    rule, material_hash, match_link_dict,
                 )
+                if not consumed:
+                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
 
                 # ▲2025.02.10 nosho Link metadata作成用にmaterials情報を作成
                 materials_dict.update(material_hash)
@@ -932,8 +931,9 @@ def _verify_step_materials(
 
             elif _type == "allow":
                 artifacts_list.append(pattern)
-                # ハッシュ計算なし
-                material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
+                # ハッシュ計算なし →2025.03.18 nohso　あり（）仕様は変更しない
+                # material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
+                material_no_hash = record_artifacts_as_dict(
                     artifacts_list,
                     exclude_patterns=exclude_patterns,
                     base_path=base_path,
@@ -959,8 +959,9 @@ def _verify_step_materials(
 
             elif _type == "require":
                 artifacts_list.append(pattern)
-                # ハッシュ計算なし
-                material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
+                # ハッシュ計算なし →2025.03.18 nohso　あり（）仕様は変更しない
+                # material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
+                material_no_hash = record_artifacts_as_dict(
                     artifacts_list,
                     exclude_patterns=exclude_patterns,
                     base_path=base_path,
@@ -976,15 +977,20 @@ def _verify_step_materials(
             elif _type in {"create", "delete", "modify"}:
                 raise step_verify.WritingError
 
+            else:   # pragma: no cover (unreachable)
+                raise securesystemslib.exceptions.FormatError(
+                    "Invaldid rule type '{}'.".format(_type)
+                )
+
             materials_item_list -= consumed
 
             # Appendrule and copy of queue to global info for aricherrormessage
             verifylib.RULE_TRACE["trace"].append(
-                {"rule": rule_data, "queue": list(materials_item_list)}
+                {"rule": rule, "queue": list(materials_item_list)}
             )
     except RuleVerificationError:
-        print(param_msg.ERROR, _type, param_msg.ER_RULE)
-        print(param_msg.ER_RULE_MSG, materials_item_list)
+        print(param_msg.ERROR, param_msg.ER_RULE)
+        # print(param_msg.ER_RULE_MSG, materials_item_list)
         # raise RuleVerificationError
         sys.exit(1)
     except step_verify.WritingError:
@@ -1086,7 +1092,7 @@ def _verify_step_products(
     # ▲2025.02.20 nosho materialsのファイル名のみの情報を取得
     # materials情報との比較検証が必要なためmaterialsデータを設定
     materials_paths = set(materials_dict.keys())
-    # ▲products_paths = set(products_dict.keys())
+    products_paths = set()
 
     products_dict = {}
     # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
@@ -1132,6 +1138,8 @@ def _verify_step_products(
                 consumed = verifylib.verify_create_rule(
                     pattern, products_item_list, materials_paths, products_paths
                 )
+                if not consumed:
+                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
 
@@ -1139,6 +1147,8 @@ def _verify_step_products(
                 consumed = verifylib.verify_delete_rule(
                     pattern, products_item_list, materials_paths, products_paths
                 )
+                if not consumed:
+                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
 
             elif _type == "modify":
                 # アーティファクトをハッシュ化
@@ -1157,6 +1167,9 @@ def _verify_step_products(
                 consumed = verifylib.verify_modify_rule(
                     pattern, products_item_list, materials_dict, product_hash
                 )
+                if not consumed:
+                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
+
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
 
@@ -1199,31 +1212,30 @@ def _verify_step_products(
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
 
-            else:
+            elif _type == "match":
                 raise step_verify.WritingError
 
-            # else:   # pragma: no cover (unreachable)
-            #     raise securesystemslib.exceptions.FormatError(
-            #         "Invaldid rule type '{}'.".format(_type)
-            #     )
+            else:   # pragma: no cover (unreachable)
+                raise securesystemslib.exceptions.FormatError(
+                    "Invaldid rule type '{}'.".format(_type)
+                )
 
             products_item_list -= consumed
-
             # Append rule and copy of queue to global info foraricherrormessage
             verifylib.RULE_TRACE["trace"].append(
                 {"rule": rule, "queue": list(products_item_list)}
             )
 
     except RuleVerificationError:
-        print(param_msg.ERROR, _type, param_msg.ER_RULE)
-        print(param_msg.ER_RULE_MSG, products_item_list)
+        print(param_msg.ERROR, param_msg.ER_RULE)
+        # print(param_msg.ER_RULE_MSG, products_item_list)
         sys.exit(1)
     except step_verify.WritingError:
         print(param_msg.ERROR, "productsに", _type, param_msg.ER_EXIST)
         sys.exit(1)
-    except Exception as e:
-        print(e, "要確認：なんのエラーかチェック")
-        sys.exit(1)
+    # except Exception as e:
+    #     print(e, "要確認：なんのエラーかチェック")
+    #     sys.exit(1)
 
     print(param_msg.VERIFY_PRODUCTS_COMPLETED)
 

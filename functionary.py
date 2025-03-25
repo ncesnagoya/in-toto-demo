@@ -837,7 +837,8 @@ def _verify_step_materials(
     # ▲2025.2.10 nosho 以下step_verify.verify_step_materials()の中身
     # ▲2024.7.30 in_toto_match_products()を利用する方向で修正
     # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
-    # ▲chain_link_dict = {}
+    # ▲2025.03.25 nosho 元のin-totoの関数をそのまま流用したいため復活
+    chain_link_dict = {}
 
     # ▲items = set(item_list)
     # # ▲print("items", items)
@@ -884,7 +885,8 @@ def _verify_step_materials(
 
                 # ▲Step名に紐づくLink metadataデータ（辞書）
                 # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
-                # ▲chain_link_dict[match_step_name] = match_link_dict
+                # ▲2025.03.25 nosho 元のin-totoの関数をそのまま流用したいため復活
+                chain_link_dict[match_step_name] = match_link_dict
 
                 # ▲2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
                 # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
@@ -899,12 +901,18 @@ def _verify_step_materials(
                     lstrip_paths=lstrip_paths,
                 )
 
+                # 2025.03.25 nosho 元のmatchルール検証関数を利用するための準備
+                materials_item = set(material_hash.keys())
                 # 計算したハッシュとLink metadataのハッシュを比較(Linkオブジェクトを利用しない)
-                consumed = step_verify.verify_match_artifacts_rule(
-                    rule, material_hash, match_link_dict,
+                # consumed = step_verify.verify_match_artifacts_rule(
+                #     rule, material_hash, match_link_dict,
+                # )
+                consumed = step_verify.verify_match_rule_with_alerts(
+                    rule, materials_item, material_hash, chain_link_dict,
                 )
-                if not consumed:
-                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
+                # 2025.3.25 nosho matchルール検証の関数内に警告文を実装
+                # if not consumed:
+                #     print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
 
                 # ▲2025.02.10 nosho Link metadata作成用にmaterials情報を作成
                 materials_dict.update(material_hash)
@@ -933,7 +941,7 @@ def _verify_step_materials(
                 artifacts_list.append(pattern)
                 # ハッシュ計算なし →2025.03.18 nohso　あり（）仕様は変更しない
                 # material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
-                material_no_hash = record_artifacts_as_dict(
+                material_hash = record_artifacts_as_dict(
                     artifacts_list,
                     exclude_patterns=exclude_patterns,
                     base_path=base_path,
@@ -942,8 +950,11 @@ def _verify_step_materials(
                     lstrip_paths=lstrip_paths,
                     )
 
-                consumed = verifylib.verify_allow_rule(pattern, materials_item_list)
-                materials_dict.update(material_no_hash)
+                artifact = next(iter(material_hash), None)
+                if not material_hash or not material_hash.get(artifact):
+                    artifact = None
+                consumed = verifylib.verify_allow_rule(artifact, materials_item_list)
+                materials_dict.update(material_hash)
 
             elif _type == "disallow":
                 # ▲2025.2.10 nosho disallowルール検証の関数利用
@@ -961,7 +972,7 @@ def _verify_step_materials(
                 artifacts_list.append(pattern)
                 # ハッシュ計算なし →2025.03.18 nohso　あり（）仕様は変更しない
                 # material_no_hash = step_verify.record_artifacts_as_dict_no_hash(
-                material_no_hash = record_artifacts_as_dict(
+                material_hash = record_artifacts_as_dict(
                     artifacts_list,
                     exclude_patterns=exclude_patterns,
                     base_path=base_path,
@@ -969,18 +980,24 @@ def _verify_step_materials(
                     normalize_line_endings=normalize_line_endings,
                     lstrip_paths=lstrip_paths,
                     )
-
-                verifylib.verify_require_rule(pattern, materials_item_list)
-                materials_dict.update(material_no_hash)
+                # artifact = list(material_hash.keys())[0]
+                artifact = next(iter(material_hash), None)
+                if not material_hash or not material_hash.get(artifact):
+                    artifact = None
+                # print(material_hash)
+                # print(type(artifact))
+                # print(type(pattern))
+                verifylib.verify_require_rule(artifact, materials_item_list)
+                materials_dict.update(material_hash)
 
             # ▲2025.02.26 nosho products検証と処理の流れを統一させる
             elif _type in {"create", "delete", "modify"}:
-                raise step_verify.WritingError
+                print(param_msg.WARN_2, _type, param_msg.WARN_FAIL_0)
 
-            else:   # pragma: no cover (unreachable)
-                raise securesystemslib.exceptions.FormatError(
-                    "Invaldid rule type '{}'.".format(_type)
-                )
+            # else:   # pragma: no cover (unreachable)
+            #     raise securesystemslib.exceptions.FormatError(
+            #         "Invaldid rule type '{}'.".format(_type)
+            #     )
 
             materials_item_list -= consumed
 
@@ -990,12 +1007,18 @@ def _verify_step_materials(
             )
     except RuleVerificationError:
         print(param_msg.ERROR, param_msg.ER_RULE)
+        if _type == "require":
+            print(param_msg.ER_MATERIALS, "[", _type, pattern,
+                  param_msg.WARN_FAIL_2)
+        else:
+            print(param_msg.ER_MATERIALS, materials_item_list,
+                  param_msg.ER_YES)
         # print(param_msg.ER_RULE_MSG, materials_item_list)
         # raise RuleVerificationError
         sys.exit(1)
-    except step_verify.WritingError:
-        print(param_msg.ERROR, "materialsに", _type, param_msg.ER_EXIST)
-        sys.exit(1)
+    # except step_verify.WritingError:
+    #     print(param_msg.ERROR, "materialsに", _type, param_msg.ER_EXIST)
+    #     sys.exit(1)
     # except Exception as e:
     #     print(e, "要確認：なんのエラーかチェック")
     #     sys.exit(1)

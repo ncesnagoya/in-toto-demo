@@ -1030,19 +1030,20 @@ def _exeute_cmd(
             実行結果の副産物（stdout,etderr,return-value）
 
     """
-    try:
-        if link_cmd_args:
-            _check_str_list(link_cmd_args)
-            byproducts = execute_link(link_cmd_args, record_streams, timeout)
-        else:
-            byproducts = {}
+    # try:
+    if link_cmd_args:
+        _check_str_list(link_cmd_args)
+        byproducts = execute_link(link_cmd_args, record_streams, timeout)
 
         # ▲仕様追加：command実行時のエラー
         if byproducts["stderr"]:
-            raise BadReturnValueError(param_msg.ER_EXCUTE_CMD)
-    except BadReturnValueError as e:
-        print(e)
-        sys.exit(1)
+            raise BadReturnValueError(param_msg.ER_EXCUTE_CMD)            
+    else:
+        byproducts = {}
+
+    # except BadReturnValueError as e:
+    #     print(e)
+    #     sys.exit(1)
     print(param_msg.COMMAND_COMPLETED)
 
     return byproducts
@@ -1261,7 +1262,7 @@ def _create_link(
         use_dsse=True,
         signer=None,
         # timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
-        byproducts=None,
+        byproducts={},
         ):
     """
     Link metadataを作成する

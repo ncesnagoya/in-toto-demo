@@ -1,0 +1,36 @@
+{
+ "signatures": [
+  {
+   "keyid": "210dcc50ed4dd534fca6dcf71e4ea8bd36b399d1098c3116bcd53004784f16ae",
+   "sig": "a6546e5f2113fb62b2f42e3a8accc4bd4b0fc4663fea5452be9ac8557dd87c3417c5e5da85bd95f87ff771b2af943419004f21454c5333d1c3a3c35b9fa12d23991d90335ab744bd7c1a3250c9f47b566e2aa0fcc4f654e343caeeb7d61b7f487a40146ca5ba2ba9e2844d218b9771a78be750f6a748596a3a0585156fb54352a7a858a0f31eaaa83fc7580964d6063640e6ac52f5550288f6a7cd74627e39c68049a8c69524051c9ecc9989a8c29dd4c0f94860168cda840c76819cd8423c67fb5a3d91884dee3a75ddd00cc8fc83860e8204bbbda591001b814fe55b89ee59ea59805d3ee921ecf2a032eefd085bff36f8b3ebdc5867368b4f59d20267a2a805b3cb9edd646f55766c7846bc5d5983ffe97910e4e86ed543830d9c51788c18e93e7db3f9238fcac6d9f9ddde01134ac5dc3c2d827b867b7b479a301b5eb9cc992844ae5389d1e47c0c40e6da22117a915816d06d5b05d4f8be4d02a85f5861a53cac485e0fad0e742eb7d7bff694c830c7e90e190e764af29ed8311c3edde0"
+  }
+ ],
+ "signed": {
+  "_type": "link",
+  "byproducts": {
+   "return-value": 0,
+   "stderr": "",
+   "stdout": "develop_repository/src/update.c\n"
+  },
+  "command": [
+   "tar",
+   "-xzvf",
+   "develop_repository/pack.tar.gz"
+  ],
+  "environment": {},
+  "materials": {
+   "develop_repository/pack.tar.gz": {
+    "sha256": "20999921865618ba3a2761c9079610218a2acd2568ec071e8d93bbf872d55ee3"
+   }
+  },
+  "name": "unpack",
+  "products": {
+   "develop_repository/pack.tar.gz": {
+    "sha256": "20999921865618ba3a2761c9079610218a2acd2568ec071e8d93bbf872d55ee3"
+   },
+   "develop_repository/src/update.c": {
+    "sha256": "0361f3c6e3176712ab3175ea4996095979f139eefab394e2c05452a0585ab2b8"
+   }
+  }
+ }
+}

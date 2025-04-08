@@ -1,0 +1,29 @@
+{
+ "signatures": [
+  {
+   "keyid": "e99443cd471ec4e6522c3be4a5d47135808f386e",
+   "other_headers": "04000108001d162104e99443cd471ec4e6522c3be4a5d47135808f386e050267ee106c",
+   "signature": "02a98db21634d568822c57adeb82b56325acc0119907fd51a26056f82b4bf37ba80f675575dd540e23158aced76896b0870d4e7688cd14321cff91373cda5190528b5ce91fecba65351d3c8a118d19e051d584bbfe5afc321e149b358fa7d7519e8d142eb57e3590e9efc2b293fdc3f4c8c120265feeb38f529d41056b9081f0bb0a4116846d3537208403c2e15888138112f316d6719d3f7bfc0beaa9cb54c6db8a300f0042ed4c4eb34c3885a58b5206db45484fb3f14a729a3b526f1ae8eccee80f10c0f62bc9d652a62282582b1e324a1bdbf217819df9fa14871626d69c004d81177c607692080e03914a9a0d0128358c445ae0f7873186a42b722e52cf"
+  }
+ ],
+ "signed": {
+  "_type": "link",
+  "byproducts": {
+   "return-value": 0,
+   "stderr": "",
+   "stdout": "Replacement complete. Check update.c for changes.\n"
+  },
+  "command": [
+   "bash",
+   "develop_repository/src/updatescript.sh"
+  ],
+  "environment": {},
+  "materials": {},
+  "name": "create-code",
+  "products": {
+   "develop_repository/src/update.c": {
+    "sha256": "0361f3c6e3176712ab3175ea4996095979f139eefab394e2c05452a0585ab2b8"
+   }
+  }
+ }
+}

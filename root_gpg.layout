@@ -1,0 +1,83 @@
+{
+ "signatures": [
+  {
+   "keyid": "e99443cd471ec4e6522c3be4a5d47135808f386e",
+   "other_headers": "04000108001d162104e99443cd471ec4e6522c3be4a5d47135808f386e050267edf55e",
+   "signature": "3ee94a4d1643ee7ab76e299bdbd1826b71ff56dbf6a560c2f89aabd7d013add92e88248fc26de601888d527fb041c7338fa72db625d0a0181dafffc4c381a7a9f2affeacfa5d7ea3c0d294c3acd11d494e2dd9deaa2c1f45d11a019205cac0ae1ac8264ee24473e7f1f99f1847d6e5754ed1c83b841d0dff5b9518f1cd1bf3bbfaa6b1258d97b877aaeb47ffc82b2034f242167ea8d5be87c63a72bdcb2f7dae1e79bdbcb1791bb2c6bba14ee99155defb28235ab6621e24bc2c850be5a5905f70e5b32f4f5a98ae465e8116a34c0f9f08d77507e929ef9ca7e4c1b76673ddf95afd23bab3e4e6540a5138904d236399c9ce1e8a4530ad01c0a7f58c92c7179e"
+  }
+ ],
+ "signed": {
+  "_type": "layout",
+  "expires": "2025-08-03T11:40:39Z",
+  "inspect": [
+   {
+    "_type": "inspection",
+    "expected_materials": [],
+    "expected_products": [],
+    "name": "",
+    "run": []
+   }
+  ],
+  "keys": {},
+  "readme": "",
+  "steps": [
+   {
+    "_type": "step",
+    "expected_command": [],
+    "expected_materials": [
+     [
+      "DISALLOW",
+      "*"
+     ]
+    ],
+    "expected_products": [
+     [
+      "CREATE",
+      "develop_repository/bin/update.out"
+     ],
+     [
+      "DISALLOW",
+      "*"
+     ]
+    ],
+    "name": "test_gpg",
+    "pubkeys": [],
+    "threshold": 1
+   },
+   {
+    "_type": "step",
+    "expected_command": [
+     "bash",
+     "src/updatescript.sh"
+    ],
+    "expected_materials": [
+     [
+      "MATCH",
+      "src/update.c",
+      "WITH",
+      "PRODUCTS",
+      "FROM",
+      "ex_code"
+     ],
+     [
+      "DISALLOW",
+      "*"
+     ]
+    ],
+    "expected_products": [
+     [
+      "MODIFY",
+      "src/update.c"
+     ],
+     [
+      "DISALLOW",
+      "*"
+     ]
+    ],
+    "name": "code",
+    "pubkeys": [],
+    "threshold": 1
+   }
+  ]
+ }
+}

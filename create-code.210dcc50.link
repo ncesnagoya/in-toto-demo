@@ -1,0 +1,28 @@
+{
+ "signatures": [
+  {
+   "keyid": "210dcc50ed4dd534fca6dcf71e4ea8bd36b399d1098c3116bcd53004784f16ae",
+   "sig": "63a9c4d43d036294a6d389f61c1d862d4dcd575a66234deb6a119572e13a081e040254f352098f8baab704812f462979171dde47f7647c0984fed87411c517f5d5906fe09fde498b7306be9f8bb71504d7df74d232876c2409658a83f44ebc3d951fc2a898a2fa12464744d8b48f0a53febba895553846736579f90b633f10b25a942250ee3e2d200f376badef55ad4df1b53e22bfb42f2f76a16678365e7fa08b03491e65037cda604931e421e073ea7f11f4afe803ffd5e81bcd18d4af2761d483f8baad6f4084b41e212ad6b5f1953f36763d359185daf3b8f10995db246ec88e80a77ca407c82a33f7b5e9451d37dea9dd4d2cbcba317945e67ccf9ec17e8cd9d4e8c510f7e0ea7ab21b8515f74e4d1f9dfcbfa67178a0b1175e24c960101be516589240b68c9c794ceab009e851459f544d238bf6262fd219d21b844adad655ae3b1f9d79389ef233fcb6e41244df4f16bd97a5dc0a58c110376e6e61a17abf102ddb70afa043588c1612c20c49befce3f689b57d7b4bb9646d0da24db9"
+  }
+ ],
+ "signed": {
+  "_type": "link",
+  "byproducts": {
+   "return-value": 0,
+   "stderr": "",
+   "stdout": "Replacement complete. Check update.c for changes.\n"
+  },
+  "command": [
+   "bash",
+   "develop_repository/src/updatescript.sh"
+  ],
+  "environment": {},
+  "materials": {},
+  "name": "create-code",
+  "products": {
+   "develop_repository/src/update.c": {
+    "sha256": "0361f3c6e3176712ab3175ea4996095979f139eefab394e2c05452a0585ab2b8"
+   }
+  }
+ }
+}

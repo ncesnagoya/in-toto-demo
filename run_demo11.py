@@ -212,7 +212,7 @@ def supply_chain(create_layout_path, timing=None, **kwargs):
 def create_layout(*val):
     print("Define supply chain layout (Project owner)")
     os.chdir("owner_ecu01")
-
+    print(os.getcwd())
     py_cmd = "python3"
     create_layout_cmd = ""
 
@@ -268,7 +268,7 @@ def main():
 
     if args.clean:
         # src/update.cの書き換え
-        os.chdir("develop_repository")
+        os.chdir("/home/vagrant/demo2/develop_repository")
         reset_updatec_cmd = "bash src/resetscript.sh"
         print(reset_updatec_cmd)
         subprocess.call(shlex.split(reset_updatec_cmd))

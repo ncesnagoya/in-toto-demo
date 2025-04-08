@@ -25,6 +25,7 @@ from in_toto.runlib import (
 import step_verify
 import os
 import sys
+import argparse
 # import shlex
 # import subprocess
 # from shutil import copyfile
@@ -40,13 +41,44 @@ from in_toto.exceptions import (
     SignatureVerificationError,
     LayoutExpiredError,
 )
-import securesystemslib.exceptions
+from securesystemslib.exceptions import FormatError
 # from in_toto.resolver import Resolver
 from in_toto.formats import _check_hex, _check_str, _check_str_list
 from in_toto.models._signer import GPGSigner
 from in_toto.common_args import parse_password_and_prompt_args
 from in_toto.resolver import Resolver
 import param_msg
+
+from in_toto.common_args import (
+    BASE_PATH_ARGS,
+    BASE_PATH_KWARGS,
+    DSSE_ARGS,
+    DSSE_KWARGS,
+    EXCLUDE_ARGS,
+    EXCLUDE_KWARGS,
+    GPG_ARGS,
+    GPG_HOME_ARGS,
+    GPG_HOME_KWARGS,
+    GPG_KWARGS,
+    KEY_PASSWORD_ARGS,
+    KEY_PASSWORD_KWARGS,
+    LSTRIP_PATHS_ARGS,
+    LSTRIP_PATHS_KWARGS,
+    METADATA_DIRECTORY_ARGS,
+    METADATA_DIRECTORY_KWARGS,
+    OPTS_TITLE,
+    QUIET_ARGS,
+    QUIET_KWARGS,
+    RUN_TIMEOUT_ARGS,
+    RUN_TIMEOUT_KWARGS,
+    SIGNING_KEY_ARGS,
+    SIGNING_KEY_KWARGS,
+    VERBOSE_ARGS,
+    VERBOSE_KWARGS,
+    parse_password_and_prompt_args,
+    sort_action_groups,
+    title_case_action_groups,
+)
 
 
 class Functionary():
@@ -419,14 +451,16 @@ class Functionary():
 
 # 2024.01.29 リファクタリング追加
 def execute_step(
-    step_name,  # in_toto_verifyでの命名
+    step_name,    # in_toto_verifyでの命名
     layout_path,    # 元layoutだがlayout型の変数名と被るため_pathと命名
     layout_gpg_keyid=None,  # in_toto_verifyの引数↓ linkと変数名が被るためlayout_から始める
     layout_gpg_home=None,
     verification_keys=None,
     link_dir_path=".",  # 取得するメタデータの格納先パス
     record_streams=True,   # in_toto_runの引数↓
-    gpg=None,  # 追記Ok # layoutと変数名が被るためlink_から始める
+    # gpg=None,  # 追記Ok # layoutと変数名が被るためlink_から始める
+    gpg_keyid=None,        # 2025.04.02 nosho
+    gpg_use_default=False,      # 2025.04.02 nosho
     gpg_home=None,
     exclude_patterns=None,
     base_path=None,
@@ -435,11 +469,12 @@ def execute_step(
     normalize_line_endings=False,
     lstrip_paths=None,
     metadata_directory=None,  # 作成するメタデータの格納先パス
-    use_dsse=True,
+    use_dsse=False,
     timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
-    signing_key=None,   # path状態の署名鍵情報
+    signer=None,      # 2025.04.02 nosho
+    # signing_key=None,    # path状態の署名鍵情報
     inspect=False,
-    arg_password=None,
+    # arg_password=None,          # 2025.04.02 nosho
 ):
     """
     Stepを実行する
@@ -449,44 +484,50 @@ def execute_step(
             検証対象のStep名 or Inspectionのユニークな名前
         layout path
             layout fileのパス
-        layout_gpg_keyid=None,(Option)
+        layout_gpg_keyid=None,(optional)
             Layout fileの署名検証に使用されるローカルの gpg 鍵を識別するための keyid
-        layout_gpg_home=None,(Option)
+        layout_gpg_home=None,(optional)
             gpg のホームディレクトリへのパス
         verification_keys
             Layout fileの署名検証をするための securesystemslib用の鍵
         link_dir_path
             取得するメタデータの格納先パス
-        record_streams=False,(Option)
+        record_streams=False,(optional)
             リンクコマンドの標準出力と標準エラーを、コマンドの実行中に表示するだけでなく、リンクメタデータに記録するかどうかを示すbool値
-        gpg=None,(Option)
+        ✗gpg=None,(optional)
             結果のリンクメタデータに署名するために gpg 鍵を利用するための鍵情報
-        gpg_home=None,(Option)
+        gpg_keyid (optional):
+            結果のリンクメタデータに署名するためのローカル gpg 鍵を識別するための keyid.
+        gpg_use_default (optional):
+            果のリンクメタデータへの署名にデフォルトの gpg 鍵を使うかどうかを示す boolean
+        gpg_home=None,(optional)
             gpg のホームディレクトリへのパス
-        exclude_patterns=None,(Option)
+        exclude_patterns=None,(optional)
             アーティファクトとして記録される特定のファイルを除外するためのファイル名パターンのリスト
             ["*.link*", ".git", "*.pyc", "*~"]
-        base_path=None,(Option)
+        base_path=None,(optional)
             アーティファクトを記録する相対パス
-        compact_json=False,(Option)
+        compact_json=False,(optional)
             結果のリンクメタデータを メタデータを最もコンパクトな JSON 表現で記述するかどうかを示すboolean
-        record_environment=False,(Option)
+        record_environment=False,(optional)
             結果のリンクメタデータに環境に関する情報を追加するかどうかを示す boolean
-        normalize_line_endings=False,(Option)
+        normalize_line_endings=False,(optional)
             クロスプラットフォーム対応のために、ハッシュ化する前にアーティファクトの行末を正規化するかどうかを示す boolean
-        lstrip_paths=None,(Option)
+        lstrip_paths=None,(optional)
             結果のリンクメタデータに格納する前に、アーティファクトのパスの左側を削除するために使用するパスのリスト
-        metadata_directory=None,(Option)
+        metadata_directory=None,(optional)
             結果のリンクメタデータ・ファイルを書き込むディレクトリ・パス
-        use_dsse=False,(Option)
+        use_dsse=False,(optional)
             メタデータの生成に DSSE を使用するかどうかを示すboolean
         timeout
             コマンドの最大タイムアウトを秒単位で示す整数
-        signing_key
+        signer (optional):
+            結果のリンクメタデータに署名するための securesystemslib Signer インスタンス。
+        ✗signing_key
             結果のリンクメタデータに署名するための securesystemslib用の鍵のパス
         inspect
             Step or Inspectionのどちらを実行するかのbool値
-        arg_password
+        ✗arg_password
             結果のリンクメタデータに署名するための鍵（signing_key）が暗号化されている場合のパスワード情報
 
     Raises:
@@ -516,24 +557,38 @@ def execute_step(
         結果の値（0）
 
     """
-    # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
-    if not inspect:
-        # msg文作成
-        msg = "Step " + step_name
+    # 2025.03.31 nosho 必須引数チェック →main() のargparceで実装済み
+    # try:
+    #     _check_str(step_name)
+    #     _check_str(layout_path)
+    # except FormatError as e:
+    #     print(e)
+    #     param_msg.usage()
+    #     sys.exit(1)
 
-        # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
-        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
-        if sum([bool(gpg), bool(signing_key)]) != 1:
-            sys.exit(param_msg.ER_LINK_KEY)
-    else:
-        msg = "Inspection " + step_name
-    print(">>「", msg, "」開始")
+    # # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
+    # if not (layout_gpg_keyid or verification_keys):
+    #     print(param_msg.ER_LAYOUT_KEY)
+    #     param_msg.usage()
+    #     sys.exit(1)
+
+    # # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
+    # if not inspect:
+    #     # msg文作成
+    #     msg = "Step " + step_name
+
+    #     # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
+    #     # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
+    #     if sum([bool(gpg), bool(signing_key)]) != 1:
+    #         print(param_msg.ER_LINK_KEY)
+    #         param_msg.usage()
+    #         sys.exit(1)
+    # else:
+    #     msg = "Inspection " + step_name
+    # print(param_msg.STEP_ICON, msg, param_msg.START)
 
     # Layout file検証
     print(param_msg.LAYOUT_START)
-    # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
-    if not (layout_gpg_keyid or verification_keys):
-        sys.exit(param_msg.ER_LAYOUT_KEY)
 
     # ▲2025.02.24 nosho 公式オプション引数の機能は保持 （レビュー記録表_20250218.xlsx L70-2）
     layout = _verify_layout(
@@ -545,20 +600,20 @@ def execute_step(
 
     # 署名鍵が暗号化されている場合のパスワードをプロンプトから受け取るための設定
     # ▲arg_passwordは3つの型（str, bool, NoneType）を持つため条件分岐を実装
-    if arg_password is not None:
-        password, prompt = parse_password_and_prompt_args(arg_password)
-    else:
-        password = None
-        prompt = False
+    # if arg_password is not None:
+    #     password, prompt = parse_password_and_prompt_args(arg_password)
+    # else:
+    #     password = None
+    #     prompt = False
 
-    # If `--gpg` was set without argument it has the value `True` and
-    # we will try to sign with the default key
-    gpg_use_default = gpg is True
+    # # If `--gpg` was set without argument it has the value `True` and
+    # # we will try to sign with the default key
+    # gpg_use_default = gpg is True
 
-    # Otherwise we interpret it as actual keyid
-    gpg_keyid = None
-    if gpg is not True:
-        gpg_keyid = gpg
+    # # Otherwise we interpret it as actual keyid
+    # gpg_keyid = None
+    # if gpg is not True:
+    #     gpg_keyid = gpg
 
     # ▲今回Layoutからcommand情報を直接取得するため、command情報がない場合の処理は不要
     # # ▲If no_command is specified run in_toto_run without executing a command
@@ -575,34 +630,59 @@ def execute_step(
     # try:
     # We load the key here because it might prompt the user for a password in
     # case the key is encrypted.Something that should not happen in the lib
-    signer = None
-    if signing_key:
-        if prompt:
-            password = getpass()
+    # signer = None
+    # if signing_key:
+    #     if prompt:
+    #         password = getpass()
 
-        if password is not None:
-            password = password.encode()
+    #     if password is not None:
+    #         password = password.encode()
 
-        signer = load_crypto_signer_from_pkcs8_file(
-            signing_key, password
-        )
+    #     signer = load_crypto_signer_from_pkcs8_file(
+    #         signing_key, password
+    #     )
 
     # ▲以下in_toto_run.py > main()のL301以降, runlib.in_toto_run()に相当する
     # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-3）
     if signer:
-        _check_signer(signer)
+        try:
+            _check_signer(signer)
+        except ValueError as e:
+            print(e)
+            print(param_msg.ER_SIGNER)
+            sys.exit(1)
 
     if gpg_keyid:
-        _check_hex(gpg_keyid)
+        try:
+            _check_hex(gpg_keyid)
+        except FormatError as e:
+            print(e)
+            print(param_msg.ERROR, "gpg_keyid", param_msg.ER_STR)
+            sys.exit(1)
 
     if exclude_patterns:
-        _check_str_list(exclude_patterns)
+        try:
+            _check_str_list(exclude_patterns)
+        except FormatError as e:
+            print(e)
+            print(param_msg.ERROR, "exclude_patterns", param_msg.ER_LIST)
+            sys.exit(1)
 
     if base_path:
-        _check_str(base_path)
+        try:
+            _check_str(base_path)
+        except FormatError as e:
+            print(e)
+            print(param_msg.ERROR, "base_path", param_msg.ER_STR)
+            sys.exit(1)
 
     if metadata_directory:
-        _check_str(metadata_directory)
+        try:
+            _check_str(metadata_directory)
+        except FormatError as e:
+            print(e)
+            print(param_msg.ERROR, "metadata_directory", param_msg.ER_STR)
+            sys.exit(1)
 
     # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-4）
     # materials検証
@@ -678,8 +758,8 @@ def execute_step(
     #     print(">>   「", msg, "」の失敗")
     #     sys.exit(1)
 
-    # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
-    print(">>「", msg, "」完了")
+    # # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
+    # print(param_msg.STEP_ICON, msg, param_msg.END)
     return 0
 
 
@@ -805,24 +885,27 @@ def _verify_step_materials(
     # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
     # ▲msg = step_name + " Step"
     # ▲print(msg, "情報をLayout fileから取得")
+    try:
+        if not inspect:
+            # ▲2025.02.24 nosho 引数チェック（レビュー記録表_20250218.xlsx L70-3）
+            # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
+            # ▲if not signing_key:
+            # ▲    exit("署名鍵を指定してください")
+            # ▲if sum([bool(gpg_keyid), bool(signing_key)]) != 1:
+            # ▲    sys.exit("検証中止: Link metadataの署名鍵を指定してください")
 
-    if not inspect:
-        # ▲2025.02.24 nosho 引数チェック（レビュー記録表_20250218.xlsx L70-3）
-        # ▲2025.02.26 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
-        # ▲if not signing_key:
-        # ▲    exit("署名鍵を指定してください")
-        # ▲if sum([bool(gpg_keyid), bool(signing_key)]) != 1:
-        # ▲    sys.exit("検証中止: Link metadataの署名鍵を指定してください")
+            # ★Test★　指定したStepがLayout fileにない場合の挙動確認
+            name_list = list(step.name for step in layout.steps)
+            index = name_list.index(step_name)
+            layout_step = layout.steps[index]
+        else:
+            name_list = list(step.name for step in layout.inspect)
+            index = name_list.index(step_name)
+            layout_step = layout.inspect[index]
 
-        # ★Test★　指定したStepがLayout fileにない場合の挙動確認
-        name_list = list(step.name for step in layout.steps)
-        index = name_list.index(step_name)
-        layout_step = layout.steps[index]
-
-    else:
-        name_list = list(step.name for step in layout.inspect)
-        index = name_list.index(step_name)
-        layout_step = layout.inspect[index]
+    except ValueError:
+        print(param_msg.ER_NO_STEP, step_name, param_msg.ER_NO)
+        sys.exit(1)
 
     # Stepの処理(シーケンス図2.4)
     # materials情報を取得（検証で扱いやすい形に変換、辞書型のリストを作成）
@@ -833,6 +916,7 @@ def _verify_step_materials(
     materials_dict = {}
     # ▲2025.02.26 nosho products検証と処理の流れを統一させる（レビュー記録表_20250218.xlsx L64）
     artifacts_list = []
+    artifacts_queue = set()
 
     # ▲2025.2.10 nosho 以下step_verify.verify_step_materials()の中身
     # ▲2024.7.30 in_toto_match_products()を利用する方向で修正
@@ -866,28 +950,35 @@ def _verify_step_materials(
                 # ★Test★　指定したStepがLayout fileにない場合の挙動確認
                 match_step_name = rule["dest_name"]
                 # ▲matchのStep名をkeyにLayout fileからStep情報を取得
-                name_list = list(step.name for step in layout.steps)
-                index = name_list.index(match_step_name)
-                match_step_data = layout.steps[index]
+                try:
+                    name_list = list(step.name for step in layout.steps)
+                    index = name_list.index(match_step_name)
+                    match_step_data = layout.steps[index]
+                # except ValueError:
+                #     print(param_msg.ERROR, match_step_name, param_msg.ER_NO_STEP)
+                #     # sys.exit(1)
 
-                # matchルールで指定されたStepの公開鍵を取得
-                # ▲2024.7.30 公開鍵を取得
-                authorized_keyid = str(match_step_data.pubkeys[0])
-                authorized_key = layout.keys.get(authorized_keyid)
+                    # matchルールで指定されたStepの公開鍵を取得
+                    # ▲2024.7.30 公開鍵を取得
+                    authorized_keyid = str(match_step_data.pubkeys[0])
+                    authorized_key = layout.keys.get(authorized_keyid)
 
-                # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
-                match_link_dict = step_verify.verify_chain_link(
-                    match_step_data,
-                    # layout,
-                    authorized_key,
-                    link_dir_path
-                    )
+                    # ▲2024.7.30 引数を変更layout→authorized_keyの公開鍵へ
+                    match_link_dict = step_verify.verify_chain_link(
+                        match_step_data,
+                        # layout,
+                        authorized_key,
+                        link_dir_path
+                        )
 
-                # ▲Step名に紐づくLink metadataデータ（辞書）
-                # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
-                # ▲2025.03.25 nosho 元のin-totoの関数をそのまま流用したいため復活
-                chain_link_dict[match_step_name] = match_link_dict
-
+                    # ▲Step名に紐づくLink metadataデータ（辞書）
+                    # ▲2025.02.26 nosho chain_link_dictはどこにも利用されていないため削除
+                    # ▲2025.03.25 nosho 元のin-totoの関数をそのまま流用したいため復活
+                    chain_link_dict[match_step_name] = match_link_dict
+                except ValueError:
+                    print(param_msg.WARN_4, match_step_name, param_msg.ER_NO)
+                except FileNotFoundError:
+                    pass
                 # ▲2025.2.10 nosho MATCHで指定されたファイルのハッシュ計算
                 # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
                 # ▲product_hash = step_verify.hash_artifact(pattern)
@@ -902,13 +993,21 @@ def _verify_step_materials(
                 )
 
                 # 2025.03.25 nosho 元のmatchルール検証関数を利用するための準備
-                materials_item = set(material_hash.keys())
+                artifacts_queue.update(set(material_hash.keys()))
+                # materials_item = set(material_hash.keys())
+
                 # 計算したハッシュとLink metadataのハッシュを比較(Linkオブジェクトを利用しない)
                 # consumed = step_verify.verify_match_artifacts_rule(
                 #     rule, material_hash, match_link_dict,
                 # )
+                # 2025.03.26 nosho MATCHルールのファイルが存在市内場合の処理
+                if not material_hash.keys():
+                    print(param_msg.WARN_1, _type,  pattern, param_msg.WARN_FAIL_2)
+                    artifacts_queue.update(set([pattern]))
+                    continue
+
                 consumed = step_verify.verify_match_rule_with_alerts(
-                    rule, materials_item, material_hash, chain_link_dict,
+                    rule, artifacts_queue, material_hash, chain_link_dict,
                 )
                 # 2025.3.25 nosho matchルール検証の関数内に警告文を実装
                 # if not consumed:
@@ -950,15 +1049,14 @@ def _verify_step_materials(
                     lstrip_paths=lstrip_paths,
                     )
 
-                artifact = next(iter(material_hash), None)
-                if not material_hash or not material_hash.get(artifact):
-                    artifact = None
-                consumed = verifylib.verify_allow_rule(artifact, materials_item_list)
+                artifacts_queue.update(set(material_hash.keys()))
+
+                consumed = verifylib.verify_allow_rule(pattern, artifacts_queue)
                 materials_dict.update(material_hash)
 
             elif _type == "disallow":
                 # ▲2025.2.10 nosho disallowルール検証の関数利用
-                verifylib.verify_disallow_rule(pattern, materials_item_list)
+                verifylib.verify_disallow_rule(pattern, artifacts_queue)
                 # ▲filtered_artifacts = fnmatch.filter(items, rule["pattern"])
 
                 # ▲if filtered_artifacts:
@@ -980,30 +1078,26 @@ def _verify_step_materials(
                     normalize_line_endings=normalize_line_endings,
                     lstrip_paths=lstrip_paths,
                     )
-                # artifact = list(material_hash.keys())[0]
-                artifact = next(iter(material_hash), None)
-                if not material_hash or not material_hash.get(artifact):
-                    artifact = None
-                # print(material_hash)
-                # print(type(artifact))
-                # print(type(pattern))
-                verifylib.verify_require_rule(artifact, materials_item_list)
+
+                artifacts_queue.update(set(material_hash.keys()))
+
+                verifylib.verify_require_rule(pattern, artifacts_queue)
                 materials_dict.update(material_hash)
 
             # ▲2025.02.26 nosho products検証と処理の流れを統一させる
             elif _type in {"create", "delete", "modify"}:
+                artifacts_queue.update(set([pattern]))
                 print(param_msg.WARN_2, _type, param_msg.WARN_FAIL_0)
-
             # else:   # pragma: no cover (unreachable)
             #     raise securesystemslib.exceptions.FormatError(
             #         "Invaldid rule type '{}'.".format(_type)
             #     )
 
-            materials_item_list -= consumed
+            artifacts_queue -= consumed
 
             # Appendrule and copy of queue to global info for aricherrormessage
             verifylib.RULE_TRACE["trace"].append(
-                {"rule": rule, "queue": list(materials_item_list)}
+                {"rule": rule, "queue": list(artifacts_queue)}
             )
     except RuleVerificationError:
         print(param_msg.ERROR, param_msg.ER_RULE)
@@ -1011,7 +1105,7 @@ def _verify_step_materials(
             print(param_msg.ER_MATERIALS, "[", _type, pattern,
                   param_msg.WARN_FAIL_2)
         else:
-            print(param_msg.ER_MATERIALS, materials_item_list,
+            print(param_msg.ER_MATERIALS, artifacts_queue,
                   param_msg.ER_YES)
         # print(param_msg.ER_RULE_MSG, materials_item_list)
         # raise RuleVerificationError
@@ -1060,7 +1154,7 @@ def _exeute_cmd(
 
         # ▲仕様追加：command実行時のエラー
         if byproducts["stderr"]:
-            raise BadReturnValueError(param_msg.ER_EXCUTE_CMD)            
+            raise BadReturnValueError(param_msg.ER_EXCUTE_CMD)
     else:
         byproducts = {}
 
@@ -1121,6 +1215,7 @@ def _verify_step_products(
     products_dict = {}
     # ▲2025.02.19 nosho ハッシュ計算は公式関数利用（レビュー記録表_20250218.xlsx L64）
     artifacts_list = []
+    artifacts_queue = set()
 
     # 2025.02.27 nosho エラー出力時のメッセージ用の処理
     # この処理がなければ、verify_disallow_rule()内RuleVerificationErrorのraise文
@@ -1158,21 +1253,36 @@ def _verify_step_products(
                     lstrip_paths=lstrip_paths,
                 )
                 products_paths = set(product_hash.keys())
+                artifacts_queue.update(set(product_hash.keys()))
 
                 consumed = verifylib.verify_create_rule(
-                    pattern, products_item_list, materials_paths, products_paths
+                    pattern, artifacts_queue, materials_paths, products_paths
                 )
                 if not consumed:
-                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
+                    print(param_msg.WARN_1, _type, pattern, param_msg.WARN_FAIL_2)
+                    artifacts_queue.update(set([pattern]))
+                    continue
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
 
             elif _type == "delete":
+                artifacts_list.append(pattern)
+                product_hash = record_artifacts_as_dict(
+                    artifacts_list,
+                    exclude_patterns=exclude_patterns,
+                    base_path=base_path,
+                    follow_symlink_dirs=True,
+                    normalize_line_endings=normalize_line_endings,
+                    lstrip_paths=lstrip_paths,
+                )
+                products_paths = set(product_hash.keys())
+                artifacts_queue.update(set(product_hash.keys()))
+
                 consumed = verifylib.verify_delete_rule(
-                    pattern, products_item_list, materials_paths, products_paths
+                    pattern, artifacts_queue, materials_paths, products_paths
                 )
                 if not consumed:
-                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
+                    print(param_msg.WARN_1, _type, pattern, param_msg.WARN_FAIL_3)
 
             elif _type == "modify":
                 # アーティファクトをハッシュ化
@@ -1187,12 +1297,20 @@ def _verify_step_products(
                     normalize_line_endings=normalize_line_endings,
                     lstrip_paths=lstrip_paths,
                 )
+                artifacts_queue.update(set(product_hash.keys()))
+                # print("artifacts_queue", artifacts_queue)
+                # print("product_hash", product_hash)
+                # print("materials_dict", materials_dict)
 
-                consumed = verifylib.verify_modify_rule(
-                    pattern, products_item_list, materials_dict, product_hash
+                # ▲2025.03.25 nosho msg仕様追加に伴い呼び出す関数変更
+                # ▲consumed = verifylib.verify_modify_rule(
+                # ▲    pattern, products_item_list, materials_dict, product_hash
+                # ▲)
+                consumed = step_verify.verify_modify_rule_with_alerts(
+                    pattern, artifacts_queue, materials_dict, product_hash
                 )
-                if not consumed:
-                    print(param_msg.WAR_FAIL_1, _type, pattern, param_msg.WAR_FAIL_2)
+                # ▲if not consumed:
+                # ▲    print(param_msg.WARN_1, _type, pattern, param_msg.WARN_FAIL_6)
 
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
@@ -1210,13 +1328,14 @@ def _verify_step_products(
                     normalize_line_endings=normalize_line_endings,
                     lstrip_paths=lstrip_paths,
                 )
+                artifacts_queue.update(set(product_hash.keys()))
 
-                consumed = verifylib.verify_allow_rule(pattern, products_item_list)
+                consumed = verifylib.verify_allow_rule(pattern, artifacts_queue)
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
 
             elif _type == "disallow":
-                verifylib.verify_disallow_rule(pattern, products_item_list)
+                verifylib.verify_disallow_rule(pattern, artifacts_queue)
 
             elif _type == "require":
                 # アーティファクトをハッシュ化
@@ -1231,32 +1350,39 @@ def _verify_step_products(
                     normalize_line_endings=normalize_line_endings,
                     lstrip_paths=lstrip_paths,
                 )
+                artifacts_queue.update(set(product_hash.keys()))
 
-                verifylib.verify_require_rule(pattern, products_item_list)
+                verifylib.verify_require_rule(pattern, artifacts_queue)
                 # productsの辞書にハッシュを追加
                 products_dict.update(product_hash)
 
             elif _type == "match":
-                raise step_verify.WritingError
+                artifacts_queue.update(set([pattern]))
+                print(param_msg.WARN_3, _type, param_msg.WARN_FAIL_0)
 
-            else:   # pragma: no cover (unreachable)
-                raise securesystemslib.exceptions.FormatError(
-                    "Invaldid rule type '{}'.".format(_type)
-                )
+            # else:   # pragma: no cover (unreachable)
+            #     raise securesystemslib.exceptions.FormatError(
+            #         "Invaldid rule type '{}'.".format(_type)
+            #     )
 
-            products_item_list -= consumed
+            artifacts_queue -= consumed
             # Append rule and copy of queue to global info foraricherrormessage
             verifylib.RULE_TRACE["trace"].append(
-                {"rule": rule, "queue": list(products_item_list)}
+                {"rule": rule, "queue": list(artifacts_queue)}
             )
 
     except RuleVerificationError:
         print(param_msg.ERROR, param_msg.ER_RULE)
-        # print(param_msg.ER_RULE_MSG, products_item_list)
+        if _type == "require":
+            print(param_msg.ER_PRODUCTS, "[", _type, pattern,
+                  param_msg.WARN_FAIL_2)
+        else:
+            print(param_msg.ER_PRODUCTS, artifacts_queue,
+                  param_msg.ER_YES)
         sys.exit(1)
-    except step_verify.WritingError:
-        print(param_msg.ERROR, "productsに", _type, param_msg.ER_EXIST)
-        sys.exit(1)
+    # except step_verify.WritingError:
+    #     print(param_msg.ERROR, "productsに", _type, param_msg.ER_EXIST)
+    #     sys.exit(1)
     # except Exception as e:
     #     print(e, "要確認：なんのエラーかチェック")
     #     sys.exit(1)
@@ -1379,3 +1505,207 @@ def _create_link(
         print(param_msg.CREATE_LINK_COMPLETED)
 
     return link_metadata
+
+
+def create_parser():
+    parser = argparse.ArgumentParser(description="Stepを実行する")
+    named_args = parser.add_argument_group("required named arguments")
+
+    # 必須引数
+    named_args.add_argument("-n", "--step-name", type=str, required=True,
+                            metavar="<name>",
+                            help=(
+                                "実行したいStep名もしくはInspection名を指定。"
+                                "Stepを実行する際はLink metadataの署名鍵を指定してください。"
+                                "Inspectionを実行する際は--inspectを指定してください。"
+                            ))
+    named_args.add_argument("-l", "--layout", dest="layout_path", type=str,
+                            required=True, metavar="<path>",
+                            help="Layout fileのパス")
+
+    # オプション引数
+    # in_toto_verify に関連する引数
+    named_args.add_argument("-lgpg", "--layout-gpg", nargs="+", metavar="<id>",
+                            dest="layout_gpg_keyid",
+                            help="Layout fileの署名検証用GPG鍵ID")
+    parser.add_argument("-lgpg-home", "--layout-gpg-home", type=str,
+                        dest="layout_gpg_home", metavar="<path>",
+                        help="Layout fileの署名検証用GPG鍵のディレクトリパス")
+    named_args.add_argument("--verification-keys", type=str, nargs="+",
+                            dest="verification_keys", metavar="<path>",
+                            help="Layout fileの署名検証用の鍵")
+
+    # メタデータ取得に関する引数
+    parser.add_argument("--link-dir", dest="link_dir",
+                        type=str, metavar="<path>", default=".",
+                        help="Layout fileの格納先パス（デフォルト: 現在のディレクトリ）")
+
+    # in_toto_run に関連する引数
+    parser.add_argument("-s", "--record-streams", dest="record_streams",
+                        default=True, action="store_true",
+                        help="標準入力・標準出力を記録する（デフォルト: True）")
+
+    modified_gpg = GPG_KWARGS.copy()
+    modified_gpg.update({"help": "結果のリンクメタデータに署名するためのGPG鍵ID"})
+    parser.add_argument(*GPG_ARGS, **modified_gpg)
+
+    modified_gpg_home = GPG_HOME_KWARGS.copy()
+    modified_gpg_home.update({"help": "結果のリンクメタデータに署名するためのGPG鍵のディレクトリパス"})
+    parser.add_argument(*GPG_HOME_ARGS, **modified_gpg_home)
+
+    modified_signing_key = SIGNING_KEY_KWARGS.copy()
+    modified_signing_key.update({"help": "結果のLink metadataの署名鍵のパス"})
+    parser.add_argument(*SIGNING_KEY_ARGS, **modified_signing_key)
+
+    # その他のオプション
+    modified_exclude = EXCLUDE_KWARGS.copy()
+    modified_exclude.update({
+        "help": "Link metadataに記録される特定のファイルを除外するファイルのパターン"})
+    parser.add_argument(*EXCLUDE_ARGS, **modified_exclude)
+
+    modified_base_path = BASE_PATH_KWARGS.copy()
+    modified_base_path.update({"help": "アーティファクトを記録する相対パス"})
+    parser.add_argument(*BASE_PATH_ARGS, **modified_base_path)
+
+    # parser.add_argument("-c", "--compact-json", action="store_true",    # 不要か
+    #                     help="メタデータを最もコンパクトな JSON 表現で記述する")
+    # parser.add_argument("-E", "--record-environment", action="store_true",
+    #                     help="環境情報を記録する")　　　# 不要か
+    # parser.add_argument("-Nl", "--normalize-line-endings",　　# 不要か
+    # 　　　　　　　　　　action="store_true",
+    #                     help="改行コードを統一する")
+
+    modified_lstrip_path = LSTRIP_PATHS_KWARGS.copy()
+    modified_lstrip_path.update({"help": "アーティファクトのパスの左側を削除するために使用するパス"})
+    parser.add_argument(*LSTRIP_PATHS_ARGS, **modified_lstrip_path)
+
+    modified_metadata_dir = METADATA_DIRECTORY_KWARGS.copy()
+    modified_metadata_dir.update({"help": "結果のLink metadataの格納先パス"})
+    parser.add_argument(*METADATA_DIRECTORY_ARGS, **modified_metadata_dir)
+
+    modified_dsse = DSSE_KWARGS.copy()
+    modified_dsse.update({"help": "メタデータの生成に DSSE を使用する"})
+    parser.add_argument(*DSSE_ARGS, **modified_dsse)
+
+    modified_timeout = RUN_TIMEOUT_KWARGS.copy()
+    modified_timeout.update({"help": "コマンドの最大タイムアウト（秒単位）"})
+    parser.add_argument(*RUN_TIMEOUT_ARGS, **modified_timeout)
+
+    modified_password = KEY_PASSWORD_KWARGS.copy()
+    modified_password.update({"help": "使用する鍵のパスワード（必要な場合のみ）"})
+    parser.add_argument(*KEY_PASSWORD_ARGS, **modified_password)
+
+    parser.add_argument("--inspect", action="store_true", help="inspectを実行する")
+
+    title_case_action_groups(parser)
+    sort_action_groups(parser)
+
+    return parser
+
+
+# 2025.03.31 nosho コマンドライン上で実行時にusageを追記
+def main():
+    # try:
+    parser = create_parser()
+    args = parser.parse_args()
+    # except SystemExit as e:
+    #     if e.code != 0:
+    #         print("Invalid arguments provided.\n")
+    #         parser.print_usage()
+    #     sys.exit(e.code)
+    # except Exception as e:
+    #     print("except内")
+    #     print(e)
+    #     parser.print_usage()
+    #     sys.exit(2)
+
+    # print("main内")
+
+    # in-toto-verify 引数チェック
+    # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-1）
+    if not (args.layout_gpg_keyid or args.verification_keys):
+        print(param_msg.ER_LAYOUT_KEY)
+        parser.print_usage()
+        # param_msg.usage()
+        sys.exit(1)
+
+    # in-toto-run
+    # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
+    if not args.inspect:
+        # msg文作成
+        msg = "Step " + args.step_name
+
+        # 署名鍵のチェックとロード(Stepでは署名鍵が必須のため)
+        # ▲2025.02.25 nosho 引数チェック（レビュー記録表_20250218.xlsx L55-2）
+        if sum([bool(args.gpg), bool(args.signing_key)]) != 1:
+            print(param_msg.ER_LINK_KEY)
+            # param_msg.usage()
+            parser.print_usage()
+            sys.exit(1)
+    else:
+        msg = "Inspection " + args.step_name
+    print(param_msg.STEP_ICON, msg, param_msg.START)
+
+    password, prompt = parse_password_and_prompt_args(args)
+
+    # If `--gpg` was set without argument it has the value `True` and
+    # we will try to sign with the default key
+    gpg_use_default = args.gpg is True
+
+    # Otherwise we interpret it as actual keyid
+    gpg_keyid = None
+    if args.gpg is not True:
+        gpg_keyid = args.gpg
+
+    try:
+        # We load the key here because it might prompt the user for apasswordin
+        # case the key is encrypted. Something that should not happen inthelib.
+        signer = None
+        if args.signing_key:
+            if prompt:
+                password = getpass()
+
+            if password is not None:
+                password = password.encode()
+
+            signer = load_crypto_signer_from_pkcs8_file(
+                args.signing_key, password
+            )
+
+        # execute_step を実行
+        execute_step(
+            args.step_name,
+            args.layout_path,
+            layout_gpg_keyid=args.layout_gpg_keyid,
+            layout_gpg_home=args.layout_gpg_home,
+            verification_keys=args.verification_keys,
+            link_dir_path=args.link_dir,
+            record_streams=args.record_streams,
+            # gpg=args.gpg,
+            gpg_keyid=gpg_keyid,
+            gpg_use_default=gpg_use_default,
+            gpg_home=args.gpg_home,
+            # signing_key=args.signing_key,
+            signer=signer,
+            exclude_patterns=args.exclude_patterns,
+            base_path=args.base_path,
+            lstrip_paths=args.lstrip_paths,
+            metadata_directory=args.metadata_directory,
+            use_dsse=args.use_dsse,
+            timeout=args.run_timeout,
+            inspect=args.inspect,
+            # arg_password=args.password
+        )
+    except Exception as e:  # pylint: disable=broad-exception-caught
+        print("main error", e)
+        # LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
+        parser.print_usage()
+        sys.exit(1)
+
+    # ▲2025.02.25 nosho msgの見直し（レビュー記録表_20250218.xlsx L54-1）
+    print(param_msg.STEP_ICON, msg, param_msg.END)
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

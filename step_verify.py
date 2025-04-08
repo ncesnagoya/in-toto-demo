@@ -20,7 +20,7 @@ import traceback
 import logging
 import fnmatch
 import in_toto.rulelib
-from in_toto.runlib import in_toto_match_products
+from in_toto.runlib import in_toto_match_products, record_artifacts_as_dict
 import in_toto.models.link
 from in_toto.exceptions import (
     SignatureVerificationError,
@@ -33,9 +33,10 @@ from in_toto.resolver import (
     OSTreeResolver,
     Resolver,
 )
+import param_msg
 
 LOG = logging.getLogger(__name__)
-
+ORIGINAL_FUNCTION = record_artifacts_as_dict  # 元の関数を保存
 
 # def verify_layout(stepname, metadata):
 #     """
@@ -922,7 +923,7 @@ def verify_match_artifacts_rule(
     """
     リファクタリング後のmatchルール検証
     verify_match_ruleをベースに実装
-    Link metadataの辞書（chain_link_dict）を使用しない
+    Link metadata(Linkオブジェクト)の辞書（chain_link_dict）を使用しない
 
     <Arguments>
       rule: (rule_data)
@@ -943,6 +944,9 @@ def verify_match_artifacts_rule(
             <link name> : <Link object>,
             ...
         }
+
+    <return>
+        matchルール検証をパスしたファイル名
 
     """
     consumed = set()
@@ -1017,9 +1021,9 @@ def verify_match_artifacts_rule(
 
         # ▲Don't consume source artifact w/o corresponding dest artifact(hash
         if source_artifact != dest_artifact:
-            # 2025.02.10 nosho 今回はハッシュエラーを出力する
-            # continue
-            raise BadHashError
+            # ▲2025.02.10 nosho 今回はハッシュエラーを出力する→出力しない
+            continue
+            # ▲raise BadHashError
 
         # ▲Source and destination matched, consume artifact
         consumed.add(full_source_path)
@@ -1027,41 +1031,198 @@ def verify_match_artifacts_rule(
     return consumed
 
 
-def hash_artifact(artifact, base_path=None):
+# 2025.03.11 nosho verifylib.record_artifacts_as_dict()をラップ
+def record_artifacts_as_dict_no_hash(artifacts, *args, **kwargs):
+    result = ORIGINAL_FUNCTION(artifacts, *args, **kwargs)  # 元の関数を実行
+    for key in result:
+        result[key] = {"sha256": None}  # ハッシュ情報を削除
+    return result
+
+
+# 2025.03.11 nosho verifylib.verify_match_rule()をラップ
+def verify_match_rule_with_alerts(rule_data, artifacts_queue, source_artifacts, links):
     """
-    引数で与えられたファイル（単体）をハッシュ化する関数
+    <Purpose>
+      Filters artifacts from artifact queue using rule pattern and optional rule
+      source prefix and consumes them if there is a corresponding destination
+      artifact, filtered using the same rule pattern and an optional rule
+      destination prefix, and source and destination artifacts have matching
+      hashes.
+
+      NOTE: The destination artifacts are extracted from the links dictionary,
+      using destination name and destination type from the rule data. The source
+      artifacts could also be extracted from the links dictionary, but would
+      require the caller to pass source name and source type, as those are not
+      encoded in the rule. However, we choose to let the caller directly pass the
+      relevant artifacts.
+
+
+    <Arguments>
+      rule_data:
+              An unpacked "MATCH" rule (see in_toto.rulelib).
+
+      artifacts_queue:
+              Not yet consumed artifacts (paths only).
+
+
+      source_artifacts:
+              All artifacts of the source item (including hashes).
+
+      links:
+              A dictionary containing link metadata per step or inspection, e.g.:
+              {
+                <link name> : <Link object>,
+                ...
+              }
+
+    <Exceptions>
+      None.
+
+    <Side Effects>
+      None.
+
+    <Returns>
+      The set of consumed artifacts (paths only).
+
     """
-    artifact_hash = {}
-    if not artifact:
-        return artifact_hash  # または空のハッシュ値を返す
+    consumed = set()
 
-    # base_path のみオプションとして適用
-    if not base_path:
-        base_path = in_toto.settings.ARTIFACT_BASE_PATH
+    # The rule can only consume artifacts if the destination link exists
+    dest_link = links.get(rule_data["dest_name"])
+    if not dest_link:
+        print(param_msg.WARN_1, rule_data["rule_type"], rule_data["pattern"],
+              param_msg.WARN_FAIL_4)
+        return consumed
 
-    # ハッシュ化する処理のため、Resolver を設定（base_path のみ適用）
-    # 目的：アーティファクトのパスを解決し、適切な方法でハッシュ化するための仕組み
-    # FileResolver :通常のファイル (file://)
-    RESOLVER_FOR_URI_SCHEME[FileResolver.SCHEME] = FileResolver(
-        base_path=base_path
-        )
-    # OSTreeResolver :OSTree 上のファイル
-    RESOLVER_FOR_URI_SCHEME[OSTreeResolver.SCHEME] = OSTreeResolver(base_path)
-    # DirectoryResolver :ディレクトリを 1 つのエントリとしてハッシュ化
-    RESOLVER_FOR_URI_SCHEME[DirectoryResolver.SCHEME] = DirectoryResolver()
+    # Extract destination artifacts from destination link
+    dest_artifacts = getattr(dest_link, rule_data["dest_type"])
 
-    # 適切な Resolver を取得
-    resolver_for_uris = defaultdict(list)
-    resolver = Resolver.for_uri(artifact)
-    resolver_for_uris[resolver].append(artifact)
+    # Filter part 1 - Filter artifacts using optional source prefix, and subtract
+    # prefix before filtering with rule pattern (see filter part 2) to prevent
+    # globbing in the prefix.
+    if rule_data["source_prefix"]:
+        filtered_source_paths = []
+        # Add trailing slash to source prefix if it does not exist
+        normalized_source_prefix = os.path.join(
+            rule_data["source_prefix"], ""
+        ).replace("\\", "/")
 
-    # アーティファクトをハッシュ化
-    artifact_hash.update(resolver.hash_artifacts([artifact]))
+        for artifact_path in artifacts_queue:
+            if artifact_path.startswith(normalized_source_prefix):
+                filtered_source_paths.append(
+                    artifact_path[len(normalized_source_prefix) :]
+                )
 
-    # グローバルな Resolver をクリア
-    RESOLVER_FOR_URI_SCHEME.clear()
+    else:
+        filtered_source_paths = artifacts_queue
 
-    return artifact_hash
+    # Filter part 2 - glob above filtered artifact paths
+    filtered_source_paths = fnmatch.filter(
+        filtered_source_paths, rule_data["pattern"]
+    )
+
+    # Iterate over filtered source paths and try to match the corresponding
+    # source artifact hash with the corresponding destination artifact hash
+    for path in filtered_source_paths:
+        # If a source prefix was specified, we subtracted the prefix above before
+        # globbing. We have to re-prepend the prefix in order to retrieve the
+        # corresponding source artifact below.
+        if rule_data["source_prefix"]:
+            full_source_path = os.path.join(
+                rule_data["source_prefix"], path
+            ).replace("\\", "/")
+
+        else:
+            full_source_path = path
+
+        # If a destination prefix was specified, the destination artifact should
+        # be queried with the full destination path, i.e. the prefix joined with
+        # the globbed path.
+        if rule_data["dest_prefix"]:
+            full_dest_path = os.path.join(
+                rule_data["dest_prefix"], path
+            ).replace("\\", "/")
+
+        else:
+            full_dest_path = path
+
+        # Extract source artifact hash dict
+        # We know the source artifact is available, it is also in the queue
+        source_artifact = source_artifacts[full_source_path]
+
+        # Don't consume source artifact w/o corresponding dest artifact (by path)
+        try:
+            dest_artifact = dest_artifacts[full_dest_path]
+        except KeyError:
+            print(param_msg.WARN_1, rule_data["rule_type"], rule_data["pattern"],
+                  param_msg.WARN_FAIL_2)
+            continue
+
+        # Don't consume source artifact w/o corresponding dest artifact (by hash)
+        if source_artifact != dest_artifact:
+            print(param_msg.WARN_1, rule_data["rule_type"], rule_data["pattern"],
+                  param_msg.WARN_FAIL_5)
+            continue
+
+        # Source and destination matched, consume artifact
+        consumed.add(full_source_path)
+
+    return consumed
+
+
+def verify_modify_rule_with_alerts(rule_pattern, artifacts_queue, materials, products):
+    """
+    <Purpose>
+      Filters artifacts from artifacts queue using rule pattern and consumes them
+      if they are in both the materials dict and in the products doct, but have
+      different hashes, i.e. were modified.
+
+    <Arguments>
+      rule_pattern:
+              A "MODIFY" rule pattern (see in_toto.rulelib).
+
+      artifacts_queue:
+              Not yet consumed artifacts (paths only).
+
+      materials:
+              All materials of an item (including hashes).
+
+      products:
+              All products of an item (including hashes).
+
+    <Exceptions>
+      None.
+
+    <Side Effects>
+      None.
+
+    <Returns>
+      The set of consumed artifacts (paths only).
+
+    """
+    # Filter queued artifacts using the rule pattern
+    filtered_artifacts = fnmatch.filter(artifacts_queue, rule_pattern)
+
+    # Filter filtered artifacts that are materials and products
+    filtered_artifacts = (
+        set(filtered_artifacts) & set(materials.keys()) & set(products.keys())
+    )
+
+    # Consume filtered artifacts that have different hashes
+    consumed = set()
+    # msg追加
+    if not filtered_artifacts:
+        print(param_msg.WARN_1, "modify", rule_pattern, param_msg.WARN_FAIL_2)
+
+    for path in filtered_artifacts:
+        if materials[path] != products[path]:
+            consumed.add(path)
+        # msg追加
+        else:
+            print(param_msg.WARN_1, "modify",
+                  rule_pattern, param_msg.WARN_FAIL_6)
+
+    return consumed
 
 
 class ExecutingDiffCommandError(Error):
@@ -1074,3 +1235,7 @@ class FileMismathError(Error):
 
 class BadHashError(Error):
     """"""
+
+
+class WritingError(Error):
+    """layout fileのmaterials/productsのアーティファクトルールの書き方に関するエラー"""

@@ -147,15 +147,16 @@ def main():
                  "FROM", "package"],
                 # 2025.02.19 nosho リファクタリング時の仕様追加により、
                 # 　materialsに記載できるルールを変更したためコメントアウト
-                # ["ALLOW", "ecu01.pub"],
-                # ["ALLOW", "root.layout"],
+                ["ALLOW", "ecu01.pub"],
+                ["ALLOW", "root.layout"],
                 ["DISALLOW", "*"]
             ],
             "expected_products": [
-                ["MATCH", "bin/update.out", "WITH", "PRODUCTS",
-                 "FROM", "build"],
-                ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS",
-                 "FROM", "import"],
+                # MATCH指定したアーティファクトをAllowで再度指定していたためエラー出力されず
+                # ["MATCH", "bin/update.out", "WITH", "PRODUCTS",
+                #  "FROM", "build"],
+                # ["MATCH", "oss_lib/hello/libhello.so", "WITH", "PRODUCTS",
+                #  "FROM", "import"],
                 ["ALLOW", "bin/update.out"],
                 ["ALLOW", "oss_lib/hello/libhello.so"],
                 ["ALLOW", "ecu01.pub"],

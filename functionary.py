@@ -1376,9 +1376,9 @@ def _verify_step_products(
         if _type == "require":
             print(param_msg.ER_PRODUCTS, "[", _type, pattern,
                   param_msg.WARN_FAIL_2)
-        else:
-            print(param_msg.ER_PRODUCTS, artifacts_queue,
-                  param_msg.ER_YES)
+        # else:
+        #     print(param_msg.ER_PRODUCTS, artifacts_queue,
+        #           param_msg.ER_YES)
         sys.exit(1)
     # except step_verify.WritingError:
     #     print(param_msg.ERROR, "productsに", _type, param_msg.ER_EXIST)
@@ -1697,7 +1697,7 @@ def main():
             # arg_password=args.password
         )
     except Exception as e:  # pylint: disable=broad-exception-caught
-        print("main error", e)
+        print(param_msg.ERROR, e)
         # LOG.error("(in-toto-run) %s: %s", type(e).__name__, e)
         parser.print_usage()
         sys.exit(1)

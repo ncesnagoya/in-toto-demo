@@ -107,15 +107,18 @@ tree  # If you don't have tree, try 'find .' instead
 ### Unit test実行方法
 test/test_func_unit.pyを実行する（test_success(), test_error_end()）
 各関数のパラメータは適宜変更しつつ実行する
-実行コマンド：
-    すべて実行
-        pytest -s test/test_func_unit.py
-    個々で実行：
-        pytest -s test/test_func_unit.py::test_success
-        pytest -s test/test_func_unit.py::test_error_end
+```shell
+# 実行コマンド：
+    # すべて実行
+    pytest -s test/test_func_unit.py
+    # 個々で実行：
+    pytest -s test/test_func_unit.py::test_success
+    pytest -s test/test_func_unit.py::test_error_end
+```
 
 
--------------------- ここまで 2025/04/09 nosho --------------------
+-------------------- ここまで 2025/04/09 nosho ----------------------------------------
+
 
 
 ## Run the demo commands

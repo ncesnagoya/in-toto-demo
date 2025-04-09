@@ -1,7 +1,7 @@
 # in-toto demo [![CI](https://github.com/in-toto/demo/actions/workflows/ci.yml/badge.svg)](https://github.com/in-toto/demo/actions/workflows/ci.yml)
 
 In this demo, we will use in-toto to secure a software supply chain with a very
-simple workflow.  Bob is a develop_repositoryer for a project, Carl packages the software, and
+simple workflow.  Bob is a developer for a project, Carl packages the software, and
 Alice oversees the project.  So, using in-toto's names for the parties, 
 Alice is the project owner - she creates and signs the software supply chain
 layout with her private key - and Bob and Carl are project functionaries -
@@ -33,10 +33,13 @@ source in-toto-demo/bin/activate
 __Get demo files and install in-toto__
 ```bash
 # Fetch the demo repo using git
-git clone https://github.com/in-toto/demo.git
+git clone https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/demo.git
 
-# Change into the demo directory
-cd demo
+# Change into the demo2 directory
+cd demo2
+
+# ブランチにチェックアウト 
+git checkout refactoring_20250204
 
 # Install a compatible version of in-toto
 pip install -r requirements.txt
@@ -46,29 +49,74 @@ the system dependencies. See the [installation guide on
 in-toto.readthedocs.io](https://in-toto.readthedocs.io/en/latest/installing.html)
 for details.*
 
-Inside the demo directory you will find four directories: `owner_alice`,
-`functionary_bob`, `functionary_carl` and `final_product`. Alice, Bob and Carl
-already have RSA keys in each of their directories. This is what you see:
+## Cleaning up and automated run through
+### Tired of copy-pasting commands?
+The same script can be used to sequentially execute all commands listed above. Just change into the `demo2` directory, run `python run_demo12.py` without flags and observe the output.
+
+```bash
+# In the demo2 directory
+python run_demo12.py
+```
+
+### Clean slate
+If you want to run the demo again, you can use the following script to remove all the files you created above.
+
+```bash
+# In the demo2 directory
+python run_demo12.py -c
+```
+
+Inside the demo directory you will find four directories: `owner_ecu01`,
+`functionary_build`, `functionary_code`, `functionary_import`, `functionary_package` and `final_product`. 
+デモで利用する鍵は各リポジトリに用意済み
 ```bash
 tree  # If you don't have tree, try 'find .' instead
 # the tree command gives you the following output
 # .
 # ├── README.md
+# ├── develop_repository    サプライチェーンで利用するartifacts
 # ├── final_product
-# ├── functionary_bob
-# │   ├── bob
-# │   └── bob.pub
-# ├── functionary_carl
-# │   ├── carl
-# │   └── carl.pub
-# ├── owner_alice
-# │   ├── alice
-# │   ├── alice.pub
-# │   └── create_layout.py
+# ├── functionary_build
+# │   ├── build
+# │   └── build.pub
+# ├── functionary_code
+# │   ├── code
+# │   └── code.pub
+# ├── functionary_import
+# │   ├── import
+# │   └── import.pub
+# ├── functionary_package
+# │   ├── package
+# │   └── package.pub
+# ├── owner_ecu01           layout file作成スクリプト, Layout file, 鍵
+# │   ├── ecu01
+# │   ├── ecu01.pub
+# │   ├── create_layout10.py
+# │   └── root.layout
+# ├── test                  テストスクリプト
+# ├── check_metadata.py     DSSE型(Dead Simple Signing Envelope)の確認用
+# ├── functionary.py        Step/Inspection実行するメインスクリプト
+# ├── step_verify.py        functionary.py内部で利用する関数群
 # ├── requirements.txt
-# ├── run_demo.py
+# ├── run_demo12.py         サプライチェーンを自動実行するスクリプト
 # └── run_demo_md.py
 ```
+*Note: デモで主に利用するディレクトリツリー
+
+
+### Unit test実行方法
+test/test_func_unit.pyを実行する（test_success(), test_error_end()）
+各関数のパラメータは適宜変更しつつ実行する
+実行コマンド：
+    すべて実行
+        pytest -s test/test_func_unit.py
+    個々で実行：
+        pytest -s test/test_func_unit.py::test_success
+        pytest -s test/test_func_unit.py::test_error_end
+
+
+-------------------- ここまで 2025/04/09 nosho --------------------
+
 
 ## Run the demo commands
 Note: if you don't want to type or copy & paste commands and would rather watch
@@ -106,7 +154,7 @@ directory and perform the step.
 
 ```shell
 cd ../functionary_bob
-in-toto-run --step-name clone --use-dsse --products demo-project/foo.py --key bob -- git clone https://github.com/in-toto/demo-project.git
+in-toto-run --step-name clone --use-dsse --products demo-project/foo.py --signing-key bob -- git clone https://github.com/in-toto/demo-project.git
 ```
 
 Here is what happens behind the scenes:
@@ -124,7 +172,7 @@ So first Bob records the state of the files he will modify:
 
 ```shell
 # In functionary_bob directory
-in-toto-record start --step-name update-version --use-dsse --key bob --materials demo-project/foo.py
+in-toto-record start --step-name update-version --use-dsse --signing-key bob --materials demo-project/foo.py
 ```
 
 Then Bob uses an editor of his choice to update the version number in `demo-project/foo.py`, e.g.:
@@ -137,7 +185,7 @@ And finally he records the state of files after the modification and produces
 a link metadata file called `update-version.[Bob's keyid].link`.
 ```shell
 # In functionary_bob directory
-in-toto-record stop --step-name update-version --use-dsse --key bob --products demo-project/foo.py
+in-toto-record stop --step-name update-version --use-dsse --signing-key bob --products demo-project/foo.py
 ```
 
 Bob has done his work and can send over the sources to Carl, who will create
@@ -154,7 +202,7 @@ to change to Carl's directory and create a package of the software project
 
 ```shell
 cd ../functionary_carl
-in-toto-run --step-name package --use-dsse --materials demo-project/foo.py --products demo-project.tar.gz --key carl -- tar --exclude ".git" -zcvf demo-project.tar.gz demo-project
+in-toto-run --step-name package --use-dsse --materials demo-project/foo.py --products demo-project.tar.gz --signing-key carl -- tar --exclude ".git" -zcvf demo-project.tar.gz demo-project
 ```
 
 This will create another step link metadata file, called `package.[Carl's keyid].link`.
@@ -167,7 +215,7 @@ our software package `demo-project.tar.gz` and the related metadata files `root.
 `clone.[Bob's keyid].link`, `update-version.[Bob's keyid].link` and `package.[Carl's keyid].link`:
 ```shell
 cd ..
-cp owner_alice/root.layout functionary_bob/clone.776a00e2.link functionary_bob/update-version.776a00e2.link functionary_carl/package.2f89b927.link functionary_carl/demo-project.tar.gz final_product/
+cp owner_alice/root.layout functionary_bob/clone.210dcc50.link functionary_bob/update-version.210dcc50.link functionary_carl/package.be06db20.link functionary_carl/demo-project.tar.gz final_product/
 ```
 And now run verification on behalf of the client:
 ```shell
@@ -175,7 +223,7 @@ cd final_product
 # Fetch Alice's public key from a trusted source to verify the layout signature
 # Note: The functionary public keys are fetched from the layout
 cp ../owner_alice/alice.pub .
-in-toto-verify --layout root.layout --layout-key alice.pub
+in-toto-verify --layout root.layout --verification-keys alice.pub
 ```
 This command will verify that
  1. the layout has not expired,
@@ -208,19 +256,19 @@ Carl thought that this is the genuine code he got from Bob and
 unwittingly packages the tampered version of foo.py
 
 ```shell
-in-toto-run --step-name package --use-dsse --materials demo-project/foo.py --products demo-project.tar.gz --key carl -- tar --exclude ".git" -zcvf demo-project.tar.gz demo-project
+in-toto-run --step-name package --use-dsse --materials demo-project/foo.py --products demo-project.tar.gz --signing-key carl -- tar --exclude ".git" -zcvf demo-project.tar.gz demo-project
 ```
 and ships everything out as final product to the client:
 ```shell
 cd ..
-cp owner_alice/root.layout functionary_bob/clone.776a00e2.link functionary_bob/update-version.776a00e2.link functionary_carl/package.2f89b927.link functionary_carl/demo-project.tar.gz final_product/
+cp owner_alice/root.layout functionary_bob/clone.210dcc50.link functionary_bob/update-version.210dcc50.link functionary_carl/package.be06db20.link functionary_carl/demo-project.tar.gz final_product/
 ```
 
 ### Verifying the malicious product
 
 ```shell
 cd final_product
-in-toto-verify --layout root.layout --layout-key alice.pub
+in-toto-verify --layout root.layout --verification-keys alice.pub
 ```
 This time, in-toto will detect that the product `foo.py` from Bob's `update-version`
 step was not used as material in Carl's `package` step (the verified hashes
@@ -237,20 +285,3 @@ simple case in how in-toto can protect the different steps within the software
 supply chain. More complex software supply chains that contain more steps can be
 created in a similar way. You can read more about what in-toto protects against
 and how to use it on [in-toto's Github page](https://in-toto.github.io/).
-
-## Cleaning up and automated run through
-### Clean slate
-If you want to run the demo again, you can use the following script to remove all the files you created above.
-
-```bash
-cd .. # You have to be the demo directory
-python run_demo.py -c
-```
-
-### Tired of copy-pasting commands?
-The same script can be used to sequentially execute all commands listed above. Just change into the `demo` directory, run `python run_demo.py` without flags and observe the output.
-
-```bash
-# In the demo directory
-python run_demo.py
-```

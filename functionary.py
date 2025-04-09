@@ -1104,9 +1104,9 @@ def _verify_step_materials(
         if _type == "require":
             print(param_msg.ER_MATERIALS, "[", _type, pattern,
                   param_msg.WARN_FAIL_2)
-        else:
-            print(param_msg.ER_MATERIALS, artifacts_queue,
-                  param_msg.ER_YES)
+        # else:
+        #     print(param_msg.ER_MATERIALS, artifacts_queue,
+        #           param_msg.ER_YES)
         # print(param_msg.ER_RULE_MSG, materials_item_list)
         # raise RuleVerificationError
         sys.exit(1)
@@ -1408,7 +1408,7 @@ def _create_link(
         # normalize_line_endings=False,
         # lstrip_paths=None,
         metadata_directory=None,
-        use_dsse=True,
+        use_dsse=False,
         signer=None,
         # timeout=in_toto.settings.LINK_CMD_EXEC_TIMEOUT,
         byproducts={},

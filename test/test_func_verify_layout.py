@@ -107,8 +107,8 @@ def setup_method(layout_path):
 @pytest.mark.parametrize(
     "layout_path, arg_set, expected_exception, match_text",
     [
-        # ("test_create_layout04.py", test_func_param.LAY_ARG_SET05, SystemExit, param_msg.ER_LAYOUT_SIG),
-        ("test_create_layout83.py", test_func_param.LAY_ARG_SET06, SystemExit, param_msg.ER_LAYOUT_DATE),
+        # ("test_old_create_layout/test_create_layout04.py", test_func_param.LAY_ARG_SET05, SystemExit, param_msg.ER_LAYOUT_SIG),
+        ("test_old_create_layout/test_create_layout83.py", test_func_param.LAY_ARG_SET06, SystemExit, param_msg.ER_LAYOUT_DATE),
     ])
 def test_layout(capfd, setup_method, arg_set, expected_exception, match_text):
 

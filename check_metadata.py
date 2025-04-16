@@ -14,24 +14,24 @@ from in_toto.models.layout import Layout
 # print(list(pattern))
 # print([pattern])
 
-# # 1.Layout fileの内容を確認
+# 1.Layout fileの内容を確認
 # layout = Metadata.load("owner_ecu01/root.layout")
 # print("layout: ", layout.get_payload())
 
 
-# # 2.ex_code.776a00e2.linkの内容を確認
-# ex_code = Metadata.load(
-#     "develop_repository/link_metadata/ex_code.776a00e2.link")
-# print("ex_code", ex_code.payload)
+# 2.ex_code.776a00e2.linkの内容を確認
+ex_code = Metadata.load(
+    "develop_repository/link_metadata/ex_code.210dcc50.link")
+print("ex_code", ex_code.payload)
 
-# # 3.code.210dcc50.linkの内容を確認
-# code = Metadata.load("develop_repository/link_metadata/code.210dcc50.link")
-# print("code", code.payload)
+# 3.code.210dcc50.linkの内容を確認
+code = Metadata.load("develop_repository/link_metadata/code.210dcc50.link")
+print("code", code.payload)
 
-# # 4.build.be06db20.linkの内容を確認
-# build = Metadata.load("develop_repository/link_metadata/build.be06db20.link")
-# print("build", build.payload)
-# # # print(build.signatures)
+# 4.build.be06db20.linkの内容を確認
+build = Metadata.load("develop_repository/link_metadata/build.be06db20.link")
+print("build", build.payload)
+# # print(build.signatures)
 
 # # # 5.package.d2c05b6e.linkの内容を確認
 # package = Metadata.load(
@@ -64,16 +64,16 @@ from in_toto.models.layout import Layout
 # print("devil_package", devil_package.payload)
 
 # 11.create-code.210dcc50.linkの内容を確認
-code = Metadata.load("develop_repository/link_metadata/create-code.210dcc50.link")
-print("create-code", code.payload)
+# code = Metadata.load("develop_repository/link_metadata/create-code.210dcc50.link")
+# print("create-code", code.payload)
 
-# 12.pack.e5619639.linkの内容を確認
-code = Metadata.load("develop_repository/link_metadata/pack.e5619639.link")
-print("pack", code.payload)
+# # 12.pack.e5619639.linkの内容を確認
+# code = Metadata.load("develop_repository/link_metadata/pack.e5619639.link")
+# print("pack", code.payload)
 
-# 13 .simple.layoutの内容を確認
-layout = Metadata.load("simple.layout")
-print("layout: ", layout.get_payload())
+# # 13 .simple.layoutの内容を確認
+# layout = Metadata.load("simple.layout")
+# print("layout: ", layout.get_payload())
 
 # layout = Layout()
 # layout.set_relative_expiration(days=10)

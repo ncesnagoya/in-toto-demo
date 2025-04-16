@@ -1,6 +1,7 @@
 # from securesystemslib.signer import CryptoSigner
 from in_toto.models._signer import GPGSigner
-
+import subprocess
+import shlex
 
 from in_toto.models.layout import Layout, Step, Inspection
 from in_toto.models.metadata import Metablock
@@ -24,49 +25,65 @@ gpg key
 # layout = Layout()
 
 # Set expiration date so that the layout will expire in 4 months from now.
-layout = Layout.read({
-    "_type": "layout",
-    "keys": {},  # keys をリストではなく辞書型で設定
-    "steps": [
-        {
-            "name": "test_gpg",
-            "expected_materials": [["DISALLOW", "*"]],
-            "expected_products": [
-                ["CREATE", "develop_repository/bin/update.out"],
-                ["DISALLOW", "*"]
-            ],
-            "pubkeys": [],
-            "expected_command": [],
-            "threshold": 1,
-        }, {
-            "name": "code",
-            "expected_materials": [
-                ["MATCH", "src/update.c", "WITH", "PRODUCTS",
-                    "FROM", "ex_code"],
-                # ["DELETE", "src/delete.txt"],
-                ["DISALLOW", "*"]
+
+
+def main():
+    layout = Layout.read({
+        "_type": "layout",
+        "keys": {},  # keys をリストではなく辞書型で設定
+        "steps": [
+            {
+                "name": "test_gpg",
+                "expected_materials": [["DISALLOW", "*"]],
+                "expected_products": [
+                    ["CREATE", "develop_repository/bin/update.out"],
+                    ["DISALLOW", "*"]
                 ],
-            "expected_products": [
-                ["MODIFY", "src/update.c"],
-                ["DISALLOW", "*"]
+                "pubkeys": [],
+                "expected_command": [],
+                "threshold": 1,
+            }, {
+                "name": "code",
+                "expected_materials": [
+                    ["MATCH", "src/update.c", "WITH", "PRODUCTS",
+                        "FROM", "ex_code"],
+                    # ["DELETE", "src/delete.txt"],
+                    ["DISALLOW", "*"]
+                    ],
+                "expected_products": [
+                    ["MODIFY", "src/update.c"],
+                    ["DISALLOW", "*"]
+                    ],
+                "pubkeys": [],
+                "expected_command": [
+                    "bash",
+                    "src/updatescript.sh"
                 ],
-            "pubkeys": [],
-            "expected_command": [
-                "bash",
-                "src/updatescript.sh"
-            ],
-            "threshold": 1,
+                "threshold": 1,
+            }],
+        "inspect": [{
+            "name": "",
+            "expected_materials": [],
+            "expected_products": [],
+            "run": []
         }],
-    "inspect": [{
-        "name": "",
-        "expected_materials": [],
-        "expected_products": [],
-        "run": []
-    }],
-})
+    })
 
-layout.set_relative_expiration(months=4)
+    layout.set_relative_expiration(months=4)
 
-metablock = Metablock(signed=layout)
-# metablock.create_signature(signer)
-metablock.dump("root_gpg.layout")
+    metablock = Metablock(signed=layout)
+    # metablock.create_signature(signer)
+    metablock.dump("root_gpg.layout")
+
+
+if __name__ == '__main__':
+    main()
+
+    print("\n◎  in-toto-sign")
+    sign_cmd = ("in-toto-sign"
+                " -f root_gpg.layout"
+                " --gpg E99443CD471EC4E6522C3BE4A5D47135808F386E"
+                " --gpg-home /home/vagrant/.gnupg")
+    print(sign_cmd, "\n")
+    subprocess.run(shlex.split(sign_cmd),
+                   check=True, capture_output=False, text=True)

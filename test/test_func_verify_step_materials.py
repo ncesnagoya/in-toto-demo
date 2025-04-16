@@ -15,9 +15,34 @@ import param_msg
 from . import test_func_param
 
 
+def set_dir():
+
+    current_dir = os.path.basename(os.getcwd())
+    print(current_dir)
+    if current_dir != "demo2":
+        # os.chdir("demo2")
+        print(os.getcwd())
+
+        # スクリプト自身の絶対パス
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+
+        # demo ディレクトリの絶対パス（スクリプトと同階層 or 上の階層にある前提）
+        demo_path = os.path.join(script_dir, "..")      # , "demo2")
+        demo_path = os.path.abspath(demo_path)
+
+        # demo ディレクトリに移動
+        if os.path.isdir(demo_path):
+            os.chdir(demo_path)
+            # print(f"demo ディレクトリに移動しました: {os.getcwd()}")
+        else:
+            raise FileNotFoundError(f"demo ディレクトリが見つかりません: {demo_path}")
+    print(os.getcwd())
+
+
 @pytest.fixture
 def setup_method(layout_path):
-    os.chdir("/home/vagrant/demo2")
+    # os.chdir("/home/vagrant/demo2")
+    set_dir()
     print("前処理")
     print(os.getcwd())
     run_demo11.create_layout(layout_path)
@@ -71,8 +96,8 @@ def setup_method(layout_path):
 @pytest.mark.parametrize(
     "layout_path, expected_exception, match_text",
     [
-        # ("unit_test/t_layout_m_create01.py", SystemExit, param_msg.ER_EXIST_CREATE),
-        # ("unit_test/t_layout_m_delete01.py", SystemExit, param_msg.ER_EXIST_DELETE),
+        ("unit_test/t_layout_m_create01.py", SystemExit, param_msg.ER_EXIST_CREATE),
+        ("unit_test/t_layout_m_delete01.py", SystemExit, param_msg.ER_EXIST_DELETE),
         ("unit_test/t_layout_m_modify01.py", SystemExit, param_msg.ER_EXIST_MODIFY),
     ])
 def test_verify_step_materials(
@@ -149,10 +174,10 @@ def test_normal_end(capfd, setup_method, arg_set, match_text):
 @pytest.mark.parametrize(
     "layout_path, expected_exception, match_text",
     [
-        # ("unit_test/t_layout_m_match01.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        # ("unit_test/t_layout_m_match02.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        # ("unit_test/t_layout_m_match03.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        # ("unit_test/t_layout_m_match04.py", SystemExit, param_msg.WAR_FAIL_MATCH),
+        ("unit_test/t_layout_m_match01.py", SystemExit, param_msg.WAR_FAIL_MATCH),
+        ("unit_test/t_layout_m_match02.py", SystemExit, param_msg.WAR_FAIL_MATCH),
+        ("unit_test/t_layout_m_match03.py", SystemExit, param_msg.WAR_FAIL_MATCH),
+        ("unit_test/t_layout_m_match04.py", SystemExit, param_msg.WAR_FAIL_MATCH),
         ("unit_test/t_layout_m_require01.py", SystemExit, param_msg.VERIFY_MATERIALS_COMPLETED),
     ])
 def test_match_warning_end(
@@ -199,13 +224,13 @@ def test_match_warning_end(
     [
         ("create_layout10.py", test_func_param.ARG_SET03, SystemExit, None),
         ("create_layout10.py", test_func_param.ARG_SET12, SystemExit, None),
-        # ("create_layout10.py", test_func_param.ARG_SET13, SystemExit, None),
+        ("create_layout10.py", test_func_param.ARG_SET13, SystemExit, None),
         # ("create_layout10.py", test_func_param.ARG_SET15, TypeError, None),
-        # ("create_layout10.py", test_func_param.ARG_SET16, TypeError, None),
-        # ("create_layout10.py", test_func_param.ARG_SET17, ValueError, None),
+        ("create_layout10.py", test_func_param.ARG_SET16, TypeError, None),
+        ("create_layout10.py", test_func_param.ARG_SET17, ValueError, None),
         # ("create_layout10.py", test_func_param.ARG_SET18, TypeError, None),
-        # ("create_layout10.py", test_func_param.ARG_SET19, ValueError, None),
-        # ("create_layout10.py", test_func_param.ARG_SET20, ValueError, None),
+        ("create_layout10.py", test_func_param.ARG_SET19, ValueError, None),
+        ("create_layout10.py", test_func_param.ARG_SET20, ValueError, None),
     ])
 def test_args(capfd, setup_method, arg_set, expected_exception, match_text):
 

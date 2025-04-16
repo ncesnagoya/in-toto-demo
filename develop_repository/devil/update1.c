@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "../oss_lib/hello/hello.h"
 #include "../oss_lib/version/version.h"
 

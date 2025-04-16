@@ -1,0 +1,18 @@
+*/__pycache__/
+
+demo2/__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# pytest
+.cache/
+.coverage
+nosetests.xml
+coverage.xml
+htmlcov/
+
+*.link
+
+develop_repository/link_metadata/
+*.link

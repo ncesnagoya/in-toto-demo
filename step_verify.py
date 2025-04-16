@@ -131,46 +131,46 @@ def get_item_list(rule_list):
 
 # 6.21 nosho　Layout file検証とStep情報取得の処理を分けて記述
 # 6.27 nosho 取得したいList毎に処理を分けて値を返すよう変更
-def get_step_data(step_data, itemname):
-    """
-    Layout file上の対象のStep情報について
-    artifacts情報（expected_materials, expected_products）,
-    command情報を取得する
+# def get_step_data(step_data, itemname):
+#     """
+#     Layout file上の対象のStep情報について
+#     artifacts情報（expected_materials, expected_products）,
+#     command情報を取得する
 
-    <Arguments>
-        step_data: Stepの検証を実行したいStep情報
-        itemname: materials/productsのどちらか取得したいListの項目を指定
+#     <Arguments>
+#         step_data: Stepの検証を実行したいStep情報
+#         itemname: materials/productsのどちらか取得したいListの項目を指定
 
-    return:
-        item_list: itemnameに相当するデータのリスト
+#     return:
+#         item_list: itemnameに相当するデータのリスト
 
-    <Exceptions>
-        FormatError: Layout file上でartifactsルールの記述フォーマットの不正
+#     <Exceptions>
+#         FormatError: Layout file上でartifactsルールの記述フォーマットの不正
 
-    """
-    item_list = []
+#     """
+#     item_list = []
 
-    if itemname == "materials":
-        items = step_data.expected_materials
-    elif itemname == "products":
-        items = step_data.expected_products
-    else:
-        # 2024.9.19 nosho exit()→sys.exit()に変更
-        # exit("意図しないitem名のためStep処理終了")
-        sys.exit("意図しないitem名のためStep処理終了")
+#     if itemname == "materials":
+#         items = step_data.expected_materials
+#     elif itemname == "products":
+#         items = step_data.expected_products
+#     else:
+#         # 2024.9.19 nosho exit()→sys.exit()に変更
+#         # exit("意図しないitem名のためStep処理終了")
+#         sys.exit("意図しないitem名のためStep処理終了")
 
-    for item in items:
-        # rule_dataは辞書型
-        rule_data = in_toto.rulelib.unpack_rule(item)
-        _type = rule_data["rule_type"]
-        pattern = rule_data["pattern"]
-        # disallowで指定するファイルはListに入れない
-        if _type != "disallow":
-            item_list.append(pattern)
-        else:
-            pass
+#     for item in items:
+#         # rule_dataは辞書型
+#         rule_data = in_toto.rulelib.unpack_rule(item)
+#         _type = rule_data["rule_type"]
+#         pattern = rule_data["pattern"]
+#         # disallowで指定するファイルはListに入れない
+#         if _type != "disallow":
+#             item_list.append(pattern)
+#         else:
+#             pass
 
-    return item_list
+#     return item_list
 
 
 def load_match_link(step_data, authorized_key, link_dir_path):
@@ -226,12 +226,14 @@ def load_match_link(step_data, authorized_key, link_dir_path):
     # ▲print(step_data.name, "Link metadataの署名検証中")
 
     # ▲2024.10.16 nosho try-except文削除
-    # ▲try:
-    linkmetadata.verify_signature(authorized_key)
+    try:
+        linkmetadata.verify_signature(authorized_key)
     # ▲2025.02.19 nosho msg見直し（レビュー記録表_20250218.xlsx L54）
     # ▲print(step_data.name, "Link metadataの署名検証OK")
 
-    # ▲except SignatureVerificationError:
+    except SignatureVerificationError:
+        print(param_msg.ERROR, step_data.name, param_msg.ER_LINK_SIG)
+        sys.exit(1)
     # ▲    exit(
     #  ▲       "Skipping link. Broken link signature with keyid "
     #  ▲       "'%s' for step '%s'",
@@ -368,9 +370,10 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
             # ▲sys.exit(step_data.name +
             # ▲         " Link metadataのmaterialsがLayout fileと一致しない")
             # ▲2024.10.15 nosho Error作成
-            raise FileMismathError(
-                step_data.name + " Link metadataのmaterialsがLayout fileと一致しない"
-            )
+            raise FileMismathError(f"""
+{param_msg.ER_NO_STEP}{step_data.name}{param_msg.ER_DIFF}
+{param_msg.ER_CMD2}{match_item_list}
+{param_msg.ER_CMD3}{list(materials_list)}""")
         # ▲print("pass1_materials")
         # ▲2024.10.10 nosho 検証メッセージ追加
         # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
@@ -399,7 +402,6 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
         match_item_list = get_item_list(match_rule_list)
 
         products_list = match_link_dict.products.keys()
-        # ▲print("products_list", products_list)
 
         if set(match_item_list) != set(products_list):
             # ▲2024.9.19 nosho exit()→sys.exit()に変更
@@ -407,9 +409,10 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
             # ▲sys.exit(step_data.name +
             # ▲         " Link metadataのproductsがLayout fileと一致しない")
             # ▲2024.10.15 nosho Error作成
-            raise FileMismathError(
-                step_data.name + " Link metadataのproductsがLayout fileと一致しない"
-            )
+            raise FileMismathError(f"""
+{param_msg.ER_NO_STEP}{step_data.name}{param_msg.ER_DIFF}
+{param_msg.ER_CMD2}{match_item_list}
+{param_msg.ER_CMD3}{list(products_list)}""")
         # ▲print("pass1_products")
         # ▲2024.10.10 nosho 検証メッセージ追加
         # ▲2025.02.19 nosho msgの見直し（レビュー記録表_20250218.xlsx L54）
@@ -421,292 +424,292 @@ def verify_chain_link(step_data, authorized_key, link_dir_path):
     return match_link_dict
 
 
-def verify_match_products(rule, chain_link_dict):
-    """
-    7.26 nosho
-    matchルールで指定されたruleの検証をする
+# def verify_match_products(rule, chain_link_dict):
+#     """
+#     7.26 nosho
+#     matchルールで指定されたruleの検証をする
 
-    <Arguments>
-        rule: matchルール1つ分のList
-        chain_link_dict: Step名をkeyにもつLink metadataの辞書
+#     <Arguments>
+#         rule: matchルール1つ分のList
+#         chain_link_dict: Step名をkeyにもつLink metadataの辞書
 
-    return:
+#     return:
 
-    <Exceptions>
-        BadHashError
-    """
-    consumed = set()
+#     <Exceptions>
+#         BadHashError
+#     """
+#     consumed = set()
 
-    link = chain_link_dict[rule["dest_name"]]
-    paths = [rule["pattern"]]
-    lstrip_paths = None
-    if rule["source_prefix"]:
-        paths = rule["source_prefix"] + rule["pattern"]
-        lstrip_paths = [rule["source_prefix"]]
+#     link = chain_link_dict[rule["dest_name"]]
+#     paths = [rule["pattern"]]
+#     lstrip_paths = None
+#     if rule["source_prefix"]:
+#         paths = rule["source_prefix"] + rule["pattern"]
+#         lstrip_paths = [rule["source_prefix"]]
 
-    # print("verify_match_products.paths", paths)
+#     # print("verify_match_products.paths", paths)
 
-    only_products, not_in_products, differ = in_toto_match_products(
-        link,
-        paths=paths,
-        exclude_patterns=None,
-        lstrip_paths=lstrip_paths,
-    )
+#     only_products, not_in_products, differ = in_toto_match_products(
+#         link,
+#         paths=paths,
+#         exclude_patterns=None,
+#         lstrip_paths=lstrip_paths,
+#     )
 
-    if only_products or not_in_products or differ:
-        print("Local artifacts don't match products in passed link.")
-        # for name in only_products:
-        #     print(f"Only in products: {name}")
+#     if only_products or not_in_products or differ:
+#         print("Local artifacts don't match products in passed link.")
+#         # for name in only_products:
+#         #     print(f"Only in products: {name}")
 
-        for name in not_in_products:
-            print(f"Not in products: {name}")
+#         for name in not_in_products:
+#             print(f"Not in products: {name}")
 
-        for name in differ:
-            print(f"Hashes differ: {name}")
-            raise BadHashError(
-                "ハッシュ値が不一致"
-            )
+#         for name in differ:
+#             print(f"Hashes differ: {name}")
+#             raise BadHashError(
+#                 "ハッシュ値が不一致"
+#             )
 
-    consumed.add(rule["pattern"])
+#     consumed.add(rule["pattern"])
 
-    return consumed
-
-
-def verify_item_rules(step_data, type, rule_list, chain_link_dict):
-    """
-    7.12 nosho
-    アーティファクトルールの検証を行う
-
-    <Arguments>
-        step_data: Link metadataを取得したいStep情報
-        type: materials or products
-        rule_list: 検証対象のStep情報のうち
-                    materials or productsの情報を辞書型のリストにしたもの
-        chain_link_dict: 検証に必要なStep名をkeyに持つLink metadataの辞書データ
-
-    return:
-
-    <Exceptions>
-        FormatError, RuleVerificationError
-    """
-    # typeがmaterials/products以外ならエラー
-    if type not in ["materials", "products"]:
-        raise FormatError(
-            "Argument 'type' of function 'verify_item_rules' has to be "
-            "one of 'materials' or 'products'. Got: '{}'".format(type)
-        )
-
-    # 検証で使用する値をセット
-    materials_dict = chain_link_dict[step_data.name].materials
-    products_dict = chain_link_dict[step_data.name].products
-
-    materials_paths = set(materials_dict.keys())
-    products_paths = set(products_dict.keys())
-
-    artifacts = getattr(chain_link_dict[step_data.name], type)
-    artifacts_queue = set(artifacts.keys())
-
-    # ritchなエラーメッセージのためのセット
-    verifylib.RULE_TRACE.clear()
-    verifylib.RULE_TRACE["source_name"] = step_data.name
-    verifylib.RULE_TRACE["source_type"] = type
-    verifylib.RULE_TRACE["materials"] = list(materials_dict)
-    verifylib.RULE_TRACE["products"] = list(products_dict)
-    verifylib.RULE_TRACE["trace"] = []
-
-    # 各アーティファクトルールの検証
-    for rule in rule_list:
-        LOG.info("Verifying '%s'...", " ".join(rule))
-
-        _type = rule["rule_type"]
-        pattern = rule["pattern"]
-
-        consumed = set()
-
-        if _type == "match":
-            """
-            7.26 nosho mutchルールの処理を変更
-            consumed = verifylib.verify_match_rule(
-                rule, artifacts_queue, artifacts, chain_link_dict
-            )
-            """
-            consumed = verify_match_products(rule, chain_link_dict)
-
-        elif _type == "create":
-            consumed = verifylib.verify_create_rule(
-                pattern, artifacts_queue, materials_paths, products_paths
-            )
-
-        elif _type == "delete":
-            consumed = verifylib.verify_delete_rule(
-                pattern, artifacts_queue, materials_paths, products_paths
-            )
-
-        elif _type == "modify":
-            consumed = verifylib.verify_modify_rule(
-                pattern, artifacts_queue, materials_dict, products_dict
-            )
-
-        elif _type == "allow":
-            consumed = verifylib.verify_allow_rule(pattern, artifacts_queue)
-
-        # It's up to the "disallow" and "require" rule to raise an error if
-        # artifacts were not consumed as intended
-        elif _type == "disallow":
-            verifylib.verify_disallow_rule(pattern, artifacts_queue)
-
-        elif _type == "require":
-            verifylib.verify_require_rule(pattern, artifacts_queue)
-
-        else:  # pragma: no cover (unreachable)
-            raise FormatError(
-                "Invaldid rule type '{}'.".format(_type)
-            )
-
-        artifacts_queue -= consumed
-
-        verifylib.RULE_TRACE["trace"].append(
-            {"rule": rule, "queue": list(artifacts_queue)}
-        )
+    # return consumed
 
 
-def verify_step_materials(rule_list, item_list, layout, link_dir_path):
-    """
-    Step検証で利用する汎用的な関数②
-    ・Link metadataのロード
-    ・ロードしたLink metadata検証
-    ・実行するStepのLayout fileのmaterials検証
+# def verify_item_rules(step_data, type, rule_list, chain_link_dict):
+#     """
+#     7.12 nosho
+#     アーティファクトルールの検証を行う
 
-    <Arguments>
-    ✗step_data: 検証対象のStep情報
-    rule_list: 検証対象のStep情報のうち
-               materials or productsを辞書型のListにしたもの
-    item_list: rule_listで指定されたファイル名のリスト
-    ✗link: 仮のLink metadata情報（Metablock型） →なし
-    layout: Layout file（layout型）
-    link_dir_path: Link metadataのディレクトリパス
+#     <Arguments>
+#         step_data: Link metadataを取得したいStep情報
+#         type: materials or products
+#         rule_list: 検証対象のStep情報のうち
+#                     materials or productsの情報を辞書型のリストにしたもの
+#         chain_link_dict: 検証に必要なStep名をkeyに持つLink metadataの辞書データ
 
-    return:
-        chain_link_dict
+#     return:
 
-    <Exceptions>
-        SignatureVerificationError
-        ExecutingDiffCommandError
-        FormatError
-        RuleVerificationError
-        FileNotFoundError
-        BadHashError
+#     <Exceptions>
+#         FormatError, RuleVerificationError
+#     """
+#     # typeがmaterials/products以外ならエラー
+#     if type not in ["materials", "products"]:
+#         raise FormatError(
+#             "Argument 'type' of function 'verify_item_rules' has to be "
+#             "one of 'materials' or 'products'. Got: '{}'".format(type)
+#         )
 
-    """
-    # 7.30 in_toto_match_products()を利用する方向で修正
-    chain_link_dict = {}
-    consumed = set()
-    items = set(item_list)
-    # print("items", items)
-    verifylib.RULE_TRACE["source_type"] = "materials"
+#     # 検証で使用する値をセット
+#     materials_dict = chain_link_dict[step_data.name].materials
+#     products_dict = chain_link_dict[step_data.name].products
 
-    for rule in rule_list:
-        if rule["rule_type"] == "match":
-            match_name = rule["dest_name"]
-            # matchのStep名をkeyにLayout fileからStep情報を取得
-            name_list = list(step.name for step in layout.steps)
-            index = name_list.index(match_name)
-            match_step_data = layout.steps[index]
+#     materials_paths = set(materials_dict.keys())
+#     products_paths = set(products_dict.keys())
 
-            # 7.30 公開鍵を取得
-            authorized_keyid = str(match_step_data.pubkeys[0])
-            authorized_key = layout.keys.get(authorized_keyid)
+#     artifacts = getattr(chain_link_dict[step_data.name], type)
+#     artifacts_queue = set(artifacts.keys())
 
-            # 7.11 chain_link_dictを取得
-            # 7.30 引数を変更layout→authorized_keyの公開鍵へ
-            # 2024.10.10 nosho 検証メッセージ追加
-            print("MATCHルールで指定された", match_name, "のLink metadata検証中")
-            match_link_dict = verify_chain_link(
-                match_step_data,
-                # layout,
-                authorized_key,
-                link_dir_path
-            )
+#     # ritchなエラーメッセージのためのセット
+#     verifylib.RULE_TRACE.clear()
+#     verifylib.RULE_TRACE["source_name"] = step_data.name
+#     verifylib.RULE_TRACE["source_type"] = type
+#     verifylib.RULE_TRACE["materials"] = list(materials_dict)
+#     verifylib.RULE_TRACE["products"] = list(products_dict)
+#     verifylib.RULE_TRACE["trace"] = []
 
-            chain_link_dict[match_name] = match_link_dict
-            # print("verify_step_materials.match_link_dict", match_link_dict)
+#     # 各アーティファクトルールの検証
+#     for rule in rule_list:
+#         LOG.info("Verifying '%s'...", " ".join(rule))
 
-            # 7.30 in_toto_match_productsを利用
-            # 2024.10.10 nosho 検証メッセージ追加
-            print("artifacts", rule["pattern"], "が", match_name,
-                  "のLink metadataのproductsとMATCHしているか検証中")
-            current = os.getcwd()
-            current_path = current + "/"
-            # print("カレントディレクトリ", current_path)
-            filepath = [current_path + rule["pattern"]]
-            # print("filepath", filepath)
-            only_products, not_in_products, differ = in_toto_match_products(
-                link=match_link_dict,
-                paths=filepath,     # list
-                lstrip_paths=[current_path]   # list
-            )
+#         _type = rule["rule_type"]
+#         pattern = rule["pattern"]
 
-            # 7.31 in-toto-match-productsの戻り値に対するエラーを実装
-            if not_in_products or differ:
-                # print("Local artifacts don't match products in passed link.")
-                # for name in only_products:
-                #     print(f"Only in products: {name}")
+#         consumed = set()
 
-                for name in not_in_products:
-                    print(f"Not in products: {name}")
-                    print("artifacts", name, "が", match_name,
-                          "のLink metadataに存在しません")
-                    raise FileNotFoundError(
-                        # "指定されたファイルが", match_name, "のLink metadataに存在しません"
-                    )
-                for name in differ:
-                    # print(f"Hashes differ: {name}")
-                    print(name, "とLink metadataに記載された",
-                          name, "のハッシュが一致しません")
-                    raise BadHashError(
-                        rule["pattern"], match_link_dict.products.keys()
-                    )
-            else:
-                print(rule["pattern"], "のMATCH検証OK")
-            consumed = set([rule["pattern"]])
+#         if _type == "match":
+#             """
+#             7.26 nosho mutchルールの処理を変更
+#             consumed = verifylib.verify_match_rule(
+#                 rule, artifacts_queue, artifacts, chain_link_dict
+#             )
+#             """
+#             consumed = verify_match_products(rule, chain_link_dict)
 
-        # 7.31 matchルール以外のルールの処理を追記
-        elif rule["rule_type"] == "create" or rule["rule_type"] == "modify":
-            print("materialsに", rule["rule_type"], "は存在しないためスキップ")
-            continue
+#         elif _type == "create":
+#             consumed = verifylib.verify_create_rule(
+#                 pattern, artifacts_queue, materials_paths, products_paths
+#             )
 
-        elif rule["rule_type"] == "delete" or rule["rule_type"] == "require":
-            if os.path.exists(rule["pattern"]):
-                consumed = set([rule["pattern"]])
-                print("delete.consumed", consumed)
-            else:
-                raise FileNotFoundError(
-                    "Step実行に必要なファイルが存在しません"
-                )
-        elif rule["rule_type"] == "allow":
-            if os.path.exists(rule["pattern"]):
-                consumed = set([rule["pattern"]])
-            else:
-                print("指定されたファイルが存在しません")
-        elif rule["rule_type"] == "disallow":
-            filtered_artifacts = fnmatch.filter(items, rule["pattern"])
+#         elif _type == "delete":
+#             consumed = verifylib.verify_delete_rule(
+#                 pattern, artifacts_queue, materials_paths, products_paths
+#             )
 
-            if filtered_artifacts:
-                print("consumed", consumed)
-                print("items(item_list)", items)
-                raise RuleVerificationError(
-                    "materialsのファイルリストに意図しないファイルが存在する"
-                )
-        else:
-            raise FormatError(
-                "Invaldid rule type '{}'.".format(rule["rule_type"])
-            )
+#         elif _type == "modify":
+#             consumed = verifylib.verify_modify_rule(
+#                 pattern, artifacts_queue, materials_dict, products_dict
+#             )
 
-        items -= consumed
-        # print("consumed", consumed)
-        # print("items(item_list)", items)
-    print("step_verify.materials検証OK")
-    return chain_link_dict
+#         elif _type == "allow":
+#             consumed = verifylib.verify_allow_rule(pattern, artifacts_queue)
+
+#         # It's up to the "disallow" and "require" rule to raise an error if
+#         # artifacts were not consumed as intended
+#         elif _type == "disallow":
+#             verifylib.verify_disallow_rule(pattern, artifacts_queue)
+
+#         elif _type == "require":
+#             verifylib.verify_require_rule(pattern, artifacts_queue)
+
+#         else:  # pragma: no cover (unreachable)
+#             raise FormatError(
+#                 "Invaldid rule type '{}'.".format(_type)
+#             )
+
+#         artifacts_queue -= consumed
+
+#         verifylib.RULE_TRACE["trace"].append(
+#             {"rule": rule, "queue": list(artifacts_queue)}
+#         )
+
+
+# def verify_step_materials(rule_list, item_list, layout, link_dir_path):
+#     """
+#     Step検証で利用する汎用的な関数②
+#     ・Link metadataのロード
+#     ・ロードしたLink metadata検証
+#     ・実行するStepのLayout fileのmaterials検証
+
+#     <Arguments>
+#     ✗step_data: 検証対象のStep情報
+#     rule_list: 検証対象のStep情報のうち
+#                materials or productsを辞書型のListにしたもの
+#     item_list: rule_listで指定されたファイル名のリスト
+#     ✗link: 仮のLink metadata情報（Metablock型） →なし
+#     layout: Layout file（layout型）
+#     link_dir_path: Link metadataのディレクトリパス
+
+#     return:
+#         chain_link_dict
+
+#     <Exceptions>
+#         SignatureVerificationError
+#         ExecutingDiffCommandError
+#         FormatError
+#         RuleVerificationError
+#         FileNotFoundError
+#         BadHashError
+
+#     """
+#     # 7.30 in_toto_match_products()を利用する方向で修正
+#     chain_link_dict = {}
+#     consumed = set()
+#     items = set(item_list)
+#     # print("items", items)
+#     verifylib.RULE_TRACE["source_type"] = "materials"
+
+#     for rule in rule_list:
+#         if rule["rule_type"] == "match":
+#             match_name = rule["dest_name"]
+#             # matchのStep名をkeyにLayout fileからStep情報を取得
+#             name_list = list(step.name for step in layout.steps)
+#             index = name_list.index(match_name)
+#             match_step_data = layout.steps[index]
+
+#             # 7.30 公開鍵を取得
+#             authorized_keyid = str(match_step_data.pubkeys[0])
+#             authorized_key = layout.keys.get(authorized_keyid)
+
+#             # 7.11 chain_link_dictを取得
+#             # 7.30 引数を変更layout→authorized_keyの公開鍵へ
+#             # 2024.10.10 nosho 検証メッセージ追加
+#             print("MATCHルールで指定された", match_name, "のLink metadata検証中")
+#             match_link_dict = verify_chain_link(
+#                 match_step_data,
+#                 # layout,
+#                 authorized_key,
+#                 link_dir_path
+#             )
+
+#             chain_link_dict[match_name] = match_link_dict
+#             # print("verify_step_materials.match_link_dict", match_link_dict)
+
+#             # 7.30 in_toto_match_productsを利用
+#             # 2024.10.10 nosho 検証メッセージ追加
+#             print("artifacts", rule["pattern"], "が", match_name,
+#                   "のLink metadataのproductsとMATCHしているか検証中")
+#             current = os.getcwd()
+#             current_path = current + "/"
+#             # print("カレントディレクトリ", current_path)
+#             filepath = [current_path + rule["pattern"]]
+#             # print("filepath", filepath)
+#             only_products, not_in_products, differ = in_toto_match_products(
+#                 link=match_link_dict,
+#                 paths=filepath,     # list
+#                 lstrip_paths=[current_path]   # list
+#             )
+
+#             # 7.31 in-toto-match-productsの戻り値に対するエラーを実装
+#             if not_in_products or differ:
+#                 # print("Local artifacts don't match products in passed link.")
+#                 # for name in only_products:
+#                 #     print(f"Only in products: {name}")
+
+#                 for name in not_in_products:
+#                     print(f"Not in products: {name}")
+#                     print("artifacts", name, "が", match_name,
+#                           "のLink metadataに存在しません")
+#                     raise FileNotFoundError(
+#                         # "指定されたファイルが", match_name, "のLink metadataに存在しません"
+#                     )
+#                 for name in differ:
+#                     # print(f"Hashes differ: {name}")
+#                     print(name, "とLink metadataに記載された",
+#                           name, "のハッシュが一致しません")
+#                     raise BadHashError(
+#                         rule["pattern"], match_link_dict.products.keys()
+#                     )
+#             else:
+#                 print(rule["pattern"], "のMATCH検証OK")
+#             consumed = set([rule["pattern"]])
+
+#         # 7.31 matchルール以外のルールの処理を追記
+#         elif rule["rule_type"] == "create" or rule["rule_type"] == "modify":
+#             print("materialsに", rule["rule_type"], "は存在しないためスキップ")
+#             continue
+
+#         elif rule["rule_type"] == "delete" or rule["rule_type"] == "require":
+#             if os.path.exists(rule["pattern"]):
+#                 consumed = set([rule["pattern"]])
+#                 print("delete.consumed", consumed)
+#             else:
+#                 raise FileNotFoundError(
+#                     "Step実行に必要なファイルが存在しません"
+#                 )
+#         elif rule["rule_type"] == "allow":
+#             if os.path.exists(rule["pattern"]):
+#                 consumed = set([rule["pattern"]])
+#             else:
+#                 print("指定されたファイルが存在しません")
+#         elif rule["rule_type"] == "disallow":
+#             filtered_artifacts = fnmatch.filter(items, rule["pattern"])
+
+#             if filtered_artifacts:
+#                 print("consumed", consumed)
+#                 print("items(item_list)", items)
+#                 raise RuleVerificationError(
+#                     "materialsのファイルリストに意図しないファイルが存在する"
+#                 )
+#         else:
+#             raise FormatError(
+#                 "Invaldid rule type '{}'.".format(rule["rule_type"])
+#             )
+
+#         items -= consumed
+#         # print("consumed", consumed)
+#         # print("items(item_list)", items)
+#     print("step_verify.materials検証OK")
+#     return chain_link_dict
 
     """7.26 仮Link作成しないため削除
     # 7.9 nosho 仮LinkをLink型に変換
@@ -732,78 +735,78 @@ def verify_step_materials(rule_list, item_list, layout, link_dir_path):
     """
 
 
-def verify_step_products(step_data, rule_list, link, layout, link_dir_path):
-    """
-    6.12 nosho
-    Stepで作成したLink metadataに対して、
-    Layout file通りにproductsが作成されたかを確認する
+# def verify_step_products(step_data, rule_list, link, layout, link_dir_path):
+#     """
+#     6.12 nosho
+#     Stepで作成したLink metadataに対して、
+#     Layout file通りにproductsが作成されたかを確認する
 
-    <Arguments>
-    step_data: 検証対象のStep情報（Layout型）
-    rule_list: 検証対象のStep情報のうち
-                materials or productsの情報を辞書型のリストにしたもの,
-    link: 作成したLink metadata（Metablock型）
-    layout: Layout file（Layout型)
-    link_dir_path: link metadataのディレクトリパス(str)
+#     <Arguments>
+#     step_data: 検証対象のStep情報（Layout型）
+#     rule_list: 検証対象のStep情報のうち
+#                 materials or productsの情報を辞書型のリストにしたもの,
+#     link: 作成したLink metadata（Metablock型）
+#     layout: Layout file（Layout型)
+#     link_dir_path: link metadataのディレクトリパス(str)
 
-    return:
+#     return:
 
-    <Exceptions>
-        SignatureVerificationError
-        ExecutingDiffCommandError
-        FormatError
-        RuleVerificationError
+#     <Exceptions>
+#         SignatureVerificationError
+#         ExecutingDiffCommandError
+#         FormatError
+#         RuleVerificationError
 
-    """
-    # Link metadataの署名検証
-    authorized_keyid = str(step_data.pubkeys[0])
-    authorized_key = layout.keys.get(authorized_keyid)
-    try:
-        link.verify_signature(authorized_key)
-        print(step_data.name, "Link metadataの署名検証OK")
+#     """
+#     # Link metadataの署名検証
+#     authorized_keyid = str(step_data.pubkeys[0])
+#     authorized_key = layout.keys.get(authorized_keyid)
+#     try:
+#         link.verify_signature(authorized_key)
+#         print(step_data.name, "Link metadataの署名検証OK")
 
-    except SignatureVerificationError:
-        exit(
-            "Skipping link. Broken link signature with keyid "
-            "'%s' for step '%s'",
-            authorized_keyid,
-            step_data.name,
-        )
+#     except SignatureVerificationError:
+#         exit(
+#             "Skipping link. Broken link signature with keyid "
+#             "'%s' for step '%s'",
+#             authorized_keyid,
+#             step_data.name,
+#         )
 
-    # command検証
-    finished_data = link.get_payload()
-    # 2024.10.23 nosho try文なくす
-    # try:
-    verify_command(finished_data.command, step_data.expected_command)
+#     # command検証
+#     finished_data = link.get_payload()
+#     # 2024.10.23 nosho try文なくす
+#     # try:
+#     verify_command(finished_data.command, step_data.expected_command)
 
-    # except ExecutingDiffCommandError as e:
-    #     exit("commandの不一致", e)
+#     # except ExecutingDiffCommandError as e:
+#     #     exit("commandの不一致", e)
 
-    chain_link_dict = get_chain_link_dict(
-        rule_list,
-        layout,
-        link_dir_path
-        )
+#     chain_link_dict = get_chain_link_dict(
+#         rule_list,
+#         layout,
+#         link_dir_path
+#         )
 
-    chain_link_dict[step_data.name] = finished_data
+#     chain_link_dict[step_data.name] = finished_data
 
-    try:
-        verify_item_rules(
-            step_data,
-            "products",
-            rule_list,
-            chain_link_dict
-        )
+#     try:
+#         verify_item_rules(
+#             step_data,
+#             "products",
+#             rule_list,
+#             chain_link_dict
+#         )
 
-    except FormatError as e:
-        t = traceback._format_final_exc_line(type(e), e)
-        exit(t, type(t))
+#     except FormatError as e:
+#         t = traceback._format_final_exc_line(type(e), e)
+#         exit(t, type(t))
 
-    except RuleVerificationError as e:
-        t = traceback._format_final_exc_line(type(e), e)
-        exit(t, type(t))
+#     except RuleVerificationError as e:
+#         t = traceback._format_final_exc_line(type(e), e)
+#         exit(t, type(t))
 
-    print("step_verify.products検証OK")
+#     print("step_verify.products検証OK")
 
     # for step in layout.steps:
     #     if step.name == stepname:
@@ -907,136 +910,134 @@ def verify_command(command, expected_command):
         pass
     else:
         # ▲2024.10.23 nosho コメントを日本語に変更
-        raise ExecutingDiffCommandError(  # ★→「Layout fileで指定された通りの」
-            " 実行したcommand '{0}' とLayout fileで指定されたcommand '{1}'が異なる".format(
-                command, expected_command
-            )
-        )
+        raise ExecutingDiffCommandError(f"""{param_msg.ER_CMD1}
+{param_msg.ER_CMD2}{expected_command}
+{param_msg.ER_CMD3}{command}""")
 
 
-def verify_match_artifacts_rule(
-    # 2025.02.21 nosho 関数名変更(関数名がかぶっていたため)
-        rule,
-        artifacts_dict,
-        match_link_dict,
-):
-    """
-    リファクタリング後のmatchルール検証
-    verify_match_ruleをベースに実装
-    Link metadata(Linkオブジェクト)の辞書（chain_link_dict）を使用しない
+# def verify_match_artifacts_rule(
+#     # 2025.02.21 nosho 関数名変更(関数名がかぶっていたため)
+#         rule,
+#         artifacts_dict,
+#         match_link_dict,
+# ):
+#     """
+#     リファクタリング後のmatchルール検証
+#     verify_match_ruleをベースに実装
+#     Link metadata(Linkオブジェクト)の辞書（chain_link_dict）を使用しない
 
-    <Arguments>
-      rule: (rule_data)
-        An unpacked "MATCH" rule (see in_toto.rulelib).
+#     <Arguments>
+#       rule: (rule_data)
+#         An unpacked "MATCH" rule (see in_toto.rulelib).
 
-      artifacts_dict:
-        MATCHで指定されたファイルのハッシュ(ファイル名とハッシュの辞書)
-            (artifacts_queue:
-                    Not yet consumed artifacts (paths only).)
+#       artifacts_dict:
+#         MATCHで指定されたファイルのハッシュ(ファイル名とハッシュの辞書)
+#             (artifacts_queue:
+#                     Not yet consumed artifacts (paths only).)
 
-            (source_artifacts:
-                    All artifacts of the source item (including hashes).)
+#             (source_artifacts:
+#                     All artifacts of the source item (including hashes).)
 
-      match_link_dict: (links)
-        MATCHで指定されたStepに紐づくLink metadataデータ（辞書）
-        A dictionary containing link metadata per step or inspection, e.g.:
-        {
-            <link name> : <Link object>,
-            ...
-        }
+#       match_link_dict: (links)
+#         MATCHで指定されたStepに紐づくLink metadataデータ（辞書）
+#         A dictionary containing link metadata per step or inspection, e.g.:
+#         {
+#             <link name> : <Link object>,
+#             ...
+#         }
 
-    <return>
-        matchルール検証をパスしたファイル名
+#     <return>
+#         matchルール検証をパスしたファイル名
 
-    """
-    consumed = set()
-    # 2025.2.10 nosho matchで指定されたファイルのハッシュからファイルのみを取得
-    artifacts = set(artifacts_dict.keys())
+#     """
+#     consumed = set()
+#     # 2025.2.10 nosho matchで指定されたファイルのハッシュからファイルのみを取得
+#     artifacts = set(artifacts_dict.keys())
 
-    # ▲2025.02.10 nosho matchで指定されたStep情報は引数で渡されるため取得処理は省略
-    # ▲The rule can only consume artifacts if the destination link exists
-    # ▲dest_link = links.get(rule_data["dest_name"])
-    # ▲if not dest_link:
-    # 2025.02.10 nosho matchルールに紐づくLink metadataがなければ検証不可
-    if not match_link_dict:
-        return consumed
+#     # ▲2025.02.10 nosho matchで指定されたStep情報は引数で渡されるため取得処理は省略
+#     # ▲The rule can only consume artifacts if the destination link exists
+#     # ▲dest_link = links.get(rule_data["dest_name"])
+#     # ▲if not dest_link:
+#     # 2025.02.10 nosho matchルールに紐づくLink metadataがなければ検証不可
+#     if not match_link_dict:
+#         return consumed
 
-    # ▲Extract destination artifacts from destination link
-    dest_artifacts = getattr(match_link_dict, rule["dest_type"])
+#     # ▲Extract destination artifacts from destination link
+#     dest_artifacts = getattr(match_link_dict, rule["dest_type"])
 
-    # ▲Filter part1-Filter artifacts using optional source prefix, and subtract
-    # ▲prefix before filtering with rule pattern (see filter part 2) to prevent
-    # ▲globbing in the prefix.
-    if rule["source_prefix"]:
-        filtered_source_paths = []
-        # Add trailing slash to source prefix if it does not exist
-        normalized_source_prefix = os.path.join(
-            rule["source_prefix"], ""
-        ).replace("\\", "/")
+#     # ▲Filter part1-Filter artifacts using optional source prefix, and subtract
+#     # ▲prefix before filtering with rule pattern (see filter part 2) to prevent
+#     # ▲globbing in the prefix.
+#     if rule["source_prefix"]:
+#         filtered_source_paths = []
+#         # Add trailing slash to source prefix if it does not exist
+#         normalized_source_prefix = os.path.join(
+#             rule["source_prefix"], ""
+#         ).replace("\\", "/")
 
-        for artifact_path in artifacts:
-            if artifact_path.startswith(normalized_source_prefix):
-                filtered_source_paths.append(
-                    artifact_path[len(normalized_source_prefix):]
-                )
-    else:
-        filtered_source_paths = artifacts
+#         for artifact_path in artifacts:
+#             if artifact_path.startswith(normalized_source_prefix):
+#                 filtered_source_paths.append(
+#                     artifact_path[len(normalized_source_prefix):]
+#                 )
+#     else:
+#         filtered_source_paths = artifacts
 
-    # ▲Filter part 2 - glob above filtered artifact paths
-    filtered_source_paths = fnmatch.filter(
-        filtered_source_paths, rule["pattern"]
-    )
+#     # ▲Filter part 2 - glob above filtered artifact paths
+#     filtered_source_paths = fnmatch.filter(
+#         filtered_source_paths, rule["pattern"]
+#     )
 
-    # ▲Iterate over filtered source paths and try to match the corresponding
-    # ▲source artifact hash with the corresponding destination artifact hash
-    for path in filtered_source_paths:
-        # ▲If a source prefix was specified, we subtracted the prefix above
-        # ▲before globbing. We have to re-prepend the prefix in order to
-        # ▲retrieve the corresponding source artifact below.
-        if rule["source_prefix"]:
-            full_source_path = os.path.join(
-                rule["source_prefix"], path
-            ).replace("\\", "/")
+#     # ▲Iterate over filtered source paths and try to match the corresponding
+#     # ▲source artifact hash with the corresponding destination artifact hash
+#     for path in filtered_source_paths:
+#         # ▲If a source prefix was specified, we subtracted the prefix above
+#         # ▲before globbing. We have to re-prepend the prefix in order to
+#         # ▲retrieve the corresponding source artifact below.
+#         if rule["source_prefix"]:
+#             full_source_path = os.path.join(
+#                 rule["source_prefix"], path
+#             ).replace("\\", "/")
 
-        else:
-            full_source_path = path
+#         else:
+#             full_source_path = path
 
-        if rule["dest_prefix"]:
-            full_dest_path = os.path.join(
-                rule["dest_prefix"], path
-            ).replace("\\", "/")
+#         if rule["dest_prefix"]:
+#             full_dest_path = os.path.join(
+#                 rule["dest_prefix"], path
+#             ).replace("\\", "/")
 
-        else:
-            full_dest_path = path
+#         else:
+#             full_dest_path = path
 
-        # ▲Extract source artifact hash dict
-        # ▲We know the source artifact is available, it is also in the queue
-        source_artifact = artifacts_dict[full_source_path]
+#         # ▲Extract source artifact hash dict
+#         # ▲We know the source artifact is available, it is also in the queue
+#         source_artifact = artifacts_dict[full_source_path]
 
-        # ▲Don't consume source artifact w/o corresponding dest artifact(path
-        try:
-            dest_artifact = dest_artifacts[full_dest_path]
-        except KeyError:
-            continue
+#         # ▲Don't consume source artifact w/o corresponding dest artifact(path
+#         try:
+#             dest_artifact = dest_artifacts[full_dest_path]
+#         except KeyError:
+#             continue
 
-        # ▲Don't consume source artifact w/o corresponding dest artifact(hash
-        if source_artifact != dest_artifact:
-            # ▲2025.02.10 nosho 今回はハッシュエラーを出力する→出力しない
-            continue
-            # ▲raise BadHashError
+#         # ▲Don't consume source artifact w/o corresponding dest artifact(hash
+#         if source_artifact != dest_artifact:
+#             # ▲2025.02.10 nosho 今回はハッシュエラーを出力する→出力しない
+#             continue
+#             # ▲raise BadHashError
 
-        # ▲Source and destination matched, consume artifact
-        consumed.add(full_source_path)
+#         # ▲Source and destination matched, consume artifact
+#         consumed.add(full_source_path)
 
-    return consumed
+#     return consumed
 
 
 # 2025.03.11 nosho verifylib.record_artifacts_as_dict()をラップ
-def record_artifacts_as_dict_no_hash(artifacts, *args, **kwargs):
-    result = ORIGINAL_FUNCTION(artifacts, *args, **kwargs)  # 元の関数を実行
-    for key in result:
-        result[key] = {"sha256": None}  # ハッシュ情報を削除
-    return result
+# def record_artifacts_as_dict_no_hash(artifacts, *args, **kwargs):
+#     result = ORIGINAL_FUNCTION(artifacts, *args, **kwargs)  # 元の関数を実行
+#     for key in result:
+#         result[key] = {"sha256": None}  # ハッシュ情報を削除
+#     return result
 
 
 # 2025.03.11 nosho verifylib.verify_match_rule()をラップ
@@ -1091,7 +1092,7 @@ def verify_match_rule_with_alerts(rule_data, artifacts_queue, source_artifacts, 
     dest_link = links.get(rule_data["dest_name"])
     if not dest_link:
         print(param_msg.WARN_1, rule_data["rule_type"], rule_data["pattern"],
-              param_msg.WARN_FAIL_4)
+              param_msg.NO_EXIST_LINK)
         return consumed
 
     # Extract destination artifacts from destination link
@@ -1155,13 +1156,13 @@ def verify_match_rule_with_alerts(rule_data, artifacts_queue, source_artifacts, 
             dest_artifact = dest_artifacts[full_dest_path]
         except KeyError:
             print(param_msg.WARN_1, rule_data["rule_type"], rule_data["pattern"],
-                  param_msg.WARN_FAIL_2)
+                  param_msg.NO_EXIST)
             continue
 
         # Don't consume source artifact w/o corresponding dest artifact (by hash)
         if source_artifact != dest_artifact:
             print(param_msg.WARN_1, rule_data["rule_type"], rule_data["pattern"],
-                  param_msg.WARN_FAIL_5)
+                  param_msg.DIFF_HASH)
             continue
 
         # Source and destination matched, consume artifact
@@ -1212,7 +1213,7 @@ def verify_modify_rule_with_alerts(rule_pattern, artifacts_queue, materials, pro
     consumed = set()
     # msg追加
     if not filtered_artifacts:
-        print(param_msg.WARN_1, "modify", rule_pattern, param_msg.WARN_FAIL_2)
+        print(param_msg.WARN_1, "modify", rule_pattern, param_msg.NO_EXIST)
 
     for path in filtered_artifacts:
         if materials[path] != products[path]:
@@ -1220,7 +1221,7 @@ def verify_modify_rule_with_alerts(rule_pattern, artifacts_queue, materials, pro
         # msg追加
         else:
             print(param_msg.WARN_1, "modify",
-                  rule_pattern, param_msg.WARN_FAIL_6)
+                  rule_pattern, param_msg.NOT_CN)
 
     return consumed
 

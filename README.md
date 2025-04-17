@@ -36,7 +36,7 @@ __Get demo files and install in-toto__
 git clone https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/demo.git
 
 # Change into the demo2 directory
-cd demo2
+cd demo
 
 # ブランチにチェックアウト 
 git checkout refactoring_20250204
@@ -51,11 +51,11 @@ for details.*
 
 ## Cleaning up and automated run through
 ### Tired of copy-pasting commands?
-The same script can be used to sequentially execute all commands listed above. Just change into the `demo2` directory, run `python run_demo12.py` without flags and observe the output.
+The same script can be used to sequentially execute all commands listed above. Just change into the `demo` directory, run `python run_demo.py` without flags and observe the output.
 
 ```bash
 # In the demo2 directory
-python run_demo12.py
+python run_demo.py
 ```
 
 ### Clean slate
@@ -63,7 +63,7 @@ If you want to run the demo again, you can use the following script to remove al
 
 ```bash
 # In the demo2 directory
-python run_demo12.py -c
+python run_demo.py -c
 ```
 
 Inside the demo directory you will find four directories: `owner_ecu01`,
@@ -91,20 +91,65 @@ tree  # If you don't have tree, try 'find .' instead
 # ├── owner_ecu01           layout file作成スクリプト, Layout file, 鍵
 # │   ├── ecu01
 # │   ├── ecu01.pub
-# │   ├── create_layout10.py
+# │   ├── create_layout.py
 # │   └── root.layout
 # ├── test                  テストスクリプト
 # ├── check_metadata.py     DSSE型(Dead Simple Signing Envelope)の確認用
 # ├── functionary.py        Step/Inspection実行するメインスクリプト
 # ├── step_verify.py        functionary.py内部で利用する関数群
 # ├── requirements.txt
-# ├── run_demo12.py         サプライチェーンを自動実行するスクリプト
+# ├── run_demo.py         サプライチェーンを自動実行するスクリプト
 # └── run_demo_md.py
 ```
 *Note: デモで主に利用するディレクトリツリー
 
 
-### Unit test実行方法
+## テスト実行方法
+### pytestのインストール
+今回のテストコードはpytestを使用しているため、インストールが必要
+__pipのバージョン確認__
+```shell
+pip --version
+```
+__pipのインストール__
+【Linux】Debian/Ubuntu系
+```shell
+sudo apt update
+sudo apt install python3-pip
+```
+__補足：pipの確認とアップグレード__
+```shell
+# 確認
+pip3 --version
+
+# アップグレード
+python -m pip install --upgrade pip
+```
+__pytestのインストール__
+```shell
+    pip install pytest
+```
+
+### 単体テスト
+functionary.pyの単体テストコードと実行方法。
+オプション引数（-s: 失敗時に print 出力をみる）
+```shell
+# 実行コマンド：
+    # テストファイル毎に一括実行
+    pytest -s test/test_func_create_link.py
+    pytest -s test/test_func_execute_cmd.py
+    pytest -s test/test_func_execute_step.py
+    pytest -s test/test_func_main.py
+    pytest -s test/test_func_verify_layout.py
+    pytest -s test/test_func_verify_step_materials.py
+    pytest -s test/test_func_verify_step_products.py
+
+    # テストファイル内の関数を個別に実行
+    pytest -s test/test_func_create_link.py::test_normal_end
+
+```
+
+### 結合テスト
 test/test_func_unit.pyを実行する（test_success(), test_error_end()）
 各関数のパラメータは適宜変更しつつ実行する
 ```shell
@@ -116,6 +161,10 @@ test/test_func_unit.pyを実行する（test_success(), test_error_end()）
     pytest -s test/test_func_unit.py::test_error_end
 ```
 
+### テストコードの網羅度測定
+```shell
+pytest --cov=functionary test/ --cov-report=term-missing
+```
 
 -------------------- ここまで 2025/04/09 nosho ----------------------------------------
 

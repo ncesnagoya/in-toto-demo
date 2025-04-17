@@ -1,188 +1,236 @@
+"""
+run_demo.py
+サプライチェーンのデモを実行する
+（venv上で実行）
+実行ディレクトリ：~/demo2
+実行コマンド：
+    通常実行：
+        python3 run_demo.py
+    リセット：
+        python3 run_demo.py -c
+
+"""
 import os
 import sys
 import shlex
 import subprocess
 import argparse
-import time
-from shutil import copyfile, copytree, rmtree
+from shutil import rmtree, copyfile
 
 NO_PROMPT = False
+LAYOUT_PATH = "create_layout.py"
+LAYOUT = "../owner_ecu01/root.layout"
+VERIFICATION_KEY = ["../owner_ecu01/ecu01.pub"]
 
-def prompt_key(prompt):
-  if NO_PROMPT:
-    print("\n" + prompt)
-    return
-  inp = False
-  while inp != "":
-    try:
-      inp = input("\n{} -- press any key to continue".format(prompt))
-    except Exception:
-      pass
 
 def supply_chain():
+    print("\n◎  Layout file作成")
+    print(LAYOUT_PATH)
+    create_layout(LAYOUT_PATH)
 
-  prompt_key("Define supply chain layout (Alice)")
-  os.chdir("owner_alice")
-  create_layout_cmd = "python create_layout.py"
-  print(create_layout_cmd)
-  subprocess.call(shlex.split(create_layout_cmd))
+    print("\n◎  サプライチェーンの実行")
+    os.chdir("develop_repository")
+    print("~/demo2/develop_repository上で実行する: (current dir) ", os.getcwd())
 
-  prompt_key("Clone source code (Bob)")
-  os.chdir("../functionary_bob")
-  clone_cmd = ("in-toto-run"
-                    " --verbose"
-                    " --use-dsse"
-                    " --step-name clone --products demo-project/foo.py"
-                    " --key bob -- git clone https://github.com/in-toto/demo-project.git")
-  print(clone_cmd)
-  subprocess.call(shlex.split(clone_cmd))
+    # Step code
+    print("\n◎  Step code")
+    code_cmd = ("python ../functionary.py"
+                " --step-name code"
+                " --layout ../owner_ecu01/root.layout"
+                " --verification-keys ../owner_ecu01/ecu01.pub"
+                " --signing-key ../functionary_code/code"
+                " --link-dir link_metadata"
+                " --metadata-directory link_metadata"
+                " --use-dsse"
+                )
+    print(code_cmd, "\n")
+    subprocess.run(shlex.split(code_cmd),
+                   check=True, capture_output=False, text=True)
 
-  prompt_key("Update version number (Bob)")
-  update_version_start_cmd = ("in-toto-record"
-                    " start"
-                    " --verbose"
-                    " --use-dsse"
-                    " --step-name update-version"
-                    " --key bob"
-                    " --materials demo-project/foo.py")
-
-  print(update_version_start_cmd)
-  subprocess.call(shlex.split(update_version_start_cmd))
-
-  update_version = "echo 'VERSION = \"foo-v1\"\n\nprint(\"Hello in-toto\")\n' > demo-project/foo.py"
-  print(update_version)
-  subprocess.call(update_version, shell=True)
-
-  update_version_stop_cmd = ("in-toto-record"
-                    " stop"
-                    " --verbose"
-                    " --use-dsse"
-                    " --step-name update-version"
-                    " --key bob"
-                    " --products demo-project/foo.py")
-
-  print(update_version_stop_cmd)
-  subprocess.call(shlex.split(update_version_stop_cmd))
-
-  copytree("demo-project", "../functionary_carl/demo-project")
-
-  prompt_key("Package (Carl)")
-  os.chdir("../functionary_carl")
-  package_cmd = ("in-toto-run"
-                 " --verbose"
+    # Step build
+    print("\n◎  Step build")
+    build_cmd = ("python ../functionary.py"
+                 " --step-name build"
+                 " --layout ../owner_ecu01/root.layout"
+                 " --verification-keys ../owner_ecu01/ecu01.pub"
+                 " --signing-key ../functionary_build/build"
+                 " --link-dir link_metadata"
+                 " --metadata-directory link_metadata"
                  " --use-dsse"
-                 " --step-name package --materials demo-project/foo.py"
-                 " --products demo-project.tar.gz"
-                 " --key carl --record-streams"
-                 " -- tar --exclude '.git' -zcvf demo-project.tar.gz demo-project")
-  print(package_cmd)
-  subprocess.call(shlex.split(package_cmd))
+                 )
+    print(build_cmd, "\n")
+    subprocess.run(shlex.split(build_cmd),
+                   check=True, capture_output=False, text=True)
+
+    # Step package
+    print("\n◎  Step package")
+    package_cmd = ("python ../functionary.py"
+                   " --step-name package"
+                   " --layout ../owner_ecu01/root.layout"
+                   " --verification-keys ../owner_ecu01/ecu01.pub"
+                   " --signing-key ../functionary_package/package"
+                   " --link-dir link_metadata"
+                   " --metadata-directory link_metadata"
+                   " --use-dsse"
+                   )
+    print(package_cmd, "\n")
+    subprocess.run(shlex.split(package_cmd),
+                   check=True, capture_output=False, text=True)
+
+    # final_product作成
+    print("\n◎  final product作成")
+    os.chdir("..")
+    copyfile("develop_repository/update.tar.gz",
+             "final_product/update.tar.gz")
+    copyfile("develop_repository/layout_file/root.layout",
+             "final_product/root.layout")
+    copyfile("develop_repository/link_metadata/package.e5619639.link",
+             "final_product/package.e5619639.link")
+    copyfile("owner_ecu01/ecu01.pub", "final_product/ecu01.pub")
+
+    os.chdir("final_product")
+    print(os.getcwd())
+    print("final product : ")
+    subprocess.run(["ls", "-R"], check=True, capture_output=False, text=True)
+
+    # Inspection untar
+    print("\n◎  Inspection untar")
+    untar_cmd = ("python ../functionary.py"
+                 " --step-name untar"
+                 " --layout ../owner_ecu01/root.layout"
+                 " --verification-keys ../owner_ecu01/ecu01.pub"
+                 " --inspect"
+                 )
+    print(untar_cmd, "\n")
+    subprocess.run(shlex.split(untar_cmd),
+                   check=True, capture_output=False, text=True)
+
+    return "検証完了"
 
 
-  prompt_key("Create final product")
-  os.chdir("..")
-  copyfile("owner_alice/root.layout", "final_product/root.layout")
-  copyfile("functionary_bob/clone.776a00e2.link", "final_product/clone.776a00e2.link")
-  copyfile("functionary_bob/update-version.776a00e2.link", "final_product/update-version.776a00e2.link")
-  copyfile("functionary_carl/package.2f89b927.link", "final_product/package.2f89b927.link")
-  copyfile("functionary_carl/demo-project.tar.gz", "final_product/demo-project.tar.gz")
+def create_layout(creste_layout_path):
+    print("Define supply chain layout (Project owner)")
+    os.chdir("owner_ecu01")
+    # print(os.getcwd())
+
+    create_layout_cmd = " ".join(["python", creste_layout_path])
+    print(create_layout_cmd)
+    subprocess.run(shlex.split(create_layout_cmd),
+                   check=True, capture_output=False, text=True)
+    copyfile("root.layout", "../develop_repository/layout_file/root.layout")
+    os.chdir("..")
 
 
-  prompt_key("Verify final product (client)")
-  os.chdir("final_product")
-  copyfile("../owner_alice/alice.pub", "alice.pub")
-  verify_cmd = ("in-toto-verify"
-                " --verbose"
-                " --layout root.layout"
-                " --layout-key alice.pub")
-  print(verify_cmd)
-  retval = subprocess.call(shlex.split(verify_cmd))
-  print("Return value: " + str(retval))
-
-
-
-
-  prompt_key("Tampering with the supply chain")
-  os.chdir("../functionary_carl")
-  tamper_cmd = "echo 'something evil' >> demo-project/foo.py"
-  print(tamper_cmd)
-  subprocess.call(tamper_cmd, shell=True)
-
-
-  prompt_key("Package (Carl)")
-  package_cmd = ("in-toto-run"
-                 " --verbose"
-                 " --use-dsse"
-                 " --step-name package --materials demo-project/foo.py"
-                 " --products demo-project.tar.gz"
-                 " --key carl --record-streams"
-                 " -- tar --exclude '.git' -zcvf demo-project.tar.gz demo-project")
-  print(package_cmd)
-  subprocess.call(shlex.split(package_cmd))
-
-
-  prompt_key("Create final product")
-  os.chdir("..")
-  copyfile("owner_alice/root.layout", "final_product/root.layout")
-  copyfile("functionary_bob/clone.776a00e2.link", "final_product/clone.776a00e2.link")
-  copyfile("functionary_bob/update-version.776a00e2.link", "final_product/update-version.776a00e2.link")
-  copyfile("functionary_carl/package.2f89b927.link", "final_product/package.2f89b927.link")
-  copyfile("functionary_carl/demo-project.tar.gz", "final_product/demo-project.tar.gz")
-
-
-  prompt_key("Verify final product (client)")
-  os.chdir("final_product")
-  copyfile("../owner_alice/alice.pub", "alice.pub")
-  verify_cmd = ("in-toto-verify"
-                " --verbose"
-                " --layout root.layout"
-                " --layout-key alice.pub")
-
-  print(verify_cmd)
-  retval = subprocess.call(shlex.split(verify_cmd))
-  print("Return value: " + str(retval))
+def prompt_key(prompt):
+    if NO_PROMPT:
+        print("\n" + prompt)
+        return
+    inp = False
+    while inp != "":
+        try:
+            inp = input("\n{} -- press any key to continue".format(prompt))
+        except Exception:
+            pass
 
 
 def main():
-  parser = argparse.ArgumentParser()
-  parser.add_argument("-n", "--no-prompt", help="No prompt.",
-      action="store_true")
-  parser.add_argument("-c", "--clean", help="Remove files created during demo.",
-      action="store_true")
-  args = parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-n", "--no-prompt", help="No prompt.",
+                        action="store_true")
+    parser.add_argument("-c", "--clean",
+                        help="Remove files created during demo.",
+                        action="store_true")
+    parser.add_argument("-l", "--layout",
+                        help="create layout script")
+    args = parser.parse_args()
 
-  if args.clean:
-    files_to_delete = [
-      "owner_alice/root.layout",
-      "functionary_bob/clone.776a00e2.link",
-      "functionary_bob/update-version.776a00e2.link",
-      "functionary_bob/demo-project",
-      "functionary_carl/package.2f89b927.link",
-      "functionary_carl/demo-project.tar.gz",
-      "functionary_carl/demo-project",
-      "final_product/alice.pub",
-      "final_product/demo-project.tar.gz",
-      "final_product/package.2f89b927.link",
-      "final_product/clone.776a00e2.link",
-      "final_product/update-version.776a00e2.link",
-      "final_product/untar.link",
-      "final_product/root.layout",
-      "final_product/demo-project",
-    ]
+    if args.layout:
+        create_layout(args.layout)
+        sys.exit()
 
-    for path in files_to_delete:
-      if os.path.isfile(path):
-        os.remove(path)
-      elif os.path.isdir(path):
-        rmtree(path)
+    if args.clean:
+        # src/update.cの書き換え
+        os.chdir("/home/vagrant/demo2/develop_repository")
+        reset_updatec_cmd = "bash src/resetscript.sh"
+        print(reset_updatec_cmd)
+        subprocess.run(shlex.split(reset_updatec_cmd),
+                       check=True, capture_output=False, text=True)
 
-    sys.exit(0)
-  if args.no_prompt:
-    global NO_PROMPT
-    NO_PROMPT = True
+        os.chdir("..")
+        print(os.getcwd())
+        files_to_delete = [
+            "owner_ecu01/root.layout",
+            "develop_repository/link_metadata/code.210dcc50.link",
+            "develop_repository/link_metadata/build.be06db20.link",
+            "develop_repository/link_metadata/package.e5619639.link",
+            "develop_repository/layout_file/root.layout",
+            "develop_repository/update.tar.gz",
+            "develop_repository/final_product/ecu01.pub",
+            "develop_repository/final_product/root.layout",
+            "develop_repository/final_product/update.tar.gz",
+            "develop_repository/final_product/link_metadata",
+            "develop_repository/final_product/bin",
+            "develop_repository/final_product/oss_lib",
+            "develop_repository/final_product/untar.link",
+            "develop_repository/bin/update.out",
+            "develop_repository/obj/update.o",
+            "final_product/ecu01.pub",
+            "final_product/owner.pub",
+            "final_product/package.e5619639.link",
+            "final_product/build.be06db20.link",
+            "final_product/root.layout",
+            "final_product/update.tar.gz",
+            "final_product/bin",
+            "final_product/oss_lib",
+            "final_product/devil",
+            ]
 
+        for path in files_to_delete:
+            if os.path.isfile(path):
+                os.remove(path)
+            elif os.path.isdir(path):
+                rmtree(path)
 
-  supply_chain()
+        sys.exit(0)
+
+    if args.no_prompt:
+        global NO_PROMPT
+        NO_PROMPT = True
+
+    print("◎  前処理 (Link metadata 作成 : Step ex_code, Step import)")
+    os.chdir("develop_repository")
+    # 2024.11.06 in-totov3.0.0に合わせて変更
+    precode_cmd = (
+                    "in-toto-run"
+                    " --step-name ex_code"
+                    " --use-dsse"
+                    " --signing-key ../functionary_code/code"
+                    " --products src/update.c"
+                    " --metadata-directory link_metadata/"
+                    " --no-command"
+                    )
+    print(precode_cmd)
+    subprocess.run(shlex.split(precode_cmd),
+                   capture_output=True, text=True, check=True)
+    precode_cmd = (
+                    "in-toto-run"
+                    " --step-name import"
+                    " --use-dsse"
+                    " --signing-key ../functionary_import/import"
+                    " --materials"
+                    " oss_lib/hello/libhello.so oss_lib/version/version.o"
+                    " --products"
+                    " oss_lib/hello/libhello.so oss_lib/version/version.o"
+                    " --metadata-directory link_metadata/"
+                    " --no-command"
+                    )
+    print(precode_cmd)
+    subprocess.run(shlex.split(precode_cmd),
+                   capture_output=True, text=True, check=True)
+    os.chdir("..")
+
+    supply_chain()
+
 
 if __name__ == '__main__':
-  main()
+    main()

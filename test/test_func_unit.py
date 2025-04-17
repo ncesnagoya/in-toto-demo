@@ -10,7 +10,7 @@ import subprocess
 import shlex
 import functionary
 
-LAYOUT10 = "create_layout10.py"
+LAYOUT10 = "create_layout.py"
 ROOT_LAYOUT10 = "../owner_ecu01/root.layout"
 SIMPLE_LAYOUT = "simple.layout"
 OWNER = "../owner_ecu01/ecu01.pub"
@@ -86,16 +86,16 @@ def execute_sh(sh_script):
 
 
 def reset_run():
-    print("\nreset artifacts run_demo12.py -c を実行")
+    print("\nreset artifacts run_demo.py -c を実行")
     print(os.getcwd())
     os.chdir("..")
-    reset_cmd = "python run_demo12.py -c"
+    reset_cmd = "python run_demo.py -c"
     print(reset_cmd)
     subprocess.run(shlex.split(reset_cmd),
                    check=True, capture_output=True, text=True)
     print(os.getcwd())
 
-    update_cmd = "python run_demo12.py"
+    update_cmd = "python run_demo.py"
     print(update_cmd)
     subprocess.run(shlex.split(update_cmd),
                    check=True, capture_output=True, text=True)

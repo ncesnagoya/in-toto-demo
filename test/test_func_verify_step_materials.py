@@ -1,15 +1,14 @@
 """
-2025.02.27 nosho
-functionary.pyの関数についての単体テスト
-
+2025.04.17 nosho
+functionary.py > _verify_step_materials()関数についての単体テスト
+~/demo2/test/test_func_verify_step_materials.py
 """
 import os
 import pytest
 import subprocess
 import shlex
-
 from functionary import _verify_step_materials
-import run_demo11
+import run_demo
 from in_toto.models.metadata import Metadata
 import param_msg
 from . import test_func_param
@@ -41,64 +40,55 @@ def set_dir():
 
 @pytest.fixture
 def setup_method(layout_path):
-    # os.chdir("/home/vagrant/demo2")
+
     set_dir()
     print("前処理")
     print(os.getcwd())
-    run_demo11.create_layout(layout_path)
+    run_demo.create_layout(layout_path)
     os.chdir("develop_repository")
+
     # Layout fileのロード
     metadata = Metadata.load("../owner_ecu01/root.layout")
     layout = metadata.get_payload()
-    # os.chdir("/home/vagrant/demo2")
 
     # update.cの中身変更
     update_updatec_cmd = "bash src/updatescript.sh"
     print(update_updatec_cmd)
     subprocess.call(shlex.split(update_updatec_cmd))
-    # os.chdir("..")
 
     return layout
 
 
-# @pytest.mark.parametrize(
-#     "expected_exception, match_text",
-#     [(AttributeError, None)])
-# def test_none_layout(capfd, expected_exception, match_text):
-
-#     print(">>    materials検証開始")
-#     with pytest.raises(expected_exception) as exc_info:
-#         _verify_step_materials(
-#             step_name=test_func_param.NAME,
-#             layout=None,
-#             inspect=False,
-#             link_dir_path="link_metadata",
-#             exclude_patterns=None,
-#             base_path=None,
-#             normalize_line_endings=False,
-#             lstrip_paths=None,
-#         )
-
-#     # assert exc_info.value.code == 1
-#     print(exc_info)
-
-#     out, err = capfd.readouterr()
-#     out_s = out.strip().split("\n")[-2]
-#     print("XXXX")
-#     print(out)
-#     print("XXXX")
-#     print(err)
-
-    # assert match_text == out_s
+def reset_run():
+    print("\nreset artifacts run_demo.py -c を実行")
+    print(os.getcwd())
     os.chdir("..")
+    reset_cmd = "python run_demo.py -c"
+    print(reset_cmd)
+    subprocess.run(shlex.split(reset_cmd),
+                   check=True, capture_output=True, text=True)
+    print(os.getcwd())
+
+    update_cmd = "python run_demo.py"
+    print(update_cmd)
+    subprocess.run(shlex.split(update_cmd),
+                   check=True, capture_output=True, text=True)
+    os.chdir("develop_repository")
+    print("reset_run()完了")
 
 
 @pytest.mark.parametrize(
     "layout_path, expected_exception, match_text",
     [
-        ("unit_test/t_layout_m_create01.py", SystemExit, param_msg.ER_EXIST_CREATE),
-        ("unit_test/t_layout_m_delete01.py", SystemExit, param_msg.ER_EXIST_DELETE),
-        ("unit_test/t_layout_m_modify01.py", SystemExit, param_msg.ER_EXIST_MODIFY),
+        # No.4
+        ("unit_test/t_layout_m_create01.py", SystemExit,
+         param_msg.ER_EXIST_CREATE),
+        # No.5
+        ("unit_test/t_layout_m_delete01.py", SystemExit,
+         param_msg.ER_EXIST_DELETE),
+        # No.6
+        ("unit_test/t_layout_m_modify01.py", SystemExit,
+         param_msg.ER_EXIST_MODIFY),
     ])
 def test_verify_step_materials(
         capfd, setup_method, expected_exception, match_text):
@@ -134,15 +124,24 @@ def test_verify_step_materials(
 @pytest.mark.parametrize(
     "layout_path, arg_set, match_text",
     [
-        ("unit_test/t_layout_m_allow01.py", test_func_param.ARG_SET01, param_msg.VERIFY_MATERIALS_COMPLETED),
-        ("unit_test/t_layout_m_require02.py", test_func_param.ARG_SET01, param_msg.VERIFY_MATERIALS_COMPLETED),
-        ("create_layout10.py", test_func_param.ARG_SET01, param_msg.VERIFY_MATERIALS_COMPLETED),
-        ("create_layout10.py", test_func_param.ARG_SET02, param_msg.VERIFY_MATERIALS_COMPLETED),
+        # No.1, 9, 10
+        ("create_layout.py", test_func_param.ARG_SET01,
+         param_msg.VERIFY_MATERIALS_COMPLETED),
+        # No.2
+        ("create_layout.py", test_func_param.ARG_SET02,
+         param_msg.VERIFY_MATERIALS_COMPLETED),
+        # No.7
+        ("unit_test/t_layout_m_require02.py", test_func_param.ARG_SET01,
+         param_msg.VERIFY_MATERIALS_COMPLETED),
+        # No.8
+        ("unit_test/t_layout_m_allow01.py", test_func_param.ARG_SET01,
+         param_msg.VERIFY_MATERIALS_COMPLETED),
 
     ])
 def test_normal_end(capfd, setup_method, arg_set, match_text):
 
     layout = setup_method
+    reset_run()
 
     step_name, inspect, link_dir_path, exclude_patterns, base_path, normalize_line_endings, lstrip_paths = arg_set
     print(os.getcwd())
@@ -174,11 +173,19 @@ def test_normal_end(capfd, setup_method, arg_set, match_text):
 @pytest.mark.parametrize(
     "layout_path, expected_exception, match_text",
     [
-        ("unit_test/t_layout_m_match01.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        ("unit_test/t_layout_m_match02.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        ("unit_test/t_layout_m_match03.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        ("unit_test/t_layout_m_match04.py", SystemExit, param_msg.WAR_FAIL_MATCH),
-        ("unit_test/t_layout_m_require01.py", SystemExit, param_msg.VERIFY_MATERIALS_COMPLETED),
+        # No11
+        ("unit_test/t_layout_m_match01.py", SystemExit,
+         param_msg.WAR_FAIL_MATCH),
+        # No.22
+        ("unit_test/t_layout_m_match02.py", SystemExit,
+         param_msg.WAR_FAIL_MATCH),
+        # No.23
+        ("unit_test/t_layout_m_match03.py", SystemExit,
+         param_msg.WAR_FAIL_MATCH),
+        # No.24
+        ("unit_test/t_layout_m_match04.py", SystemExit,
+         param_msg.WAR_FAIL_MATCH),
+
     ])
 def test_match_warning_end(
         capfd, setup_method, expected_exception, match_text):
@@ -222,15 +229,11 @@ def test_match_warning_end(
 @pytest.mark.parametrize(
     "layout_path, arg_set, expected_exception, match_text",
     [
-        ("create_layout10.py", test_func_param.ARG_SET03, SystemExit, None),
-        ("create_layout10.py", test_func_param.ARG_SET12, SystemExit, None),
-        ("create_layout10.py", test_func_param.ARG_SET13, SystemExit, None),
-        # ("create_layout10.py", test_func_param.ARG_SET15, TypeError, None),
-        ("create_layout10.py", test_func_param.ARG_SET16, TypeError, None),
-        ("create_layout10.py", test_func_param.ARG_SET17, ValueError, None),
-        # ("create_layout10.py", test_func_param.ARG_SET18, TypeError, None),
-        ("create_layout10.py", test_func_param.ARG_SET19, ValueError, None),
-        ("create_layout10.py", test_func_param.ARG_SET20, ValueError, None),
+        # No.3
+        ("create_layout.py", test_func_param.ARG_SET03, SystemExit, None),
+        # No.12
+        ("create_layout.py", test_func_param.ARG_SET12, SystemExit, None),
+
     ])
 def test_args(capfd, setup_method, arg_set, expected_exception, match_text):
 

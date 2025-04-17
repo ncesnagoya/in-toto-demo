@@ -1,18 +1,15 @@
-*/__pycache__/
+__pycache__/
+.pytest_cache/
+.vscode/
+.github
 
-demo2/__pycache__/
-*.py[cod]
-*$py.class
-*.pyc
-
-# pytest
-.cache/
+*.link
+*.layout
 .coverage
-nosetests.xml
-coverage.xml
-htmlcov/
+test/report.html
 
+develop_repository/link_metadata
 *.link
 
-develop_repository/link_metadata/
-*.link
+test/log/
+*.txt

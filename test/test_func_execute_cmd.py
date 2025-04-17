@@ -1,7 +1,7 @@
 """
-2025.02.27 nosho
-functionary.pyの関数についての単体テスト
-/home/vagrant/demo2/test/test_func_execute_cmd.py
+2025.04.17 nosho
+functionary.py > _exeute_cmd()関数についての単体テスト
+~/demo2/test/test_func_exeute_cmd.py
 """
 import pytest
 import os
@@ -62,9 +62,11 @@ def setup():
 @pytest.mark.parametrize(
     "arg_set, expected_exception, match_text",
     [
-        # (test_func_param.CMD_ARG_SET02, KeyError, param_msg.COMMAND_COMPLETED), # なし
+        # No.4
         (test_func_param.CMD_ARG_SET04, FormatError, param_msg.ER_EXCUTE_CMD),
+        # No.5
         (test_func_param.CMD_ARG_SET05, subprocess.TimeoutExpired, param_msg.ER_EXCUTE_CMD),
+        # No.6
         (test_func_param.CMD_ARG_SET06, BadReturnValueError, param_msg.ER_EXCUTE_CMD),
     ])
 def test_exeute_cmd(capfd, arg_set, expected_exception, match_text):
@@ -96,8 +98,8 @@ def test_exeute_cmd(capfd, arg_set, expected_exception, match_text):
 @pytest.mark.parametrize(
     "cmd, expected_exception, match_text",
     [
+        # No.7
         (test_func_param.EXPECTED_COMMAND, BadReturnValueError, param_msg.ER_EXCUTE_CMD),
-        # (["make"], BadReturnValueError, "")
     ])
 def test_exeute_cmd_set(capfd, setup, cmd, expected_exception, match_text):
     print(os.getcwd())
@@ -126,8 +128,11 @@ def test_exeute_cmd_set(capfd, setup, cmd, expected_exception, match_text):
 @pytest.mark.parametrize(
     "arg_set, match_text",
     [
+        # No.1
         (test_func_param.CMD_ARG_SET01, param_msg.COMMAND_COMPLETED),
+        # No.2
         (test_func_param.CMD_ARG_SET02, param_msg.COMMAND_COMPLETED),
+        # No.3
         (test_func_param.CMD_ARG_SET03, param_msg.COMMAND_COMPLETED),
     ])
 def test_normal_end(capfd, arg_set, match_text):

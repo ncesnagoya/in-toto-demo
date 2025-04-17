@@ -1,9 +1,7 @@
-# from securesystemslib.signer import CryptoSigner
-from in_toto.models._signer import GPGSigner
 import subprocess
 import shlex
 
-from in_toto.models.layout import Layout, Step, Inspection
+from in_toto.models.layout import Layout
 from in_toto.models.metadata import Metablock
 """
 目的 : Layout fileをgpg鍵で署名する

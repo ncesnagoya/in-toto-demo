@@ -1,5 +1,5 @@
 # 2025.03.06 nosho test_func_XXX.py のパラメータ
-# /home/vagrant/demo2/owner_ecu01/t_create_layout10.py
+
 import in_toto
 from in_toto.models.layout import Layout, Step, Inspection
 
@@ -130,7 +130,7 @@ LAYOUT_INSPECT = {
     "run": ["tar", "-xzvf", "update.tar.gz"]
     }
 
-LAYOUT_PATH = "t_create_layout10.py"
+# LAYOUT_PATH = "t_create_layout.py"
 NAME = "build"
 NAME_INSPECT = "untar"
 
@@ -210,6 +210,7 @@ FUNC_KEY = "functionary_build/build"
 TEST = "test"
 BYPRODUCTS = {"stdout": "stdout_str", "stderr": "stderr_str", "return-value": "return_code",}
 
+# LINK_ARG_SET_A: [name, materials_dict, products_dict, link_cmd_args]
 LINK_ARG_SET_A01 = [TEST, MATERIALS_DICT2, PRODUCTS_DICT01, CMD_ARGS]
 LINK_ARG_SET_A05 = ["", MATERIALS_DICT2, PRODUCTS_DICT01, CMD_ARGS]
 LINK_ARG_SET_A06 = [INT_CMD, MATERIALS_DICT2, PRODUCTS_DICT01, CMD_ARGS]
@@ -218,6 +219,7 @@ LINK_ARG_SET_A08 = [TEST, MATERIALS_DICT2, STR_ARG, CMD_ARGS]
 LINK_ARG_SET_A09 = [TEST, MATERIALS_DICT2, PRODUCTS_DICT01, STR_ARG]
 
 # compact_json~byproducts
+# LINK_ARG_SET_B: [compact_json, record_environment, metadata_directory, use_dsse, signing_key, byproducts]
 LINK_ARG_SET_B01 = [False, False, None, True, FUNC_KEY, {}]
 LINK_ARG_SET_B03 = [False, True, None, True, FUNC_KEY, {}]
 LINK_ARG_SET_B04 = [False, False, TEST, True, FUNC_KEY, {}]
@@ -229,6 +231,7 @@ LINK_ARG_SET_B14 = [False, False, None, True, FUNC_KEY, BYPRODUCTS]
 LINK_ARG_SET_B15 = [True, False, None, False, FUNC_KEY, {}]
 
 # gpg関連引数３つ
+# LINK_ARG_SET_C: [gpg_keyid, gpg_use_default, gpg_home]
 LINK_ARG_SET_C01 = [None, False, None]
 
 # products検証用arg_set

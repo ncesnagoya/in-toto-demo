@@ -65,11 +65,11 @@ test_no.pyの@pytest.mark.parametrizeに与えるパラメータ一覧
         # (LAYOUT, "pack", {"ch_layout": "test_create_layout204.py"},
         #  NOLMAL_END),
 
-        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout103.py"},
+        # (LAYOUT, "code_build", {"ch_layout": "test_create_layout3.py"},
         #  ERROR_MIS),
-        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout104.py"},
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout4.py"},
         #  ERROR_MIS),
-        # (LAYOUT, "pack", {"ch_layout": "test_create_layout105.py"},
+        # (LAYOUT, "pack", {"ch_layout": "test_create_layout5.py"},
         #  ERROR_MIS),
 
         # (LAYOUT, "code", {"ch_script": "test_no31.sh"}, ERROR_BH),
@@ -114,7 +114,7 @@ test_no.pyの@pytest.mark.parametrizeに与えるパラメータ一覧
         # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout149.py"},
         #  NOLMAL_END),
 
-        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout109.py",
+        # (LAYOUT, "build_pack", {"ch_layout": "test_create_layout9.py",
         #                         "ch_script": "test_no117.sh"}, ERROR_MIS),
         # (LAYOUT, "pack", {"ch_layout": "test_create_layout13.py"},
         #  ERROR_FNF), # 単独実行：run_demo10.pyの書き換えが必要

@@ -1,39 +1,38 @@
 """
-2025.02.27 nosho
-functionary.pyの関数についての単体テスト
-/home/vagrant/demo2/test/test_func_execute_cmd.py
+2025.04.17 nosho
+functionary.py > execute_step()関数についての単体テスト
+~/demo2/test/test_func_execute_step.py
 """
 import pytest
 from unittest.mock import patch, MagicMock
 
 import os
-import functionary
-from functionary import (
-    execute_step,
-    _verify_layout,
-    _verify_step_materials,
-    _verify_step_products,
-    _exeute_cmd,
-    _create_link
-    )
-from in_toto.exceptions import BadReturnValueError
+from functionary import execute_step
 import param_msg
 from . import test_func_param
-import subprocess
-from securesystemslib.exceptions import FormatError
 import in_toto.settings
 from in_toto.models.metadata import Metadata
-from in_toto.models.layout import Layout, Step, Inspection
+from in_toto.models.layout import Step, Inspection
 from in_toto.common_args import parse_password_and_prompt_args
-from in_toto.models._signer import (
-    load_public_key_from_file,
-    load_crypto_signer_from_pkcs8_file
-    )
+from in_toto.models._signer import load_crypto_signer_from_pkcs8_file
+import run_demo
 from getpass import getpass
 
+# GPG, GPG_KEYID, GPG_HOMEはテスト実行前に生成したGPG鍵データに置き換えること
 BUILD_KEY = "../functionary_build/build"
 LINK_KEY_SET = [None, None, BUILD_KEY]
 GPG = "E99443CD471EC4E6522C3BE4A5D47135808F386E"
+LAYOUT_PATH = ""
+
+
+@pytest.fixture
+def setup_method(layoutfile_path):
+    set_dir()
+    print("前処理")
+    print(os.getcwd())
+    run_demo.create_layout(layoutfile_path)
+    layout = "owner_ecu01/root.layout"
+    return layout
 
 
 def set_dir():
@@ -103,12 +102,16 @@ def setup_method(link_key_set):
 @pytest.mark.parametrize(
     "step_name, layout_path, layout_key_set, link_key_set, inspect, match_text",
     [
+        # No.1
         ("build", "../owner_ecu01/root.layout", test_func_param.LAY_ARG_SET01,
          LINK_KEY_SET, False, param_msg.END),
+        # No.2
         ("test_gpg", "../root_gpg.layout", test_func_param.LAY_ARG_SET02,
          LINK_KEY_SET, False, param_msg.END),
+        # No.3
         ("untar", "../owner_ecu01/root.layout", test_func_param.LAY_ARG_SET01,
          LINK_KEY_SET, True, param_msg.END),
+        # No.4
         ("test_gpg", "../root_gpg.layout", test_func_param.LAY_ARG_SET01,
          test_func_param.LINK_KEY_SET02, False, param_msg.END),
 
@@ -198,10 +201,15 @@ def test_normal_end(capfd, step_name, layout_path, layout_key_set, setup_method,
 @pytest.mark.parametrize(
     "arg, link_key_set, expected_exception, match_text",
     [
+        # no.6
         ("gpg_keyid", LINK_KEY_SET, SystemExit, param_msg.ER_STR),
+        # no.5
         ("signer", LINK_KEY_SET, SystemExit, param_msg.ER_SIGNER),
+        # no.7
         ("base", LINK_KEY_SET, SystemExit, param_msg.ER_STR),
+        # no.8
         ("metadata_directory", LINK_KEY_SET, SystemExit, param_msg.ER_STR),
+        # no.9
         ("exclude_patterns", LINK_KEY_SET, SystemExit, param_msg.ER_LIST),
 
     ])

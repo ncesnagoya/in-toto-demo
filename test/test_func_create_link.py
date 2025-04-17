@@ -1,47 +1,50 @@
 """
-2025.02.27 nosho
-functionary.pyの関数についての単体テスト
-/home/vagrant/demo2/test/test_func_execute_cmd.py
+2025.04.17 nosho
+functionary.py > _create_link()関数についての単体テスト
+~/demo2/test/test_func_create_link.py
 """
 import pytest
-import os
 from functionary import _create_link
-# from in_toto.exceptions import BadReturnValueError
 import param_msg
 from . import test_func_param
-import subprocess
 from securesystemslib.exceptions import FormatError
 from in_toto.models._signer import load_crypto_signer_from_pkcs8_file
-
-
-# @pytest.fixture(scope="function")
-# def setup():
-#     """テスト前に comment_c.py を実行し、テスト後に元に戻す"""
 
 
 @pytest.mark.parametrize(
     "arg_set_a, arg_set_b, arg_set_c, match_text",
     [
+        # No.1
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B01,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.3
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B03,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.4
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B04,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.5
         (test_func_param.LINK_ARG_SET_A05, test_func_param.LINK_ARG_SET_B01,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.6
         (test_func_param.LINK_ARG_SET_A06, test_func_param.LINK_ARG_SET_B01,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.10
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B10,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.11
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B11,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.12
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B12,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.13
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B13,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.14
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B14,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
+        # No.15
         (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B15,
          test_func_param.LINK_ARG_SET_C01, param_msg.CREATE_LINK_COMPLETED),
 
@@ -94,28 +97,18 @@ def test_normal_end(capfd, arg_set_a, arg_set_b, arg_set_c, match_text):
 @pytest.mark.parametrize(
     "arg_set_a, arg_set_b, arg_set_c, expected_exception, match_text",
     [
-        # (test_func_param.LINK_ARG_SET_A05, test_func_param.LINK_ARG_SET_B01,
-        #  test_func_param.LINK_ARG_SET_C01, TypeError,
-        #  param_msg.CREATE_LINK_COMPLETED),
-        # (test_func_param.LINK_ARG_SET_A06, test_func_param.LINK_ARG_SET_B01,
-        #  test_func_param.LINK_ARG_SET_C01, TypeError,
-        #  param_msg.CREATE_LINK_COMPLETED),
+        # No.7
         (test_func_param.LINK_ARG_SET_A07, test_func_param.LINK_ARG_SET_B01,
          test_func_param.LINK_ARG_SET_C01, FormatError,
          param_msg.CREATE_LINK_COMPLETED),
+        # No.8
         (test_func_param.LINK_ARG_SET_A08, test_func_param.LINK_ARG_SET_B01,
          test_func_param.LINK_ARG_SET_C01, FormatError,
          param_msg.CREATE_LINK_COMPLETED),
+        # No.9
         (test_func_param.LINK_ARG_SET_A09, test_func_param.LINK_ARG_SET_B01,
          test_func_param.LINK_ARG_SET_C01, FormatError,
          param_msg.CREATE_LINK_COMPLETED),
-        # (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B10,
-        #  test_func_param.LINK_ARG_SET_C01, TypeError,
-        #  param_msg.CREATE_LINK_COMPLETED),
-        # (test_func_param.LINK_ARG_SET_A01, test_func_param.LINK_ARG_SET_B11,
-        #  test_func_param.LINK_ARG_SET_C01, TypeError,
-        #  param_msg.CREATE_LINK_COMPLETED),
-
     ])
 def test_create_link(capfd, arg_set_a, arg_set_b, arg_set_c,
                      expected_exception, match_text):
@@ -159,7 +152,6 @@ def test_create_link(capfd, arg_set_a, arg_set_b, arg_set_c,
     print("XXXX")
     print(expected_exception)
     print(err)
-
 
     # assert match_text == out_s
     # assert err is ''

@@ -1,6 +1,6 @@
-import sys
-
-# 2025.03.06 nosho
+"""
+    functionary.py, step_verify.pyで利用するメッセージ
+"""
 # 正常メッセージ
 STEP_ICON = ">>「"
 START = "」開始"
@@ -29,7 +29,6 @@ ER_EXCUTE_CMD = ">>    ERROR⚠ command実行時エラー"
 ER_NO_LAYOUT = ">>    ERROR⚠ Layout fileを指定してください"
 ER_LINK_SIG = "Link metadataの署名検証が失敗"
 
-# ER_NO_STEP_NAME = ""
 ER_SIGNER = ">>    ERROR⚠ signerオブジェクトを指定してください"
 ER_STR = "には文字列を指定してください"
 ER_LIST = "にはListを指定してください"
@@ -55,8 +54,7 @@ ER_NO_STEP = ">>    ERROR⚠  Step "
 ER_EXIST = "ルールが存在します"  # Warningに
 ER_EXIST_CREATE = ">>    WARNING⚠  materialsに create ルールが存在します"
 ER_EXIST_DELETE = ">>    WARNING⚠  materialsに delete ルールが存在します"
-ER_EXIST_MODIFY = ">>    WARNING⚠  materialsに modify ルールが存在します" 
-# ER_EXIST_REQUIRE = ">>    ERROR⚠  materialsに require ルールが存在します"
+ER_EXIST_MODIFY = ">>    WARNING⚠  materialsに modify ルールが存在します"
 ER_EXIST_MATCH = ">>    WARNING⚠  productsに match ルールが存在します"
 
 # Warning
@@ -78,41 +76,3 @@ WAR_FAIL_MATCH = "match"
 WAR_FAIL_CREATE = "create"
 WAR_FAIL_DELETE = "delete"
 WAR_FAIL_MODIFY = "modify"
-
-
-def usage():
-    """ コマンドの使い方を表示 """
-    # print("Usage: python script.py <arg1> <arg2> [--option1 value] [--option2 value] ...")
-    print("\nUsage(Step): python3 functionary.py step_name layout_path --veri..., --signing...<Option>")
-    print(">>  Step説明文")
-    print("Usage(Inspection): python3 functionary.py step_name layout_path -inspect <Option>")
-    print(">>  Inspect説明文")
-
-    print("\nArguments:")
-    print("  step_name:  実行したいStep名を指定")
-    print("  layout_path:  Layout fileパスを指定")
-    print("\nOptions:")
-    print("  -k, --layout-gpg-keyid:  Layout fileの署名検証用GPG鍵ID")
-    print("  -g, --layout-gpg-home:  Layout fileの署名検証用GPG鍵のディレクトリパス")
-    print("  -v, --verification-keys:  Layout fileの署名検証用の鍵")
-    print("  -l, --link-dir:  Layout fileの格納先パス（デフォルト: 現在のディレクトリ）")
-    print("  -r, --record-streams:  標準入力・標準出力を記録する（デフォルト: True）")
-    print("  -G, --gpg:  結果のリンクメタデータに署名するためのGPG鍵ID")
-    print("  -H, --gpg-home:  結果のリンクメタデータに署名するためのGPG鍵のディレクトリパス")
-    print("  -s, --signing-key: 結果のLink metadataの署名鍵のパス")
-    print("  -e, --exclude-patterns:  Link metadataに記録される特定のファイルを除外するファイルのパターン")
-    print("  -b, --base-path:  アーティファクトを記録する相対パス")
-    print("  -c, --compact-json:  メタデータを最もコンパクトな JSON 表現で記述する")
-    print("  -E, --record-environment:  環境情報を記録する")
-    print("  -n, --normalize-line-endings:  改行コードを統一する")
-    print("  -Ls, --lstrip_paths:  アーティファクトのパスの左側を削除するために使用するパス")
-    print("  -mdir, --metadata_directory:  結果のLink metadataの格納先パス")
-    print("  -dsse, --use_dsse:  メタデータの生成に DSSE を使用する")
-    print("  -time, --timeout:  結果のLink metadataの格納先パス")
-    print("  -p, --password:  使用する鍵のパスワード（必要な場合のみ）")
-    print("  -i, --inspect:  inspectを実行する")
-
-    print("\nExample:")
-    print("  python functionary.py step_name layout_path --verification-keys owner.pub --signing-key code")
-
-

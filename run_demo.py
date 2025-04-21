@@ -2,7 +2,7 @@
 run_demo.py
 サプライチェーンのデモを実行する
 （venv上で実行）
-実行ディレクトリ：~/demo2
+実行ディレクトリ：~/demo
 実行コマンド：
     通常実行：
         python3 run_demo.py
@@ -30,7 +30,7 @@ def supply_chain():
 
     print("\n◎  サプライチェーンの実行")
     os.chdir("develop_repository")
-    print("~/demo2/develop_repository上で実行する: (current dir) ", os.getcwd())
+    print("~/demo/develop_repository上で実行する: (current dir) ", os.getcwd())
 
     # Step code
     print("\n◎  Step code")
@@ -150,7 +150,7 @@ def main():
 
     if args.clean:
         # src/update.cの書き換え
-        os.chdir("/home/vagrant/demo2/develop_repository")
+        os.chdir("develop_repository")
         reset_updatec_cmd = "bash src/resetscript.sh"
         print(reset_updatec_cmd)
         subprocess.run(shlex.split(reset_updatec_cmd),

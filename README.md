@@ -105,34 +105,52 @@ tree  # If you don't have tree, try 'find .' instead
 
 
 ## テスト実行方法
-### pytestのインストール
-今回のテストコードはpytestを使用しているため、インストールが必要
-__pipのバージョン確認__
+今回のテストコードはpytestを使用している.
+① pytestのインストール、② gpg鍵の作成、③ テストコードの修正 をした後にテストコードを実行する.
+
+### ① pytestの確認とインストール
+pytestの確認方法
+```shell
+pytest --version
+# インストール済みの場合はバージョンが確認できる
+
+```
+pytestがインストールされていない場合は以下のインストールが必要
+
+__pytestのインストール（pipがインストールされている場合）__
+```shell
+pip install pytest
+pip install pytest-cov
+pip install pytest-mock
+```
+
+__pipがインストールされていない場合__
+pipのバージョン確認
 ```shell
 pip --version
+# インストール済みの場合はバージョンが確認できる
 ```
+pipがインストールされていない場合は以下のインストールが必要
+
 __pipのインストール__
+
 【Linux】Debian/Ubuntu系
 ```shell
 sudo apt update
 sudo apt install python3-pip
 ```
-__補足：pipの確認とアップグレード__
-```shell
-# 確認
-pip3 --version
+__補足：pipのアップグレード__
 
+```shell
 # アップグレード
 python -m pip install --upgrade pip
 ```
-__pytestのインストール__
-```shell
-pip install pytest
-```
 
-__GPG鍵の確認と作成方法__
+
+### ② GPG鍵の確認と作成方法
+__gpgの確認（出力なければインストールが必要）__
 ```shell
-# gpgの確認（出力なければインストールが必要）
+# gpg鍵の確認
 gpg --version
 
 # gpgのインストール
@@ -140,19 +158,7 @@ sudo apt update
 sudo apt install gnupg
 ```
 
-gpg鍵の生成
-```shell
-gpg --full-generate-key
-
-# 鍵の種類を選択　→　例．(1)RSA
-# 鍵の長さを選択　→　2048 or 4096
-# 鍵の有効期限を選択　→　永久(0), 期限を指定(例．1y)
-# ユーザー情報の設定　→　名前, メールアドレス
-# passの設定　→　任意のパスワードを入力（秘密鍵を利用する際に必要）
-
-```
-
-鍵の確認
+__鍵の確認__
 ```shell
 gpg --list-keys
 ```
@@ -165,9 +171,22 @@ pub   rsa2048 2025-03-19 [SC]
 uid           [  究極  ] name <email@example.com>
 sub   rsa2048 2025-03-19 [E]
 ```
+gpg鍵がなければ、以下の手順で鍵を生成する
 
-__テストコードの変更箇所(gpg)__
+__gpg鍵の生成__
+```shell
+gpg --full-generate-key
 
+# 鍵の種類を選択　→　例．(1)RSA
+# 鍵の長さを選択　→　2048 or 4096
+# 鍵の有効期限を選択　→　永久(0), 期限を指定(例．1y)
+# ユーザー情報の設定　→　名前, メールアドレス
+# passの設定　→　任意のパスワードを入力（秘密鍵を利用する際に必要）
+
+```
+
+### ③ テストコードの変更箇所(gpg)
+下記ファイルの各変数のgpg鍵データを変更する
 ```shell
 # test/test_func_execute_step.py > L23, L24
 GPG = "作成したgpg鍵のIDに変更"

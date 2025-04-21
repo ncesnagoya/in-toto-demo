@@ -23,15 +23,15 @@ from in_toto.models._signer import load_public_key_from_file
 
 def main():
     # 2024.11.06 in-totov3.0.0に合わせて変更
-    with open("/home/vagrant/demo2/owner_ecu01/ecu01", "rb") as f:
+    with open("ecu01", "rb") as f:
         key_owner = load_pem_private_key(f.read(), None)
     signer_owner = CryptoSigner(key_owner)
 
     # 2024.11.06 in-totov3.0.0に合わせて変更
     key_code = load_public_key_from_file(
-        "/home/vagrant/demo2/functionary_code/code.pub")
+        "../functionary_code/code.pub")
     key_package = load_public_key_from_file(
-        "/home/vagrant/demo2/functionary_package/package.pub")
+        "../functionary_package/package.pub")
 
     layout = Layout.read({
         "_type": "layout",
@@ -46,50 +46,50 @@ def main():
                     ["DISALLOW", "*"]
                     ],
                 "expected_products": [
-                    ["CREATE", "develop_repository/src/update.c"],
+                    ["CREATE", "src/update.c"],
                     ["DISALLOW", "*"]
                     ],
                 "pubkeys": [key_code["keyid"]],
                 "expected_command": [
                     "bash",
-                    "develop_repository/src/updatescript.sh"
+                    "src/updatescript.sh"
                 ],
                 "threshold": 1,
             }, {
                 "name": "pack",
                 "expected_materials": [
-                    ["MATCH", "develop_repository/src/update.c", "WITH", "PRODUCTS",
+                    ["MATCH", "src/update.c", "WITH", "PRODUCTS",
                      "FROM", "create-code"],
                     ["DISALLOW", "*"]
                     ],
                 "expected_products": [
-                    ["CREATE", "develop_repository/pack.tar.gz"],
+                    ["CREATE", "pack.tar.gz"],
                     ["DISALLOW", "*"]
                     ],
                 "pubkeys": [key_package["keyid"]],
                 "expected_command": [
                     "tar",
                     "-cvzf",
-                    "develop_repository/pack.tar.gz",
-                    "develop_repository/src/update.c",
+                    "pack.tar.gz",
+                    "src/update.c",
                 ],
                 "threshold": 1,
             }],
         "inspect": [{
             "name": "unpack",
             "expected_materials": [
-                ["ALLOW", "develop_repository/pack.tar.gz"],
+                ["ALLOW", "pack.tar.gz"],
                 ["DISALLOW", "*"]
             ],
             "expected_products": [
-                ["ALLOW", "develop_repository/src/update.c"],
-                ["ALLOW", "develop_repository/pack.tar.gz"],
+                ["ALLOW", "src/update.c"],
+                ["ALLOW", "pack.tar.gz"],
                 ["DISALLOW", "*"]
             ],
             "run": [
                 "tar",
                 "-xzvf",
-                "develop_repository/pack.tar.gz",
+                "pack.tar.gz",
             ]
             }],
     })

@@ -34,7 +34,7 @@ def main():
                 "name": "test_gpg",
                 "expected_materials": [["DISALLOW", "*"]],
                 "expected_products": [
-                    ["CREATE", "develop_repository/bin/update.out"],
+                    ["CREATE", "bin/update.out"],
                     ["DISALLOW", "*"]
                 ],
                 "pubkeys": [],

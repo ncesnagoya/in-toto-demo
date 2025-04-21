@@ -106,12 +106,12 @@ tree  # If you don't have tree, try 'find .' instead
 
 ## テスト実行方法
 今回のテストコードはpytestを使用している.
-① pytestのインストール、② gpg鍵の作成、③ テストコードの修正 をした後にテストコードを実行する.
+① pytestのインストール、② gpg鍵の作成、③ テストコードの修正 ④テスト実行
 
 ### ① pytestの確認とインストール
-pytestの確認方法
+pytestの確認方法. pytest, pytest-cov, pytest-mockがインストールされていることを確認. インストール済みの場合は手順②へ
 ```shell
-pytest --version
+pip list | grep pytest
 # インストール済みの場合はバージョンが確認できる
 
 ```
@@ -148,9 +148,11 @@ python -m pip install --upgrade pip
 
 
 ### ② GPG鍵の確認と作成方法
+
+
 __gpgの確認（出力なければインストールが必要）__
 ```shell
-# gpg鍵の確認
+# gpgの確認
 gpg --version
 
 # gpgのインストール
@@ -158,11 +160,11 @@ sudo apt update
 sudo apt install gnupg
 ```
 
-__鍵の確認__
+__gpg鍵の確認__
 ```shell
 gpg --list-keys
 ```
-例
+gpg鍵が存在する場合の出力例
 ```shell
 /home/user/.gnupg/pubring.kbx       # .kbx以前のディレクトリまでを--gpg-homeに指定
 --------------------------------
@@ -203,7 +205,8 @@ GPG_HOME = "作成したgpg鍵のパスに変更"
 
 ```
 
-### 単体テスト
+### ④ テスト実行
+__単体テスト__
 functionary.pyの単体テストコードと実行方法。
 オプション引数（-s: 失敗時に print 出力をみる）
 ```shell
@@ -222,7 +225,7 @@ functionary.pyの単体テストコードと実行方法。
 
 ```
 
-### 結合テスト
+__結合テスト__
 test/test_func_unit.pyを実行する（test_success(), test_error_end()）
 各関数のパラメータは適宜変更しつつ実行する
 ```shell
@@ -234,12 +237,12 @@ test/test_func_unit.pyを実行する（test_success(), test_error_end()）
     pytest -s test/test_func_unit.py::test_error_end
 ```
 
-### テストコードの網羅度測定
+__テストコードの網羅度測定__
 ```shell
 pytest --cov=functionary test/ --cov-report=term-missing
 ```
 
--------------------- ここまで 2025/04/09 nosho ----------------------------------------
+-------------------- ここまで 2025/04/21  nosho ----------------------------------------
 
 
 

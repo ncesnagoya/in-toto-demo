@@ -39,7 +39,7 @@ git clone https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/demo.git
 cd demo
 
 # ブランチにチェックアウト 
-git checkout refactoring_20250204
+git checkout in-toto-demo
 
 # Install a compatible version of in-toto
 pip install -r requirements.txt

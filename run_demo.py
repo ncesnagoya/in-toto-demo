@@ -113,7 +113,7 @@ def create_layout(creste_layout_path):
     os.chdir("owner_ecu01")
     # print(os.getcwd())
 
-    create_layout_cmd = " ".join(["python", creste_layout_path])
+    create_layout_cmd = " ".join(["python3", creste_layout_path])
     print(create_layout_cmd)
     subprocess.run(shlex.split(create_layout_cmd),
                    check=True, capture_output=False, text=True)

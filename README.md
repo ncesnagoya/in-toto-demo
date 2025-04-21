@@ -127,7 +127,61 @@ python -m pip install --upgrade pip
 ```
 __pytestのインストール__
 ```shell
-    pip install pytest
+pip install pytest
+```
+
+__GPG鍵の確認と作成方法__
+```shell
+# gpgの確認（出力なければインストールが必要）
+gpg --version
+
+# gpgのインストール
+sudo apt update
+sudo apt install gnupg
+```
+
+gpg鍵の生成
+```shell
+gpg --full-generate-key
+
+# 鍵の種類を選択　→　例．(1)RSA
+# 鍵の長さを選択　→　2048 or 4096
+# 鍵の有効期限を選択　→　永久(0), 期限を指定(例．1y)
+# ユーザー情報の設定　→　名前, メールアドレス
+# passの設定　→　任意のパスワードを入力（秘密鍵を利用する際に必要）
+
+```
+
+鍵の確認
+```shell
+gpg --list-keys
+```
+例
+```shell
+/home/user/.gnupg/pubring.kbx       # .kbx以前のディレクトリまでを--gpg-homeに指定
+--------------------------------
+pub   rsa2048 2025-03-19 [SC]
+      E99443CD471EC4E6522C3BE4A5D47135808F386E      # → keyid
+uid           [  究極  ] name <email@example.com>
+sub   rsa2048 2025-03-19 [E]
+```
+
+__テストコードの変更箇所(gpg)__
+
+```shell
+# test/test_func_execute_step.py > L23, L24
+GPG = "作成したgpg鍵のIDに変更"
+GPG_HOME = "作成したgpg鍵のパスに変更"
+
+# test/test_func_main.py > L14, 15
+GPG = "作成したgpg鍵のIDに変更"
+GPG_HOME = "作成したgpg鍵のパスに変更"
+
+# test/test_func_verify_layout.py > L16~18
+GPG = "作成したgpg鍵のIDに変更"
+GPG_KEYID = ["作成したgpg鍵のIDに変更"]
+GPG_HOME = "作成したgpg鍵のパスに変更"
+
 ```
 
 ### 単体テスト

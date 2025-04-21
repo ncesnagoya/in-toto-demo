@@ -299,28 +299,6 @@ def test_error_end(monkeypatch, capfd, step_name, layout_path, match_text, expec
         assert match_text in out
 
 
-# # お試しmain関数実行ver.
-# @pytest.mark.parametrize(
-#     "step_name, verkey",
-#     [
-#         # ("create-code", "owner_ecu01/ecu01.pub")
-#     ])
-# def test_normal_end_main(monkeypatch, capfd, step_name, verkey):
-
-#     monkeypatch.setattr(sys, "argv",
-#                         ["functionary.py", "--step-name", step_name,
-#                          "--layout", "owner_ecu01/simple.layout",
-#                          "--verification-keys", verkey])
-
-#     functionary.main()
-
-
-#     out, err = capfd.readouterr()
-#     print(out)
-#     print("XXXX")
-#     print(err)
-
-
 @pytest.mark.parametrize(
     "step_name, layout_path, match_text, args",
     [

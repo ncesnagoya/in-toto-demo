@@ -9,7 +9,7 @@ __pycache__/
 test/report.html
 
 develop_repository/link_metadata
-*.link
+# *.link
 
 test/log/
 *.txt

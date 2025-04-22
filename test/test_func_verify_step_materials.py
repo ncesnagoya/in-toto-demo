@@ -186,6 +186,9 @@ def test_normal_end(capfd, setup_method, arg_set, match_text):
         ("unit_test/t_layout_m_match04.py", SystemExit,
          param_msg.WAR_FAIL_MATCH),
 
+        ("unit_test/t_layout_m_require01.py", SystemExit,
+         param_msg.VERIFY_MATERIALS_COMPLETED),
+
     ])
 def test_match_warning_end(
         capfd, setup_method, expected_exception, match_text):

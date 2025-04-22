@@ -20,23 +20,25 @@ from getpass import getpass
 
 # GPG, GPG_KEYID, GPG_HOMEはテスト実行前に生成したGPG鍵データに置き換えること
 BUILD_KEY = "../functionary_build/build"
-LINK_KEY_SET = [None, None, BUILD_KEY]
 GPG = "E99443CD471EC4E6522C3BE4A5D47135808F386E"
-LAYOUT_PATH = ""
+GPG_HOME = "/home/vagrant/.gnupg"
+LAYOUT_PATH = "create_layout.py"
+LAYOUT_GPG_PATH = "gpg_layout.py"
+LINK_KEY_SET01 = [None, None, BUILD_KEY]
+LINK_KEY_SET02 = [GPG, GPG_HOME, None]
 
 
-@pytest.fixture
-def setup_method(layoutfile_path):
+def create_layout(LAYOUT_PATH, LAYOUT_GPG_PATH):
     set_dir()
-    print("前処理")
+    print("前処理: Layout fileの作成")
     print(os.getcwd())
-    run_demo.create_layout(layoutfile_path)
-    layout = "owner_ecu01/root.layout"
-    return layout
+    run_demo.create_layout(LAYOUT_PATH)
+    run_demo.create_layout(LAYOUT_GPG_PATH)
+    # layout = "owner_ecu01/root.layout"
+    # return layout
 
 
 def set_dir():
-
     current_dir = os.path.basename(os.getcwd())
     print(current_dir)
     if current_dir != "demo2":
@@ -63,6 +65,10 @@ def set_dir():
 def setup_method(link_key_set):
     print("setup_method")
     set_dir()
+    print("A: ", os.getcwd())
+    create_layout(LAYOUT_PATH, LAYOUT_GPG_PATH)
+    print("B: ", os.getcwd())
+
     os.chdir("develop_repository")
     print(os.getcwd())
     gpg, gpg_home, signing_key = link_key_set
@@ -104,19 +110,20 @@ def setup_method(link_key_set):
     [
         # No.1
         ("build", "../owner_ecu01/root.layout", test_func_param.LAY_ARG_SET01,
-         LINK_KEY_SET, False, param_msg.END),
+         LINK_KEY_SET01, False, param_msg.END),
         # No.2
-        ("test_gpg", "../root_gpg.layout", test_func_param.LAY_ARG_SET02,
-         LINK_KEY_SET, False, param_msg.END),
+        ("test_gpg", "../owner_ecu01/root_gpg.layout",
+         test_func_param.LAY_ARG_SET02, LINK_KEY_SET01, False, param_msg.END),
         # No.3
         ("untar", "../owner_ecu01/root.layout", test_func_param.LAY_ARG_SET01,
-         LINK_KEY_SET, True, param_msg.END),
+         LINK_KEY_SET01, True, param_msg.END),
         # No.4
-        ("test_gpg", "../root_gpg.layout", test_func_param.LAY_ARG_SET01,
-         test_func_param.LINK_KEY_SET02, False, param_msg.END),
+        ("test_gpg", "../owner_ecu01/root_gpg.layout",
+         test_func_param.LAY_ARG_SET01, LINK_KEY_SET02, False, param_msg.END),
 
     ])
-def test_normal_end(capfd, step_name, layout_path, layout_key_set, setup_method, inspect, match_text):
+def test_normal_end(
+     capfd, step_name, layout_path, layout_key_set, setup_method, inspect, match_text):
 
     verification_keys, layout_gpg_keyid, layout_gpg_home,  = layout_key_set
     keys = setup_method
@@ -202,15 +209,15 @@ def test_normal_end(capfd, step_name, layout_path, layout_key_set, setup_method,
     "arg, link_key_set, expected_exception, match_text",
     [
         # no.6
-        ("gpg_keyid", LINK_KEY_SET, SystemExit, param_msg.ER_STR),
+        ("gpg_keyid", LINK_KEY_SET01, SystemExit, param_msg.ER_STR),
         # no.5
-        ("signer", LINK_KEY_SET, SystemExit, param_msg.ER_SIGNER),
+        ("signer", LINK_KEY_SET01, SystemExit, param_msg.ER_SIGNER),
         # no.7
-        ("base", LINK_KEY_SET, SystemExit, param_msg.ER_STR),
+        ("base", LINK_KEY_SET01, SystemExit, param_msg.ER_STR),
         # no.8
-        ("metadata_directory", LINK_KEY_SET, SystemExit, param_msg.ER_STR),
+        ("metadata_directory", LINK_KEY_SET01, SystemExit, param_msg.ER_STR),
         # no.9
-        ("exclude_patterns", LINK_KEY_SET, SystemExit, param_msg.ER_LIST),
+        ("exclude_patterns", LINK_KEY_SET01, SystemExit, param_msg.ER_LIST),
 
     ])
 def test_error_end(capfd, arg, setup_method, expected_exception, match_text):

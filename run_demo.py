@@ -2,7 +2,7 @@
 run_demo.py
 サプライチェーンのデモを実行する
 （venv上で実行）
-実行ディレクトリ：~/demo2
+実行ディレクトリ：~/demo
 実行コマンド：
     通常実行：
         python3 run_demo.py
@@ -30,7 +30,7 @@ def supply_chain():
 
     print("\n◎  サプライチェーンの実行")
     os.chdir("develop_repository")
-    print("~/demo2/develop_repository上で実行する: (current dir) ", os.getcwd())
+    print("~/demo/develop_repository上で実行する: (current dir) ", os.getcwd())
 
     # Step code
     print("\n◎  Step code")
@@ -113,7 +113,7 @@ def create_layout(creste_layout_path):
     os.chdir("owner_ecu01")
     # print(os.getcwd())
 
-    create_layout_cmd = " ".join(["python", creste_layout_path])
+    create_layout_cmd = " ".join(["python3", creste_layout_path])
     print(create_layout_cmd)
     subprocess.run(shlex.split(create_layout_cmd),
                    check=True, capture_output=False, text=True)

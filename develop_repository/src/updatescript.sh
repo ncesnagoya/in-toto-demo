@@ -1,7 +1,7 @@
 # !/bin/bash
 
 #処理実行前にシェルスクリプトが置かれているディレクトリに移動してから処理を始める
-cd /home/vagrant/demo2/develop_repository/src
+cd src
 
 # # 変更するファイルをバックアップする
 # cp update.c update.c.bak
@@ -14,6 +14,7 @@ sed -i 's/1/2/g' update.c
 
 echo "Replacement complete. Check update.c for changes."
 
+cd ..
 
 # #test用テスト表no1
 # # 9.27 結合テスト

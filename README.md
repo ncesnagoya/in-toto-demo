@@ -39,7 +39,7 @@ git clone https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/demo.git
 cd demo
 
 # ブランチにチェックアウト 
-git checkout refactoring_20250204
+git checkout in-toto-demo
 
 # Install a compatible version of in-toto
 pip install -r requirements.txt
@@ -105,68 +105,144 @@ tree  # If you don't have tree, try 'find .' instead
 
 
 ## テスト実行方法
-### pytestのインストール
-今回のテストコードはpytestを使用しているため、インストールが必要
-__pipのバージョン確認__
+今回のテストコードはpytestを使用している.
+① pytestのインストール、② gpg鍵の作成、③ テストコードの修正 ④テスト実行
+
+### ① pytestの確認とインストール
+pytestの確認方法. pytest, pytest-cov, pytest-mockがインストールされていることを確認. インストール済みの場合は手順②へ
+```shell
+pip list | grep pytest
+# インストール済みの場合はバージョンが確認できる
+
+```
+pytestがインストールされていない場合は以下のインストールが必要
+
+__pytestのインストール（pipがインストールされている場合）__
+```shell
+pip install pytest
+pip install pytest-cov
+pip install pytest-mock
+```
+
+__pipがインストールされていない場合__
+pipのバージョン確認
 ```shell
 pip --version
+# インストール済みの場合はバージョンが確認できる
 ```
+pipがインストールされていない場合は以下のインストールが必要
+
 __pipのインストール__
+
 【Linux】Debian/Ubuntu系
 ```shell
 sudo apt update
 sudo apt install python3-pip
 ```
-__補足：pipの確認とアップグレード__
-```shell
-# 確認
-pip3 --version
+__補足：pipのアップグレード__
 
+```shell
 # アップグレード
 python -m pip install --upgrade pip
 ```
-__pytestのインストール__
+
+
+### ② GPG鍵の確認と作成方法
+
+
+__gpgの確認（出力なければインストールが必要）__
 ```shell
-    pip install pytest
+# gpgの確認
+gpg --version
+
+# gpgのインストール
+sudo apt update
+sudo apt install gnupg
 ```
 
-### 単体テスト
+__gpg鍵の確認__
+```shell
+gpg --list-keys
+```
+gpg鍵が存在する場合の出力例
+```shell
+/home/user/.gnupg/pubring.kbx       # .kbx以前のディレクトリまでを--gpg-homeに指定
+--------------------------------
+pub   rsa2048 2025-03-19 [SC]
+      E99443CD471EC4E6522C3BE4A5D47135808F386E      # → keyid
+uid           [  究極  ] name <email@example.com>
+sub   rsa2048 2025-03-19 [E]
+```
+gpg鍵がなければ、以下の手順で鍵を生成する
+
+__gpg鍵の生成__
+```shell
+gpg --full-generate-key
+
+# 鍵の種類を選択　→　例．(1)RSA
+# 鍵の長さを選択　→　2048 or 4096
+# 鍵の有効期限を選択　→　永久(0), 期限を指定(例．1y)
+# ユーザー情報の設定　→　名前, メールアドレス
+# passの設定　→　任意のパスワードを入力（秘密鍵を利用する際に必要）
+
+```
+
+### ③ テストコードの変更箇所(gpg)
+下記ファイルの各変数のgpg鍵データを変更する
+```shell
+# test/test_func_execute_step.py > L23, L24
+GPG = "作成したgpg鍵のIDに変更"
+GPG_HOME = "作成したgpg鍵のパスに変更"
+
+# test/test_func_main.py > L14, 15
+GPG = "作成したgpg鍵のIDに変更"
+GPG_HOME = "作成したgpg鍵のパスに変更"
+
+# test/test_func_verify_layout.py > L16~18
+GPG = "作成したgpg鍵のIDに変更"
+GPG_KEYID = ["作成したgpg鍵のIDに変更"]
+GPG_HOME = "作成したgpg鍵のパスに変更"
+
+```
+
+### ④ テスト実行
+__単体テスト__
 functionary.pyの単体テストコードと実行方法。
 オプション引数（-s: 失敗時に print 出力をみる）
 ```shell
 # 実行コマンド：
-    # テストファイル毎に一括実行
-    pytest -s test/test_func_create_link.py
-    pytest -s test/test_func_execute_cmd.py
-    pytest -s test/test_func_execute_step.py
-    pytest -s test/test_func_main.py
-    pytest -s test/test_func_verify_layout.py
-    pytest -s test/test_func_verify_step_materials.py
-    pytest -s test/test_func_verify_step_products.py
+# テストファイル毎に一括実行
+pytest -s test/test_func_create_link.py
+pytest -s test/test_func_execute_cmd.py
+pytest -s test/test_func_execute_step.py
+pytest -s test/test_func_main.py
+pytest -s test/test_func_verify_layout.py
+pytest -s test/test_func_verify_step_materials.py
+pytest -s test/test_func_verify_step_products.py
 
-    # テストファイル内の関数を個別に実行
-    pytest -s test/test_func_create_link.py::test_normal_end
+# テストファイル内の関数を個別に実行
+pytest -s test/test_func_create_link.py::test_normal_end
 
 ```
 
-### 結合テスト
+__結合テスト__
 test/test_func_unit.pyを実行する（test_success(), test_error_end()）
 各関数のパラメータは適宜変更しつつ実行する
 ```shell
 # 実行コマンド：
-    # すべて実行
-    pytest -s test/test_func_unit.py
-    # 個々で実行：
-    pytest -s test/test_func_unit.py::test_success
-    pytest -s test/test_func_unit.py::test_error_end
+# すべて実行
+pytest -s test/test_func_unit.py
+# 個々で実行：
+pytest -s test/test_func_unit.py::test_success
+pytest -s test/test_func_unit.py::test_error_end
 ```
 
-### テストコードの網羅度測定
+__テストコードの網羅度測定__
 ```shell
 pytest --cov=functionary test/ --cov-report=term-missing
 ```
 
--------------------- ここまで 2025/04/09 nosho ----------------------------------------
+-------------------- ここまで 2025/04/21  nosho ----------------------------------------
 
 
 

@@ -1,11 +1,11 @@
 # # !/bin/bash
 
 # code.pubを復元
-cd /home/vagrant/demo2/functionary_code
+cd ../functionary_code
 cp code.pub.bak code.pub
 
 # 処理実行前にシェルスクリプトが置かれているディレクトリに移動してから処理を始める
-cd /home/vagrant/demo2/develop_repository/src
+cd ../develop_repository/src
 
 # 変更するファイルをバックアップする
 # cp update.c update.c.bak

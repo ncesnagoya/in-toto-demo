@@ -10,9 +10,10 @@ import functionary
 import param_msg
 import subprocess
 
-GPG_LAYOUT = "owner_ecu01/gpg_layout.py"
+GPG_LAYOUT = "gpg_layout.py"
 GPG = "E99443CD471EC4E6522C3BE4A5D47135808F386E"
 GPG_HOME = "/home/vagrant/.gnupg"
+SIMPLE_LAYOUT = "simple_layout.py"
 
 
 @pytest.fixture(scope="function", autouse=False)
@@ -42,9 +43,20 @@ def set_dir():
 
 def create_gpg_layout():
     print("\n◎  create_gpg_layout")
+    os.chdir("owner_ecu01")
     cmd = ["python3", GPG_LAYOUT]
     print(cmd, "\n")
     subprocess.run(cmd, check=True)
+    os.chdir("..")
+
+
+def create_simple_layout():
+    print("\n◎  create_simple_layout")
+    os.chdir("owner_ecu01")
+    cmd = ["python3", SIMPLE_LAYOUT]
+    print(cmd, "\n")
+    subprocess.run(cmd, check=True)
+    os.chdir("..")
 
 
 @pytest.mark.parametrize(
@@ -175,9 +187,11 @@ def test_key_error_end(monkeypatch, set_dir, capfd, step_name, layout_path,
     print()
     print("subprocess実行cmd: ", cmd)
     print("XXXX")
+    os.chdir("develop_repository")
+    print(os.getcwd())
     with pytest.raises(expected_exception) as exc_info:
         functionary.main()
-
+    os.chdir("..")
     print(exc_info)
     print("XXXX")
 
@@ -196,20 +210,20 @@ def test_key_error_end(monkeypatch, set_dir, capfd, step_name, layout_path,
     [
         # no.19 プロンプト実行（ただ指定した先にファイルが生成されないだけ）
         # python3 functionary.py --step-name create-code --layout owner_ecu01/simple.layout --verification-keys owner_ecu01/ecu01.pub --signing-key functionary_code/code --link-dir [link_metadata]
-        ("create-code", "owner_ecu01/simple.layout", ">>「 Step create-code 」完了", SystemExit,
-         {"ver_key": "owner_ecu01/ecu01.pub", "sig_key": "functionary_code/code"},
+        ("create-code", "../owner_ecu01/simple.layout", ">>「 Step create-code 」完了", SystemExit,
+         {"ver_key": "../owner_ecu01/ecu01.pub", "sig_key": "../functionary_code/code"},
          {"link": ["link_metadata"]}
          ),
         # no.20 プロンプト実行（ただ指定した先にファイルが生成されないだけ）
         # python3 functionary.py --step-name create-code --layout owner_ecu01/simple.layout --verification-keys owner_ecu01/ecu01.pub --signing-key functionary_code/code --exclude [link_metadata]
-        ("create-code", "owner_ecu01/simple.layout", "Listを指定してください", SystemExit,
-         {"ver_key": "owner_ecu01/ecu01.pub", "sig_key": "functionary_code/code"},
+        ("create-code", "../owner_ecu01/simple.layout", "Listを指定してください", SystemExit,
+         {"ver_key": "../owner_ecu01/ecu01.pub", "sig_key": "../functionary_code/code"},
          {"exclude": ["link_metadata"]}
          ),
         # no.21 プロンプト実行
         # python3 functionary.py --step-name create-code --layout owner_ecu01/simple.layout --verification-keys owner_ecu01/ecu01.pub --signing-key functionary_code/code --base-path [link_metadata]
-        ("create-code", "owner_ecu01/simple.layout", "文字列を指定してください", SystemExit,
-         {"ver_key": "owner_ecu01/ecu01.pub", "sig_key": "functionary_code/code"},
+        ("create-code", "../owner_ecu01/simple.layout", "文字列を指定してください", SystemExit,
+         {"ver_key": "../owner_ecu01/ecu01.pub", "sig_key": "../functionary_code/code"},
          {"base": ["link_metadata"]}
          ),
         # no.22 プロンプト実行（ただ指定した先にファイルが生成されないだけ）
@@ -238,7 +252,7 @@ def test_key_error_end(monkeypatch, set_dir, capfd, step_name, layout_path,
 
     ])
 def test_error_end(monkeypatch, capfd, step_name, layout_path, match_text, expected_exception, args, options):
-
+    create_simple_layout()
     print(os.getcwd())
     cmd = ["functionary.py"]
     if step_name:
@@ -283,8 +297,10 @@ def test_error_end(monkeypatch, capfd, step_name, layout_path, match_text, expec
     print()
     print("subprocess実行cmd: ", cmd)
     print("XXXX")
+    os.chdir("develop_repository")
     with pytest.raises(expected_exception) as exc_info:
         functionary.main()
+    os.chdir("..")
 
     print(exc_info)
     print("XXXX")
@@ -299,57 +315,35 @@ def test_error_end(monkeypatch, capfd, step_name, layout_path, match_text, expec
         assert match_text in out
 
 
-# # お試しmain関数実行ver.
-# @pytest.mark.parametrize(
-#     "step_name, verkey",
-#     [
-#         # ("create-code", "owner_ecu01/ecu01.pub")
-#     ])
-# def test_normal_end_main(monkeypatch, capfd, step_name, verkey):
-
-#     monkeypatch.setattr(sys, "argv",
-#                         ["functionary.py", "--step-name", step_name,
-#                          "--layout", "owner_ecu01/simple.layout",
-#                          "--verification-keys", verkey])
-
-#     functionary.main()
-
-
-#     out, err = capfd.readouterr()
-#     print(out)
-#     print("XXXX")
-#     print(err)
-
-
 @pytest.mark.parametrize(
     "step_name, layout_path, match_text, args",
     [
         # No.1
-        ("create-code", "owner_ecu01/simple.layout", param_msg.END, {
-            "ver_key": "owner_ecu01/ecu01.pub",
-            "sig_key": "functionary_code/code"
+        ("create-code", "../owner_ecu01/simple.layout", param_msg.END, {
+            "ver_key": "../owner_ecu01/ecu01.pub",
+            "sig_key": "../functionary_code/code"
         }),
         # No.2
-        ("test_gpg", "owner_ecu01/root_gpg.layout", param_msg.END, {
+        ("test_gpg", "../owner_ecu01/root_gpg.layout", param_msg.END, {
             "lay_gpg": GPG,
             "lay_gpg_home": GPG_HOME,
-            "sig_key": "functionary_code/code"
+            "sig_key": "../functionary_code/code"
         }),
         # No.3
-        ("unpack", "owner_ecu01/simple.layout", param_msg.END, {
-            "ver_key": "owner_ecu01/ecu01.pub",
-            "sig_key": "functionary_code/code",
+        ("unpack", "../owner_ecu01/simple.layout", param_msg.END, {
+            "ver_key": "../owner_ecu01/ecu01.pub",
+            "sig_key": "../functionary_code/code",
             "inspect": ""
         }),
         # No.4
-        ("create-code", "owner_ecu01/simple.layout", param_msg.END, {
-            "ver_key": "owner_ecu01/ecu01.pub",
+        ("create-code", "../owner_ecu01/simple.layout", param_msg.END, {
+            "ver_key": "../owner_ecu01/ecu01.pub",
             "gpg": GPG,
             "gp_home": GPG_HOME,
         }),
         # gpg keyidを指定しない場合
-        ("create-code", "owner_ecu01/simple.layout", param_msg.END, {
-            "ver_key": "owner_ecu01/ecu01.pub",
+        ("create-code", "../owner_ecu01/simple.layout", param_msg.END, {
+            "ver_key": "../owner_ecu01/ecu01.pub",
             "g_none": "",
             "gp_home": GPG_HOME,
         }),
@@ -390,11 +384,12 @@ def test_key_success(monkeypatch, set_dir, capfd, step_name,
 
     monkeypatch.setattr(sys, "argv", cmd)
     print("実行引数 (main) ", sys.argv, "\n")
-
+    os.chdir("develop_repository")
     with pytest.raises(SystemExit) as e:
+        # print(os.getcwd())
         functionary.main()
     assert e.value.code == 0
-
+    os.chdir("..")
     out, err = capfd.readouterr()
     print(out)
     print("XXXX")

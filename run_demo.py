@@ -150,7 +150,7 @@ def main():
 
     if args.clean:
         # src/update.cの書き換え
-        os.chdir("/home/vagrant/demo2/develop_repository")
+        os.chdir("develop_repository")
         reset_updatec_cmd = "bash src/resetscript.sh"
         print(reset_updatec_cmd)
         subprocess.run(shlex.split(reset_updatec_cmd),

@@ -211,17 +211,17 @@ functionary.pyの単体テストコードと実行方法。
 オプション引数（-s: 失敗時に print 出力をみる）
 ```shell
 # 実行コマンド：
-    # テストファイル毎に一括実行
-    pytest -s test/test_func_create_link.py
-    pytest -s test/test_func_execute_cmd.py
-    pytest -s test/test_func_execute_step.py
-    pytest -s test/test_func_main.py
-    pytest -s test/test_func_verify_layout.py
-    pytest -s test/test_func_verify_step_materials.py
-    pytest -s test/test_func_verify_step_products.py
+# テストファイル毎に一括実行
+pytest -s test/test_func_create_link.py
+pytest -s test/test_func_execute_cmd.py
+pytest -s test/test_func_execute_step.py
+pytest -s test/test_func_main.py
+pytest -s test/test_func_verify_layout.py
+pytest -s test/test_func_verify_step_materials.py
+pytest -s test/test_func_verify_step_products.py
 
-    # テストファイル内の関数を個別に実行
-    pytest -s test/test_func_create_link.py::test_normal_end
+# テストファイル内の関数を個別に実行
+pytest -s test/test_func_create_link.py::test_normal_end
 
 ```
 
@@ -230,11 +230,11 @@ test/test_func_unit.pyを実行する（test_success(), test_error_end()）
 各関数のパラメータは適宜変更しつつ実行する
 ```shell
 # 実行コマンド：
-    # すべて実行
-    pytest -s test/test_func_unit.py
-    # 個々で実行：
-    pytest -s test/test_func_unit.py::test_success
-    pytest -s test/test_func_unit.py::test_error_end
+# すべて実行
+pytest -s test/test_func_unit.py
+# 個々で実行：
+pytest -s test/test_func_unit.py::test_success
+pytest -s test/test_func_unit.py::test_error_end
 ```
 
 __テストコードの網羅度測定__

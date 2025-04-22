@@ -30,6 +30,7 @@ python -m venv in-toto-demo
 source in-toto-demo/bin/activate
 ```
 __Python環境情報__
+
 python3.8で動作します。
 
 __Get demo files and install in-toto__
@@ -38,7 +39,6 @@ __Get demo files and install in-toto__
 git clone https://www.nces.i.nagoya-u.ac.jp/gitlab/autosec/in-toto/demo.git
 
 # Change into the demo2 directory
-cd demo
 cd demo
 
 # ブランチにチェックアウト 
@@ -55,11 +55,9 @@ for details.*
 ## Cleaning up and automated run through
 ### Tired of copy-pasting commands?
 The same script can be used to sequentially execute all commands listed above. Just change into the `demo` directory, run `python run_demo.py` without flags and observe the output.
-The same script can be used to sequentially execute all commands listed above. Just change into the `demo` directory, run `python run_demo.py` without flags and observe the output.
 
 ```bash
 # In the demo2 directory
-python run_demo.py
 python run_demo.py
 ```
 
@@ -68,7 +66,6 @@ If you want to run the demo again, you can use the following script to remove al
 
 ```bash
 # In the demo2 directory
-python run_demo.py -c
 python run_demo.py -c
 ```
 
@@ -98,14 +95,12 @@ tree  # If you don't have tree, try 'find .' instead
 # │   ├── ecu01
 # │   ├── ecu01.pub
 # │   ├── create_layout.py
-# │   ├── create_layout.py
 # │   └── root.layout
 # ├── test                  テストスクリプト
 # ├── check_metadata.py     DSSE型(Dead Simple Signing Envelope)の確認用
 # ├── functionary.py        Step/Inspection実行するメインスクリプト
 # ├── step_verify.py        functionary.py内部で利用する関数群
 # ├── requirements.txt
-# ├── run_demo.py         サプライチェーンを自動実行するスクリプト
 # ├── run_demo.py         サプライチェーンを自動実行するスクリプト
 # └── run_demo_md.py
 ```

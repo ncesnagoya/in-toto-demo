@@ -8,7 +8,8 @@ __pycache__/
 .coverage
 test/report.html
 
-develop_repository/link_metadata
+develop_repository/
+develop_repository/link_metadata/
 *.link
 
 test/log/

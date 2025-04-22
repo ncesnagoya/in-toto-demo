@@ -162,7 +162,7 @@ def main():
 
     # Sign and dump layout to "root.layout"
     metadata.create_signature(signer_owner)
-    metadata.dump("test_root_layout/root.layout01")
+    metadata.dump("test_root_layout/root01.layout")
     print('Created demo in-toto layout as "root.layout".')
 
 

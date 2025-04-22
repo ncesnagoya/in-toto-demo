@@ -10,9 +10,10 @@ import functionary
 import param_msg
 import subprocess
 
-GPG_LAYOUT = "owner_ecu01/gpg_layout.py"
+GPG_LAYOUT = "gpg_layout.py"
 GPG = "E99443CD471EC4E6522C3BE4A5D47135808F386E"
 GPG_HOME = "/home/vagrant/.gnupg"
+SIMPLE_LAYOUT = "simple_layout.py"
 
 
 @pytest.fixture(scope="function", autouse=False)
@@ -42,9 +43,20 @@ def set_dir():
 
 def create_gpg_layout():
     print("\n◎  create_gpg_layout")
+    os.chdir("owner_ecu01")
     cmd = ["python3", GPG_LAYOUT]
     print(cmd, "\n")
     subprocess.run(cmd, check=True)
+    os.chdir("..")
+
+
+def create_simple_layout():
+    print("\n◎  create_simple_layout")
+    os.chdir("owner_ecu01")
+    cmd = ["python3", SIMPLE_LAYOUT]
+    print(cmd, "\n")
+    subprocess.run(cmd, check=True)
+    os.chdir("..")
 
 
 @pytest.mark.parametrize(
@@ -240,7 +252,7 @@ def test_key_error_end(monkeypatch, set_dir, capfd, step_name, layout_path,
 
     ])
 def test_error_end(monkeypatch, capfd, step_name, layout_path, match_text, expected_exception, args, options):
-
+    create_simple_layout()
     print(os.getcwd())
     cmd = ["functionary.py"]
     if step_name:

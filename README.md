@@ -29,8 +29,7 @@ python -m venv in-toto-demo
 # This will add the prefix "(in-toto-demo)" to your shell prompt
 source in-toto-demo/bin/activate
 ```
-__環境情報__
-
+__環境情報__  
 Virtual Box v7.0.22  
 Vagrant v2.4.1  
 Ubuntu v20.04  

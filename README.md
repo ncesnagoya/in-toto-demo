@@ -29,9 +29,11 @@ python -m venv in-toto-demo
 # This will add the prefix "(in-toto-demo)" to your shell prompt
 source in-toto-demo/bin/activate
 ```
-__Python環境情報__
-
-python3.8で動作します。
+__環境情報__
+Virtual Box v7.0.22  
+Vagrant v2.4.1  
+Ubuntu v20.04  
+Python3.8  
 
 __Get demo files and install in-toto__
 ```bash

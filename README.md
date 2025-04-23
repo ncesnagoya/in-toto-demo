@@ -30,6 +30,7 @@ python -m venv in-toto-demo
 source in-toto-demo/bin/activate
 ```
 __環境情報__
+
 Virtual Box v7.0.22  
 Vagrant v2.4.1  
 Ubuntu v20.04  

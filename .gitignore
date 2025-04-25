@@ -9,8 +9,12 @@ __pycache__/
 test/report.html
 
 develop_repository/
-develop_repository/link_metadata/
-*.link
+final_product/
 
 test/log/
 *.txt
+
+develop_repository/link_metadata/ex_code.*
+develop_repository/link_metadata/import.*
+owner_ecu01/root_gpg.layout
+owner_ecu01/simple.layout

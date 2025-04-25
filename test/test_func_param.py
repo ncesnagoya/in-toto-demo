@@ -220,15 +220,15 @@ LINK_ARG_SET_A09 = [TEST, MATERIALS_DICT2, PRODUCTS_DICT01, STR_ARG]
 
 # compact_json~byproducts
 # LINK_ARG_SET_B: [compact_json, record_environment, metadata_directory, use_dsse, signing_key, byproducts]
-LINK_ARG_SET_B01 = [False, False, None, True, FUNC_KEY, {}]
-LINK_ARG_SET_B03 = [False, True, None, True, FUNC_KEY, {}]
+LINK_ARG_SET_B01 = [False, False, TEST, True, FUNC_KEY, {}]
+LINK_ARG_SET_B03 = [False, True, TEST, True, FUNC_KEY, {}]
 LINK_ARG_SET_B04 = [False, False, TEST, True, FUNC_KEY, {}]
-LINK_ARG_SET_B10 = ["true", False, None, False, FUNC_KEY, {}]
-LINK_ARG_SET_B11 = [False, "True", None, True, FUNC_KEY, {}]
-LINK_ARG_SET_B12 = [False, False, None, False, FUNC_KEY, {}]
-LINK_ARG_SET_B13 = [False, False, None, True, None, {}]
-LINK_ARG_SET_B14 = [False, False, None, True, FUNC_KEY, BYPRODUCTS]
-LINK_ARG_SET_B15 = [True, False, None, False, FUNC_KEY, {}]
+LINK_ARG_SET_B10 = ["true", False, TEST, False, FUNC_KEY, {}]
+LINK_ARG_SET_B11 = [False, "True", TEST, True, FUNC_KEY, {}]
+LINK_ARG_SET_B12 = [False, False, TEST, False, FUNC_KEY, {}]
+LINK_ARG_SET_B13 = [False, False, TEST, True, None, {}]
+LINK_ARG_SET_B14 = [False, False, TEST, True, FUNC_KEY, BYPRODUCTS]
+LINK_ARG_SET_B15 = [True, False, TEST, False, FUNC_KEY, {}]
 
 # gpg関連引数３つ
 # LINK_ARG_SET_C: [gpg_keyid, gpg_use_default, gpg_home]

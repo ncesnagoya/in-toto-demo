@@ -3,12 +3,37 @@
 functionary.py > _create_link()関数についての単体テスト
 ~/demo2/test/test_func_create_link.py
 """
+import os
 import pytest
 from functionary import _create_link
 import param_msg
 from . import test_func_param
 from securesystemslib.exceptions import FormatError
 from in_toto.models._signer import load_crypto_signer_from_pkcs8_file
+
+
+def set_dir():
+
+    current_dir = os.path.basename(os.getcwd())
+    print(current_dir)
+    if current_dir != "demo2":
+        # os.chdir("demo2")
+        print(os.getcwd())
+
+        # スクリプト自身の絶対パス
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+
+        # demo ディレクトリの絶対パス（スクリプトと同階層 or 上の階層にある前提）
+        demo_path = os.path.join(script_dir, "..")      # , "demo2")
+        demo_path = os.path.abspath(demo_path)
+
+        # demo ディレクトリに移動
+        if os.path.isdir(demo_path):
+            os.chdir(demo_path)
+            # print(f"demo ディレクトリに移動しました: {os.getcwd()}")
+        else:
+            raise FileNotFoundError(f"demo ディレクトリが見つかりません: {demo_path}")
+    print(os.getcwd())
 
 
 @pytest.mark.parametrize(
@@ -51,6 +76,7 @@ from in_toto.models._signer import load_crypto_signer_from_pkcs8_file
     ])
 def test_normal_end(capfd, arg_set_a, arg_set_b, arg_set_c, match_text):
 
+    set_dir()
     name, materials_dict, products_dict, link_cmd_args = arg_set_a
     compact_json, record_environment, metadata_directory, use_dsse, signing_key, byproducts = arg_set_b
     gpg_keyid, gpg_use_default, gpg_home = arg_set_c
@@ -113,6 +139,7 @@ def test_normal_end(capfd, arg_set_a, arg_set_b, arg_set_c, match_text):
 def test_create_link(capfd, arg_set_a, arg_set_b, arg_set_c,
                      expected_exception, match_text):
 
+    set_dir()
     name, materials_dict, products_dict, link_cmd_args = arg_set_a
     compact_json, record_environment, metadata_directory, use_dsse, signing_key, byproducts = arg_set_b
     gpg_keyid, gpg_use_default, gpg_home = arg_set_c

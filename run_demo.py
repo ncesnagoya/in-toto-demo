@@ -34,7 +34,7 @@ def supply_chain():
 
     # Step code
     print("\n◎  Step code")
-    code_cmd = ("python ../functionary.py"
+    code_cmd = ("python3 ../functionary.py"
                 " --step-name code"
                 " --layout ../owner_ecu01/root.layout"
                 " --verification-keys ../owner_ecu01/ecu01.pub"
@@ -49,7 +49,7 @@ def supply_chain():
 
     # Step build
     print("\n◎  Step build")
-    build_cmd = ("python ../functionary.py"
+    build_cmd = ("python3 ../functionary.py"
                  " --step-name build"
                  " --layout ../owner_ecu01/root.layout"
                  " --verification-keys ../owner_ecu01/ecu01.pub"
@@ -64,7 +64,7 @@ def supply_chain():
 
     # Step package
     print("\n◎  Step package")
-    package_cmd = ("python ../functionary.py"
+    package_cmd = ("python3 ../functionary.py"
                    " --step-name package"
                    " --layout ../owner_ecu01/root.layout"
                    " --verification-keys ../owner_ecu01/ecu01.pub"
@@ -95,7 +95,7 @@ def supply_chain():
 
     # Inspection untar
     print("\n◎  Inspection untar")
-    untar_cmd = ("python ../functionary.py"
+    untar_cmd = ("python3 ../functionary.py"
                  " --step-name untar"
                  " --layout ../owner_ecu01/root.layout"
                  " --verification-keys ../owner_ecu01/ecu01.pub"

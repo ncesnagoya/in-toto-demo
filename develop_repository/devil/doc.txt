@@ -1,9 +1,0 @@
-Link metadataの作成コマンド
-in-toto-run --step-name package --use-dsse
- --materials demo-project/foo.py
- --products demo-project.tar.gz
- --key carl 
- -- 
-
-devil_codeのLink metadata作成
-in-toto-run --step-name devil_code --use-dsse --key ../functionary_code/code --products devil/update.c --metadata-directory link_metadata --no-command

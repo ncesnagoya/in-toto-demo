@@ -269,10 +269,11 @@ def verify_command(command, expected_command):
         ExecutingDiffCommandError
 
     """
-    if set(command) == set(expected_command):
-        pass
-    else:
-        raise ExecutingDiffCommandError(f"""{param_msg.ER_CMD1}
+    for i in range(len(command)):
+        if set(command[i]) == set(expected_command[i]):
+            pass
+        else:
+            raise ExecutingDiffCommandError(f"""{param_msg.ER_CMD1}
 {param_msg.ER_CMD2}{expected_command}
 {param_msg.ER_CMD3}{command}""")
 

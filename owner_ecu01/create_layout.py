@@ -90,7 +90,7 @@ def main():
                 "pubkeys": [key_code["keyid"]],
                 "expected_command": [
                     "bash",
-                    "src/updatescript.sh"
+                    "suppliers_repo/src/updatescript.sh"
                 ],
                 "threshold": 1,
             }, {
@@ -114,7 +114,9 @@ def main():
                     ],
                 "pubkeys": [key_build["keyid"]],
                 "expected_command": [
-                    "make"
+                    "make",
+                    "-C",
+                    "./suppliers_repo"
                 ],
                 "threshold": 1,
             }, {
@@ -134,7 +136,9 @@ def main():
                 "expected_command": [
                     "tar",
                     "-cvzf",
-                    "update.tar.gz",
+                    "suppliers_repo/update.tar.gz",
+                    "-C",
+                    "suppliers_repo",
                     "bin/update.out",
                     "oss_lib/hello/libhello.so"
                 ],

@@ -12,7 +12,7 @@ develop_repository/
 final_product/
 
 test/log/
-*.txt
+# *.txt
 
 develop_repository/link_metadata/ex_code.*
 develop_repository/link_metadata/import.*

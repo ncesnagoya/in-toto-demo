@@ -19,6 +19,7 @@ from in_toto.exceptions import (
     SignatureVerificationError,
 )
 import param_msg
+import intoto_banners as banner
 
 LOG = logging.getLogger(__name__)
 ORIGINAL_FUNCTION = record_artifacts_as_dict
@@ -109,7 +110,15 @@ def load_match_link(step_data, authorized_key, link_dir_path):
         linkmetadata.verify_signature(authorized_key)
 
     except SignatureVerificationError:
-        print(param_msg.ERROR, step_data.name, param_msg.ER_LINK_SIG)
+        # print(param_msg.ERROR, step_data.name, param_msg.ER_LINK_SIG)
+        # 2025.09.24 nosho print_baner時のエラー例外処理追加
+        try:
+            banner.print_banner(
+                banner.BANNER_DEFENDED,
+                color=banner.WHITE+banner.DARK_BLUE_BG,
+                text=param_msg.ERROR+step_data.name+param_msg.ER_LINK_SIG)
+        except Exception as e:
+            print(f"step_verify load_match_link banner failed: {e}")
         sys.exit(1)
 
     match_link_dict = linkmetadata.get_payload()
@@ -405,9 +414,18 @@ def verify_match_rule_with_alerts(
             continue
 
         # Don't consume source artifact w/o corresponding dest artifact(byhash)
+
         if source_artifact != dest_artifact:
-            print(param_msg.WARN_1, rule_data["rule_type"],
-                  rule_data["pattern"], param_msg.DIFF_HASH)
+            msg = param_msg.WARN_1+rule_data[
+                "rule_type"]+rule_data["pattern"]+param_msg.DIFF_HASH
+            print(msg)
+            # 2025.09.24 nosho print_baner時のエラー例外処理追加
+            try:
+                banner.print_banner(
+                    banner.BANNER_BAD_HASH_ERROR,
+                    color=banner.WHITE+banner.DARK_BLUE_BG, text=msg)
+            except Exception as e:
+                print(f"verify_match rule banner failed: {e}")
             continue
 
         # Source and destination matched, consume artifact

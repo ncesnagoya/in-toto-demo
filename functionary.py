@@ -35,6 +35,7 @@ from securesystemslib.exceptions import FormatError
 from in_toto.formats import _check_hex, _check_str, _check_str_list
 from in_toto.models._signer import GPGSigner
 import param_msg
+import intoto_banners as banner
 from in_toto.common_args import (
     BASE_PATH_ARGS,
     BASE_PATH_KWARGS,
@@ -317,10 +318,26 @@ def _verify_layout(
         verifylib.verify_layout_expiration(layout)
 
     except SignatureVerificationError:
-        print(param_msg.ER_LAYOUT_SIG)
+        # print(param_msg.ER_LAYOUT_SIG)
+        # 2025.09.24 nosho print_baner時のエラー例外処理追加
+        try:
+            banner.print_banner(
+                banner.BANNER_DEFENDED,
+                color=banner.WHITE+banner.DARK_BLUE_BG,
+                text=param_msg.ER_LAYOUT_SIG)
+        except Exception as e:
+            print(f"verify_layout banner failed: {e}")
         sys.exit(1)
     except LayoutExpiredError:
-        print(param_msg.ER_LAYOUT_DATE)
+        # print(param_msg.ER_LAYOUT_DATE)
+        # 2025.09.24 nosho print_baner時のエラー例外処理追加
+        try:
+            banner.print_banner(
+                banner.BANNER_DEFENDED,
+                color=banner.WHITE+banner.DARK_BLUE_BG,
+                text=param_msg.ER_LAYOUT_DATE)
+        except Exception as e:
+            print(f"verify_layout banner failed: {e}")
         sys.exit(1)
 
     print(param_msg.LAYOUT_COMPLETED)
@@ -512,6 +529,14 @@ def _verify_step_materials(
         if _type == "require":
             print(param_msg.ER_MATERIALS, "[", _type, pattern,
                   param_msg.NO_EXIST)
+        # 2025.09.24 nosho print_baner時のエラー例外処理追加
+        try:
+            banner.print_banner(
+                banner.BANNER_DEFENDED,
+                color=banner.WHITE+banner.DARK_BLUE_BG,
+                text=param_msg.ERROR+param_msg.ER_RULE)
+        except Exception as e:
+            print(f"verify_materials banner failed: {e}")
         sys.exit(1)
 
     print(param_msg.VERIFY_MATERIALS_COMPLETED)
@@ -731,10 +756,18 @@ def _verify_step_products(
             )
 
     except RuleVerificationError:
-        print(param_msg.ERROR, param_msg.ER_RULE)
+        # print(param_msg.ERROR, param_msg.ER_RULE)
         if _type == "require":
             print(param_msg.ER_PRODUCTS, "[", _type, pattern,
                   param_msg.NO_EXIST)
+            # 2025.09.24 nosho print_baner時のエラー例外処理追加
+        try:
+            banner.print_banner(
+                banner.BANNER_DEFENDED,
+                color=banner.WHITE+banner.DARK_BLUE_BG,
+                text=param_msg.ERROR+param_msg.ER_RULE)
+        except Exception as e:
+            print(f"verify products banner failed: {e}")
         sys.exit(1)
 
     print(param_msg.VERIFY_PRODUCTS_COMPLETED)
@@ -847,7 +880,7 @@ def _create_link(
 def create_parser():
     """
     functionary.pyをコマンドラインから実行するための引数を定義
-    
+
     """
     parser = argparse.ArgumentParser(description="Stepを実行する")
     named_args = parser.add_argument_group("required named arguments")
@@ -1011,6 +1044,24 @@ def main():
         sys.exit(1)
 
     print(param_msg.STEP_ICON, msg, param_msg.END)
+
+    # 2025.08.21 nosho print_baner時のエラー例外処理追加
+    if args.inspect:
+        try:
+        #   if file_object.read() == b'evil content':
+        #     banner.print_banner(
+        #         banner.BANNER_COMPROMISED,
+        #         color=banner.HITE+banner.RED_BG,
+        #         text='')
+
+        #   else:
+            banner.print_banner(
+                banner.BANNER_DELIVERING,
+                color=banner.WHITE+banner.GREEN_BG,
+                text='')
+        except Exception as e:
+            print(f": {e}")
+
     sys.exit(0)
 
 

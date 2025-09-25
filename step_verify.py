@@ -113,10 +113,10 @@ def load_match_link(step_data, authorized_key, link_dir_path):
         # print(param_msg.ERROR, step_data.name, param_msg.ER_LINK_SIG)
         # 2025.09.24 nosho print_baner時のエラー例外処理追加
         try:
+            print(param_msg.ERROR+step_data.name+param_msg.ER_LINK_SIG)
             banner.print_banner(
                 banner.BANNER_DEFENDED,
-                color=banner.WHITE+banner.DARK_BLUE_BG,
-                text=param_msg.ERROR+step_data.name+param_msg.ER_LINK_SIG)
+                color=banner.WHITE+banner.DARK_BLUE_BG)
         except Exception as e:
             print(f"step_verify load_match_link banner failed: {e}")
         sys.exit(1)
@@ -423,7 +423,7 @@ def verify_match_rule_with_alerts(
             try:
                 banner.print_banner(
                     banner.BANNER_BAD_HASH_ERROR,
-                    color=banner.WHITE+banner.DARK_BLUE_BG, text=msg)
+                    color=banner.WHITE+banner.DARK_BLUE_BG)
             except Exception as e:
                 print(f"verify_match rule banner failed: {e}")
             continue
